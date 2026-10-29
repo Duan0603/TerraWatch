@@ -48,7 +48,8 @@ def main():
         name += '_' + args.start.replace('-', '') + '_' + args.end.replace('-', '')
     task = ee.batch.Export.image.toDrive(image=image.clip(country).toFloat(), description=name,
         folder='GeoSentry_Vietnam', fileNamePrefix=name, region=country.bounds(), scale=scale, crs=crs,
-        maxPixels=2e10, fileDimensions=8192, skipEmptyTiles=True, fileFormat='GeoTIFF',
+        maxPixels=2e10, fileDimensions=1024 if args.kind == 'rain' else 8192,
+        skipEmptyTiles=True, fileFormat='GeoTIFF',
         formatOptions={'cloudOptimized': True, 'noData': -9999})
     if args.submit:
         task.start()

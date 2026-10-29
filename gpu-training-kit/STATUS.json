@@ -31,20 +31,27 @@
     {
       "id": "VA3U4JDKBCMDEH3EK3WAPQBQ",
       "description": "vietnam_soil",
-      "state": "RUNNING",
+      "state": "COMPLETED",
       "error": null
     },
     {
       "id": "APYQOZVEEFLCJE7V7WELE2CP",
       "description": "vietnam_terrain",
-      "state": "READY",
+      "state": "COMPLETED",
       "error": null
     },
     {
       "id": "MPVARX3RGW45R7JEBVH43HFZ",
       "description": "vietnam_rain_20230729_20230806",
-      "state": "READY",
+      "state": "FAILED",
+      "error": "File dimensions are too large for the number of bands and data type: the total file size requested is 51539607552 bytes before compression (768 bytes per pixel), but must be less than 17179869184 bytes."
+    },
+    {
+      "id": "JC6SLCSXJ4WESLDB7CHLV5C6",
+      "description": "vietnam_rain_20230729_20230806",
+      "state": "COMPLETED",
       "error": null
     }
-  ]
+  ],
+  "export_note": "Terrain and soil exports completed; rain retry uses 1024-pixel files after 8192-pixel file-size limit failure."
 }

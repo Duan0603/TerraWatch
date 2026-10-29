@@ -3,38 +3,65 @@
   "drive_folder": "GeoSentry_Vietnam",
   "tasks": [
     {
-      "state": "RUNNING",
+      "state": "COMPLETED",
       "description": "vietnam_soil",
       "priority": 100,
       "creation_timestamp_ms": 1793287995047,
-      "update_timestamp_ms": 1793288064771,
+      "update_timestamp_ms": 1793288337535,
       "start_timestamp_ms": 1793287999471,
       "task_type": "EXPORT_IMAGE",
+      "destination_uris": [
+        "https://drive.google.com/#folders/1Wsmj7t7n6EBrAy7wZMxbNr6rq1PJ1uYW"
+      ],
       "attempt": 1,
+      "batch_eecu_usage_seconds": 579.31884765625,
       "id": "VA3U4JDKBCMDEH3EK3WAPQBQ",
       "name": "projects/nhien-504619/operations/VA3U4JDKBCMDEH3EK3WAPQBQ"
     },
     {
-      "state": "READY",
+      "state": "COMPLETED",
       "description": "vietnam_terrain",
       "priority": 100,
       "creation_timestamp_ms": 1793288008209,
-      "update_timestamp_ms": 1793288011457,
-      "start_timestamp_ms": 0,
+      "update_timestamp_ms": 1793289260794,
+      "start_timestamp_ms": 1793288191110,
       "task_type": "EXPORT_IMAGE",
+      "destination_uris": [
+        "https://drive.google.com/#folders/1Wsmj7t7n6EBrAy7wZMxbNr6rq1PJ1uYW"
+      ],
+      "attempt": 1,
+      "batch_eecu_usage_seconds": 5818.3720703125,
       "id": "APYQOZVEEFLCJE7V7WELE2CP",
       "name": "projects/nhien-504619/operations/APYQOZVEEFLCJE7V7WELE2CP"
     },
     {
-      "state": "READY",
+      "state": "FAILED",
       "description": "vietnam_rain_20230729_20230806",
       "priority": 100,
       "creation_timestamp_ms": 1793288030933,
-      "update_timestamp_ms": 1793288036791,
-      "start_timestamp_ms": 0,
+      "update_timestamp_ms": 1793288345162,
+      "start_timestamp_ms": 1793288343660,
       "task_type": "EXPORT_IMAGE",
+      "attempt": 1,
+      "error_message": "File dimensions are too large for the number of bands and data type: the total file size requested is 51539607552 bytes before compression (768 bytes per pixel), but must be less than 17179869184 bytes.",
       "id": "MPVARX3RGW45R7JEBVH43HFZ",
       "name": "projects/nhien-504619/operations/MPVARX3RGW45R7JEBVH43HFZ"
+    },
+    {
+      "state": "COMPLETED",
+      "description": "vietnam_rain_20230729_20230806",
+      "priority": 100,
+      "creation_timestamp_ms": 1793291543313,
+      "update_timestamp_ms": 1793291567127,
+      "start_timestamp_ms": 1793291545301,
+      "task_type": "EXPORT_IMAGE",
+      "destination_uris": [
+        "https://drive.google.com/#folders/1Wsmj7t7n6EBrAy7wZMxbNr6rq1PJ1uYW"
+      ],
+      "attempt": 1,
+      "batch_eecu_usage_seconds": 10.16453742980957,
+      "id": "JC6SLCSXJ4WESLDB7CHLV5C6",
+      "name": "projects/nhien-504619/operations/JC6SLCSXJ4WESLDB7CHLV5C6"
     }
   ]
 }
