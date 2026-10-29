@@ -44,13 +44,13 @@ GEE cần Google Cloud project đã đăng ký Earth Engine và xác thực do c
 
 `earthengine authenticate`
 
-`python export_gee.py --project YOUR_PROJECT --kind terrain --submit`
+`python export_gee.py --project nhien-504619 --kind terrain --submit`
 
-`python export_gee.py --project YOUR_PROJECT --kind soil --submit`
+`python export_gee.py --project nhien-504619 --kind soil --submit`
 
-`python export_gee.py --project YOUR_PROJECT --kind rain --start 2024-01-01 --end 2024-02-01 --submit`
+`python export_gee.py --project nhien-504619 --kind rain --start 2024-01-01 --end 2024-02-01 --submit`
 
-Thay YOUR_PROJECT bằng project thật. Mưa chia theo tháng, không quá 31 ngày/job.
+Thay nhien-504619 bằng project thật. Mưa chia theo tháng, không quá 31 ngày/job.
 Lặp cho các tháng thực sự cần và theo hạn mức GEE. Mã gửi tác vụ xuất vào Google
 Drive/GeoSentry_Vietnam; nó chưa tải các kết quả Drive về máy. Tải GeoTIFF về
 data/raw sau khi tác vụ hoàn tất. Xem `SOURCES.md` trước khi chọn giai đoạn.
@@ -78,3 +78,5 @@ history.json, metrics.json, test_scores.csv. Toàn bộ là kết quả thử ng
 Sao lưu artifacts ra Drive/ổ bền vững trước khi hết phiên thuê.
 
 Không mang .env của dự án, token, cookie hay mật khẩu sang máy thuê.
+
+Project hi?n t?i ?? x?c th?c th?nh c?ng: **nhien-504619**. C?c t?c v? ?? g?i ???c l?u trong earth_engine_project.json; tr?ng th?i n?y l? ?nh ch?p t?i th?i ?i?m ki?m tra, kh?ng t? c?p nh?t.

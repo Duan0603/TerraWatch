@@ -1,0 +1,40 @@
+{
+  "project_id": "nhien-504619",
+  "drive_folder": "GeoSentry_Vietnam",
+  "tasks": [
+    {
+      "state": "RUNNING",
+      "description": "vietnam_soil",
+      "priority": 100,
+      "creation_timestamp_ms": 1793287995047,
+      "update_timestamp_ms": 1793288064771,
+      "start_timestamp_ms": 1793287999471,
+      "task_type": "EXPORT_IMAGE",
+      "attempt": 1,
+      "id": "VA3U4JDKBCMDEH3EK3WAPQBQ",
+      "name": "projects/nhien-504619/operations/VA3U4JDKBCMDEH3EK3WAPQBQ"
+    },
+    {
+      "state": "READY",
+      "description": "vietnam_terrain",
+      "priority": 100,
+      "creation_timestamp_ms": 1793288008209,
+      "update_timestamp_ms": 1793288011457,
+      "start_timestamp_ms": 0,
+      "task_type": "EXPORT_IMAGE",
+      "id": "APYQOZVEEFLCJE7V7WELE2CP",
+      "name": "projects/nhien-504619/operations/APYQOZVEEFLCJE7V7WELE2CP"
+    },
+    {
+      "state": "READY",
+      "description": "vietnam_rain_20230729_20230806",
+      "priority": 100,
+      "creation_timestamp_ms": 1793288030933,
+      "update_timestamp_ms": 1793288036791,
+      "start_timestamp_ms": 0,
+      "task_type": "EXPORT_IMAGE",
+      "id": "MPVARX3RGW45R7JEBVH43HFZ",
+      "name": "projects/nhien-504619/operations/MPVARX3RGW45R7JEBVH43HFZ"
+    }
+  ]
+}

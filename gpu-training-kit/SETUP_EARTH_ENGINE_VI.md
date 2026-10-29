@@ -9,7 +9,7 @@
    Tự hoàn tất đăng nhập/quyền truy cập; không gửi token/mật khẩu vào chat.
 6. Kiểm tra:
 
-   `python -c "import ee; ee.Initialize(project='YOUR_PROJECT'); print(ee.Number(1).getInfo())"`
+   `python -c "import ee; ee.Initialize(project='nhien-504619'); print(ee.Number(1).getInfo())"`
 
 7. Nếu hiện 1, dùng các lệnh export_gee.py trong README. Xem tác vụ tại
    https://code.earthengine.google.com/tasks và tải kết quả ở Drive/GeoSentry_Vietnam.
