@@ -14,3 +14,6 @@
 Keep citations/licensing of each source inventory, including COOLR feature-level
 citations. Do not infer unrestricted licensing merely from a public HTTP response.
 No external reference-repository code is automatically executed by this kit.
+
+Original Lower Mekong inventories: https://doi.org/10.6084/m9.figshare.14199227
+Downloaded Landslides_LMR.zip (441516 bytes), verified publisher MD5 8d946f7c357007988af4fc2b43b00959. CC BY 4.0. Original 17 archive entries retained in data/raw/lower_mekong_original; do not count as independent new events without duplicate audit against COOLR.

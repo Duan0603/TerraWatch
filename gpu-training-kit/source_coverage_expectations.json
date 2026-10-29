@@ -1,0 +1,9 @@
+{
+  "checked_utc_date": "2026-10-29",
+  "method": "Earth Engine mean of native source mask, unmask(0), clipped to downloaded Vietnam research boundary, scale=1000m",
+  "clay_0-5cm_mean_mask_mean": 0.9545535194323785,
+  "bdod_0-5cm_mean_mask_mean": 0.9542889044915405,
+  "soil_minimum_mask_mean": 0.9542889044915405,
+  "offline_vs_provider_tolerance": 0.015,
+  "warning": "SoilGrids has genuine missing areas within this research boundary. Downloading the whole AOI does not give valid soil values everywhere. Do not interpolate or zero-fill without a separately validated policy."
+}

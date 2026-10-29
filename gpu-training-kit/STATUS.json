@@ -20,10 +20,10 @@
   ],
   "real_training_ready": false,
   "remaining": [
-    "Export/download nationwide terrain, soil and selected monthly rainfall",
-    "Audit labels, location/time uncertainty, spatial boundaries and monitored non-event samples",
-    "Find forecast archives overlapping labels: retrieved labels end 2023; checked Open-Meteo IFS archive starts 2024",
-    "Build the real CSV and provenance manifest following DATA_CONTRACT.md"
+    "Wait for queued exports and verified local downloads; worker handles this automatically",
+    "Audit occurrence dates/locations and monitored non-event samples",
+    "Acquire archived forecasts for historical occurrence windows",
+    "Build training CSV and provenance manifest"
   ],
   "warning": "Point count is not independent storm count. Never treat unreported locations as certain negatives or future observed rain as an archived forecast.",
   "earth_engine_project": "nhien-504619",
@@ -53,5 +53,12 @@
       "error": null
     }
   ],
-  "export_note": "Terrain and soil exports completed; rain retry uses 1024-pixel files after 8192-pixel file-size limit failure."
+  "export_note": "Terrain and soil exports completed; rain retry uses 1024-pixel files after 8192-pixel file-size limit failure.",
+  "raster_collection_complete": false,
+  "collection_running": true,
+  "history_job_manifest": "data/raw/rain_history_jobs.json",
+  "night_progress": "NIGHT_PROGRESS.json",
+  "local_rasters": "data/rasters",
+  "night_log": "data/raw/night_collection.log",
+  "collection_scope": "National hourly IMERG 1998-01-01 to 2026-10-28 exclusive, 346 monthly intervals"
 }

@@ -4,4 +4,5 @@ references/
 data/raw/*
 data/processed/*
 artifacts/*
+data/rasters/
 *.zip

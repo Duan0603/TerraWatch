@@ -80,3 +80,7 @@ Sao lưu artifacts ra Drive/ổ bền vững trước khi hết phiên thuê.
 Không mang .env của dự án, token, cookie hay mật khẩu sang máy thuê.
 
 Project hi?n t?i ?? x?c th?c th?nh c?ng: **nhien-504619**. C?c t?c v? ?? g?i ???c l?u trong earth_engine_project.json; tr?ng th?i n?y l? ?nh ch?p t?i th?i ?i?m ki?m tra, kh?ng t? c?p nh?t.
+
+## T?i li?n t?c ban ??m
+
+Xem COLLECTION_NIGHT.md. B? t?i qu?c gia: `python collect_history.py --download`. Ti?n tr?nh ? NIGHT_PROGRESS.json, log trong data/raw/night_collection.log. Raster th?c ? data/rasters; ZIP m? ngu?n kh?ng ch?a raster. ??i RASTER_QA.json collection_complete=true r?i m?i coi ph?m vi raster l? ??; ??y ch?a ph?i d? li?u supervised ?? gh?p nh?n.
