@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+references/
+data/raw/*
+data/processed/*
+artifacts/*
+*.zip

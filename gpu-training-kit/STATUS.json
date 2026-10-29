@@ -1,0 +1,17 @@
+{
+  "prepared_date": "2026-10-29",
+  "scope": "Vietnam country-code-filtered inventory; research country geometry subject to island coverage audit",
+  "reference_clone": "nasa/LHASA@14e34fb72a8352af51a25219b79e8607e91aac97",
+  "downloaded": ["country boundary and license metadata", "NASA COOLR report and event candidates", "140 VN report points", "12554 VN event points over 10 dates"],
+  "tested": ["CPU synthetic training: 2 epochs", "missing rain, nodata, future availability and storm leakage rejection", "Python syntax compilation"],
+  "not_yet_tested": ["CUDA training on rented GPU", "authenticated Earth Engine exports"],
+  "real_training_ready": false,
+  "remaining": [
+    "Create/register Earth Engine Cloud project and authenticate",
+    "Export/download nationwide terrain, soil and selected monthly rainfall",
+    "Audit labels, location/time uncertainty, spatial boundaries and monitored non-event samples",
+    "Find forecast archives overlapping labels: retrieved labels end 2023; checked Open-Meteo IFS archive starts 2024",
+    "Build the real CSV and provenance manifest following DATA_CONTRACT.md"
+  ],
+  "warning": "Point count is not independent storm count. Never treat unreported locations as certain negatives or future observed rain as an archived forecast."
+}

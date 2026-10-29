@@ -1,0 +1,80 @@
+# GeoSentry — gói huấn luyện GPU cho Việt Nam
+
+## Trạng thái
+
+Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,
+ranh giới quốc gia, mã xuất raster GEE và bản clone NASA LHASA để tham khảo.
+LHASA là baseline tham khảo, KHÔNG phải mã deep learning đang huấn luyện ở đây.
+Đọc `STATUS.json` và `data/raw/download_manifest.json` để biết tệp thực sự đã tải.
+Chưa có CSV ghép nhãn/mưa/đất/địa hình hoàn chỉnh. Không thể bắt đầu train thật
+chỉ bằng việc chạy mô hình; dữ liệu thiếu không tự đổi thành dữ liệu giả.
+
+## 1. Mang sang máy thuê
+
+Giải nén gói ZIP; mở terminal tại thư mục này. Python 3.11 hoặc 3.12.
+Tạo venv: `python -m venv .venv`; kích hoạt bằng `.venv\Scripts\activate`
+(Windows) hoặc `source .venv/bin/activate` (Linux).
+
+Cài PyTorch đúng GPU theo https://pytorch.org/get-started/locally/.
+RTX 5090 cần bản có hỗ trợ Blackwell; không cài CUDA build cũ theo tutorial cũ.
+Ví dụ CUDA 13.0: `pip install torch --index-url https://download.pytorch.org/whl/cu130`
+(kiểm tra driver/OS và bộ chọn chính thức trước khi cài).
+T4 có thể dùng bản PyTorch đã cài trong Colab.
+
+`pip install -r requirements.txt`
+
+`python -c "import torch; print(torch.__version__, torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NO GPU')"`
+
+## 2. Kiểm tra pipeline (không cần dữ liệu thật)
+
+`python smoke_test.py`
+
+Dữ liệu giả chỉ sinh trong thư mục tạm và được xóa sau kiểm tra. Không có chỉ số
+nào từ lần chạy này được coi là kết quả dự báo thật. Kiểm tra này dùng CPU.
+
+## 3. Dữ liệu toàn Việt Nam
+
+`python fetch_public.py` tải lại ranh giới và kiểm kê NASA (cần internet, không GPU).
+Các file `candidates` chứa cả nước láng giềng trong khung bao; chỉ file
+`vietnam_reports_points.geojson` được lọc country_code VN. Nó vẫn cần xác minh.
+Ranh giới geoBoundaries là dữ liệu nghiên cứu nguồn mở, KHÔNG phải bản đồ pháp lý;
+cần đối chiếu đầy đủ đảo và vùng theo bộ ranh giới được dự án chấp nhận.
+
+GEE cần Google Cloud project đã đăng ký Earth Engine và xác thực do chính bạn làm:
+
+`earthengine authenticate`
+
+`python export_gee.py --project YOUR_PROJECT --kind terrain --submit`
+
+`python export_gee.py --project YOUR_PROJECT --kind soil --submit`
+
+`python export_gee.py --project YOUR_PROJECT --kind rain --start 2024-01-01 --end 2024-02-01 --submit`
+
+Thay YOUR_PROJECT bằng project thật. Mưa chia theo tháng, không quá 31 ngày/job.
+Lặp cho các tháng thực sự cần và theo hạn mức GEE. Mã gửi tác vụ xuất vào Google
+Drive/GeoSentry_Vietnam; nó chưa tải các kết quả Drive về máy. Tải GeoTIFF về
+data/raw sau khi tác vụ hoàn tất. Xem `SOURCES.md` trước khi chọn giai đoạn.
+Không cần bật GPU trong thời gian đợi tải/xuất dữ liệu.
+
+## 4. Ghép dữ liệu và huấn luyện
+
+Theo `DATA_CONTRACT.md`, tạo `data/processed/train.csv` từ dữ liệu đã xác minh.
+Đây là bước còn cần làm khi biết độ phủ/độ chính xác nhãn và forecast archive.
+
+`python train.py --data data/processed/train.csv --provenance data/processed/provenance.json --out artifacts/run-001 --epochs 50`
+
+provenance.json cần các mục rain_source, forecast_source, terrain_source, soil_source,
+label_audit, availability_policy: ghi nguồn, phiên bản, thời gian trích xuất, cách
+xác minh nhãn, phiên bản đơn vị không gian và các mã lần chạy dự báo liên quan.
+
+CPU để kiểm tra: thêm `--cpu`. Mỗi lần chạy dùng output mới. Có early stopping,
+mixed precision trên CUDA, checkpoint, baseline cây, chuẩn hóa chỉ từ train và
+ngưỡng chọn bằng validation. best model dùng cho đánh giá cuối. Checkpoint cuối có
+trọng số/optimizer nhưng chưa có lệnh tự resume; chưa bảo đảm bitwise reproducibility.
+
+Đầu ra: model_best.pt, normalization.npz, feature_schema.json, split_manifest.csv,
+history.json, metrics.json, test_scores.csv. Toàn bộ là kết quả thử nghiệm, cần
+đánh giá sự kiện/cảnh báo nhầm và hiệu chuẩn trước khi đưa vào hệ thống cảnh báo.
+Sao lưu artifacts ra Drive/ổ bền vững trước khi hết phiên thuê.
+
+Không mang .env của dự án, token, cookie hay mật khẩu sang máy thuê.
