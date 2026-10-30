@@ -1,0 +1,424 @@
+{
+  "created_utc": "2026-10-30T07:58:07.712489+00:00",
+  "hours_utc": [
+    "2026-06-01T05:00:00Z",
+    "2026-10-19T05:00:00Z",
+    "2026-10-19T17:00:00Z",
+    "2026-10-19T18:00:00Z",
+    "2026-10-19T19:00:00Z",
+    "2026-10-19T20:00:00Z",
+    "2026-10-19T21:00:00Z"
+  ],
+  "hours_vietnam": [
+    "2026-06-01 12:00",
+    "2026-10-19 12:00",
+    "2026-10-20 00:00",
+    "2026-10-20 01:00",
+    "2026-10-20 02:00",
+    "2026-10-20 03:00",
+    "2026-10-20 04:00"
+  ],
+  "purpose": "Separate research alternatives, NOT original IMERG and NOT operational forecast inputs",
+  "original_gpm_modified": false,
+  "automatically_merged": false,
+  "sources": [
+    {
+      "file": "gsmap_raw.tif",
+      "collection": "JAXA/GPM_L3/GSMaP/v8/operational",
+      "band": "hourlyPrecipRate",
+      "input_unit": "mm/hour",
+      "output_unit": "mm per target hour",
+      "multiplier": 1,
+      "time_alignment": "hour H timestamp",
+      "regridding": "nearest-neighbour onto existing GPM grid, no increase of information resolution",
+      "image_provenance": [
+        {
+          "target_interval_start_utc": "2026-06-01T05:00:00Z",
+          "target_interval_end_utc": "2026-06-01T06:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20260601_0500",
+            "system:time_start": 1780290000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T05:00:00Z",
+          "target_interval_end_utc": "2026-10-19T06:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_0500",
+            "system:time_start": 1792386000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T17:00:00Z",
+          "target_interval_end_utc": "2026-10-19T18:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_1700",
+            "system:time_start": 1792429200000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T18:00:00Z",
+          "target_interval_end_utc": "2026-10-19T19:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_1800",
+            "system:time_start": 1792432800000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T19:00:00Z",
+          "target_interval_end_utc": "2026-10-19T20:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_1900",
+            "system:time_start": 1792436400000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T20:00:00Z",
+          "target_interval_end_utc": "2026-10-19T21:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_2000",
+            "system:time_start": 1792440000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T21:00:00Z",
+          "target_interval_end_utc": "2026-10-19T22:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_2100",
+            "system:time_start": 1792443600000
+          }
+        }
+      ],
+      "statistics": [
+        {
+          "hour_utc": "2026-06-01T05:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 4.980000019073486,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T05:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 123.69000244140625,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T17:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 0.47798362374305725,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T18:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 7.309999942779541,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T19:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 10.634490966796875,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T20:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 12.247469902038574,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T21:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 13.730355262756348,
+          "negative_pixels": 0
+        }
+      ],
+      "sha256": "cf5e00af5f33036219b78b74be7b9e0a2ab10d9f941d4f988df5dd5339c5b5aa",
+      "size_bytes": 11216
+    },
+    {
+      "file": "gsmap_gauge_adjusted.tif",
+      "collection": "JAXA/GPM_L3/GSMaP/v8/operational",
+      "band": "hourlyPrecipRateGC",
+      "input_unit": "mm/hour",
+      "output_unit": "mm per target hour",
+      "multiplier": 1,
+      "time_alignment": "hour H timestamp",
+      "regridding": "nearest-neighbour onto existing GPM grid, no increase of information resolution",
+      "image_provenance": [
+        {
+          "target_interval_start_utc": "2026-06-01T05:00:00Z",
+          "target_interval_end_utc": "2026-06-01T06:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20260601_0500",
+            "system:time_start": 1780290000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T05:00:00Z",
+          "target_interval_end_utc": "2026-10-19T06:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_0500",
+            "system:time_start": 1792386000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T17:00:00Z",
+          "target_interval_end_utc": "2026-10-19T18:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_1700",
+            "system:time_start": 1792429200000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T18:00:00Z",
+          "target_interval_end_utc": "2026-10-19T19:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_1800",
+            "system:time_start": 1792432800000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T19:00:00Z",
+          "target_interval_end_utc": "2026-10-19T20:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_1900",
+            "system:time_start": 1792436400000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T20:00:00Z",
+          "target_interval_end_utc": "2026-10-19T21:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_2000",
+            "system:time_start": 1792440000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T21:00:00Z",
+          "target_interval_end_utc": "2026-10-19T22:00:00+00:00",
+          "source_timestamp_offset_hours": 0,
+          "metadata": {
+            "status": "permanent",
+            "system:index": "20261019_2100",
+            "system:time_start": 1792443600000
+          }
+        }
+      ],
+      "statistics": [
+        {
+          "hour_utc": "2026-06-01T05:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 3.288330554962158,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T05:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 1.7737232446670532,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T17:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 1.5350637435913086,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T18:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 4.601283550262451,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T19:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 5.669339179992676,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T20:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 5.1522417068481445,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T21:00:00Z",
+          "valid_pixels": 3205,
+          "min_mm": 0.0,
+          "max_mm": 5.464607238769531,
+          "negative_pixels": 0
+        }
+      ],
+      "sha256": "e5d2ba9f02abf6bc19ad721b115a0590d79afc49763da8444dace7715c4a4e90",
+      "size_bytes": 22085
+    },
+    {
+      "file": "era5_land.tif",
+      "collection": "ECMWF/ERA5_LAND/HOURLY",
+      "band": "total_precipitation_hourly",
+      "input_unit": "m/hour",
+      "output_unit": "mm per target hour",
+      "multiplier": 1000,
+      "time_alignment": "H+1 end timestamp for H..H+1",
+      "regridding": "nearest-neighbour onto existing GPM grid, no increase of information resolution",
+      "image_provenance": [
+        {
+          "target_interval_start_utc": "2026-06-01T05:00:00Z",
+          "target_interval_end_utc": "2026-06-01T06:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20260601T06",
+            "system:time_start": 1780293600000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T05:00:00Z",
+          "target_interval_end_utc": "2026-10-19T06:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20261019T06",
+            "system:time_start": 1792389600000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T17:00:00Z",
+          "target_interval_end_utc": "2026-10-19T18:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20261019T18",
+            "system:time_start": 1792432800000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T18:00:00Z",
+          "target_interval_end_utc": "2026-10-19T19:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20261019T19",
+            "system:time_start": 1792436400000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T19:00:00Z",
+          "target_interval_end_utc": "2026-10-19T20:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20261019T20",
+            "system:time_start": 1792440000000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T20:00:00Z",
+          "target_interval_end_utc": "2026-10-19T21:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20261019T21",
+            "system:time_start": 1792443600000
+          }
+        },
+        {
+          "target_interval_start_utc": "2026-10-19T21:00:00Z",
+          "target_interval_end_utc": "2026-10-19T22:00:00+00:00",
+          "source_timestamp_offset_hours": 1,
+          "metadata": {
+            "system:index": "20261019T22",
+            "system:time_start": 1792447200000
+          }
+        }
+      ],
+      "statistics": [
+        {
+          "hour_utc": "2026-06-01T05:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": 0.0,
+          "max_mm": 10.95441722869873,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T05:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": -7.450580596923828e-06,
+          "max_mm": 8.351493835449219,
+          "negative_pixels": 46
+        },
+        {
+          "hour_utc": "2026-10-19T17:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": 0.0,
+          "max_mm": 1.5136301517486572,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T18:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": 0.0,
+          "max_mm": 1.5749931335449219,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T19:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": 0.0,
+          "max_mm": 1.1141002178192139,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T20:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": 0.0,
+          "max_mm": 1.8298923969268799,
+          "negative_pixels": 0
+        },
+        {
+          "hour_utc": "2026-10-19T21:00:00Z",
+          "valid_pixels": 2936,
+          "min_mm": 0.0,
+          "max_mm": 2.3440420627593994,
+          "negative_pixels": 0
+        }
+      ],
+      "sha256": "2a46354f2afc587506a2035d7c5dd6bdae167d01a83f0f7a7b8d149b368ee4e9",
+      "size_bytes": 51748
+    }
+  ]
+}

@@ -20,10 +20,9 @@
   ],
   "real_training_ready": false,
   "remaining": [
-    "Wait for queued exports and verified local downloads; worker handles this automatically",
-    "Audit occurrence dates/locations and monitored non-event samples",
-    "Acquire archived forecasts for historical occurrence windows",
-    "Build training CSV and provenance manifest"
+    "Audit labels, spatial/time uncertainty and monitored non-event samples",
+    "Acquire archived forecasts overlapping occurrence dates",
+    "Build real CSV and provenance manifest"
   ],
   "warning": "Point count is not independent storm count. Never treat unreported locations as certain negatives or future observed rain as an archived forecast.",
   "earth_engine_project": "nhien-504619",
@@ -54,11 +53,52 @@
     }
   ],
   "export_note": "Terrain and soil exports completed; rain retry uses 1024-pixel files after 8192-pixel file-size limit failure.",
-  "raster_collection_complete": false,
-  "collection_running": true,
+  "raster_collection_complete": true,
+  "collection_running": false,
   "history_job_manifest": "data/raw/rain_history_jobs.json",
   "night_progress": "NIGHT_PROGRESS.json",
   "local_rasters": "data/rasters",
   "night_log": "data/raw/night_collection.log",
-  "collection_scope": "National hourly IMERG 1998-01-01 to 2026-10-28 exclusive, 346 monthly intervals"
+  "collection_scope": "National hourly IMERG 1998-01-01 to 2026-10-28 exclusive, 346 monthly intervals",
+  "raster_quality_warnings": [
+    {
+      "file": "vietnam_rain_20260601_20260701.tif",
+      "known_source_missing_hours": [
+        5
+      ],
+      "policy": "Preserved as nodata; exclude affected training windows."
+    },
+    {
+      "file": "vietnam_rain_20261001_20261028.tif",
+      "known_source_missing_hours": [
+        437,
+        449,
+        450,
+        451,
+        452,
+        453
+      ],
+      "policy": "Preserved as nodata; exclude affected training windows."
+    },
+    {
+      "source": "soil",
+      "missing_country_fraction_at_1km": 0.05115540446704059,
+      "policy": "Missing remains unknown; exclude or return unavailable, never fill with zero."
+    }
+  ],
+  "rain_months_complete": 346,
+  "gap_alternatives": {
+    "downloaded": true,
+    "hours": 7,
+    "files": [
+      "data/gap_alternatives/gsmap_raw.tif",
+      "data/gap_alternatives/gsmap_gauge_adjusted.tif",
+      "data/gap_alternatives/era5_land.tif"
+    ],
+    "original_gpm_modified": false,
+    "merged": false,
+    "nasa_original_granules_found": 14,
+    "nasa_original_downloaded": false,
+    "original_download_blocker": "NASA Earthdata account required; Google account is not an Earthdata login"
+  }
 }
