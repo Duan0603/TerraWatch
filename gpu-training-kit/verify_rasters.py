@@ -20,6 +20,8 @@ def main():
     folder = ROOT / 'data/rasters'
     country = json.loads((ROOT / 'data/raw/vietnam.geojson').read_text(encoding='utf-8'))
     geometries = [f['geometry'] for f in country['features']]
+    gap_path = ROOT / 'data/raw/gpm_source_gaps.json'
+    known_gaps = json.loads(gap_path.read_text(encoding='utf-8')) if gap_path.exists() else []
     boxes = [bounds(g) for g in geometries]
     bbox = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
     left, bottom, right, top = transform_bounds('EPSG:4326', 'EPSG:32648', *bbox)
@@ -50,6 +52,9 @@ def main():
                     raise ValueError('Empty country mask')
                 coverage = (valid & inside[None]).sum(axis=(1, 2)) / inside.sum()
                 incomplete = np.where(coverage < .99)[0].tolist()
+                known_missing = {int((datetime.fromisoformat(t.replace('+00:00','')) - start).total_seconds() // 3600)
+                    for gap in known_gaps if gap['start'] == job['start'] and gap['end'] == job['end']
+                    for t in gap['missing_halfhours_utc']}
                 observed = values.data[valid]
                 if not len(observed) or not np.isfinite(observed).all() or observed.min() < 0:
                     raise ValueError('Nonfinite/negative/empty rainfall')
@@ -60,8 +65,12 @@ def main():
                        'coverage_threshold': .99, 'undercovered_hours': incomplete,
                        'min_mm': float(observed.min()), 'max_mm': float(observed.max())}
                 result['rain_months'].append(row)
-                if missing or incomplete:
-                    result['errors'].append({'file': name, 'missing_hours': missing, 'undercovered_hours': incomplete})
+                unexpected = sorted((set(missing) | set(incomplete)) - known_missing)
+                if unexpected:
+                    result['errors'].append({'file': name, 'unexpected_missing_or_undercovered_hours': unexpected})
+                if known_missing:
+                    result['warnings'].append({'file': name, 'known_source_missing_hours': sorted(known_missing),
+                                               'policy': 'Preserved as nodata; exclude affected training windows.'})
         except Exception as error:
             result['errors'].append({'file': name, 'error': str(error)})
     for path in sorted(folder.glob('vietnam_terrain*.tif')) + sorted(folder.glob('vietnam_soil*.tif')):
@@ -98,7 +107,8 @@ def main():
         result['errors'].append({'error': 'Static tile coverage differs from original completed exports'})
     result['collection_complete'] = not result['errors'] and len(result['rain_months']) == len(jobs)
     result['full_country_static_coverage'] = all(v >= .99 for v in result['static_coverage_1km_center_mask'].values())
-    result['coverage_definition'] = 'Collection complete means all requested files, timestamps, rain >=99% center-mask coverage and static coverage compatible with source masks. Soil retains known missing areas. Static audit sampled at 1km; boundary/islands and native-resolution local gaps require independent audit.'
+    result['temporal_coverage_complete'] = not any(m['missing_hours'] or m['undercovered_hours'] for m in result['rain_months'])
+    result['coverage_definition'] = 'Collection complete means all requested files/timestamps and no unexpected gaps. Known provider-missing hours remain nodata and are explicitly reported; it does NOT mean complete temporal coverage. Other rain hours require >=99% center-mask coverage. Soil retains native gaps; static audit is sampled at 1km. Boundary/islands and native-resolution local gaps require independent audit.'
     result['remaining_training_requirements'] = ['verified dated event labels', 'monitored non-event samples',
         'as-issued forecast archive aligned with occurrence windows', 'feature extraction and leakage-safe split',
         'historical input availability policy']

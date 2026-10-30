@@ -32,7 +32,10 @@ def create_task(kind, country, start_date=None, end_date=None):
             time = ee.Date(start_date).advance(i, 'hour')
             halfhours = collection.filterDate(time, time.advance(1, 'hour'))
             # mm/hour * 0.5 hour -> mm; mask when either half hour is missing.
-            return halfhours.sum().multiply(.5).updateMask(halfhours.count().eq(2)).rename('mm').set('system:index', time.format('YYYYMMdd_HH'))
+            missing = ee.Image.constant(0).rename('precipitation').updateMask(ee.Image.constant(0))
+            complete = halfhours.sum().multiply(.5).updateMask(halfhours.count().eq(2))
+            value = ee.Image(ee.Algorithms.If(halfhours.size().eq(2), complete, missing))
+            return value.rename('mm').set('system:index', time.format('YYYYMMdd_HH'))
         image = ee.ImageCollection.fromImages(ee.List.sequence(0, hours - 1).map(hourly)).toBands()
         scale, crs = 11132, 'EPSG:4326'
         name += '_' + start_date.replace('-', '') + '_' + end_date.replace('-', '')
