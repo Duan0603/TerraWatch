@@ -2,6 +2,8 @@
 
 Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH_VI.md). Đã tải riêng 19.916 đa giác kiểm kê miền Trung, bộ nhãn ngày Sitka và một mẫu ảnh/mặt nạ Việt Nam. Các nguồn mới chưa được trộn vào dữ liệu train.
 
+Đã rà soát đa giác: 19.402 ứng viên hình học sau chuẩn hóa, 514 bản ghi giữ để kiểm tra. Xem [POLYGON_AUDIT_VI.md](POLYGON_AUDIT_VI.md). Các giá trị GIS 0/1 chưa được dùng làm nhãn huấn luyện.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,

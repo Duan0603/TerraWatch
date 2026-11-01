@@ -160,5 +160,22 @@
       "sitka-lews": "5f33735b03791a832f104d08dee62ccfe21a3daa"
     },
     "download_manifest_sha256": "b6a21b171506dc4f8f76d389858026bdc3fabdcb3032da0962c47c8e7fff6cb4"
+  },
+  "polygon_audit": {
+    "input_polygons": 19916,
+    "source_valid_geometry_records": 19033,
+    "valid_geometry_records": 19415,
+    "geometry_candidates": 19402,
+    "held_geometry_records": 514,
+    "same_event_identical_geometry_records": 3,
+    "high_overlap_review_pairs": 26,
+    "repair_status_counts": {
+      "NOT_NEEDED": 19033,
+      "AREA_PRESERVING_MAKE_VALID": 382,
+      "REPAIR_REQUIRES_REVIEW": 497,
+      "RING_AMBIGUOUS_NOT_REPAIRED": 4
+    },
+    "training_ready": false,
+    "report": "POLYGON_AUDIT_VI.md"
   }
 }

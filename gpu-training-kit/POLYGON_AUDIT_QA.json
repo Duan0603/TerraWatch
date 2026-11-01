@@ -1,0 +1,11 @@
+{
+  "source_sidecars_byte_identical_to_publisher_archives": 24,
+  "normalized_candidates_valid_and_geojson_winding_checked": 19402,
+  "binary_labels_generated": 0,
+  "python": "3.11.9",
+  "shapely": "2.2.0",
+  "geos": "3.14.1",
+  "pyshp": "3.1.6",
+  "rasterio": "1.4.4",
+  "audit_script_sha256": "0d1d95a94dd7867c6753f49c8e172c8f0b0911081ebdc807863301db3cb8002b"
+}
