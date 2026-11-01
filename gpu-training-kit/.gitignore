@@ -5,6 +5,7 @@ data/raw/*
 data/processed/*
 artifacts/*
 data/rasters/
+data/forecast_archive/
 data/gap_alternatives/*.tif
 data/gap_alternatives/*.part
 *.zip

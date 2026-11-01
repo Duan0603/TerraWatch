@@ -19,9 +19,9 @@
   ],
   "real_training_ready": false,
   "remaining": [
-    "Verify held label records, occurrence windows/timezones and monitored non-event samples",
-    "Acquire archived as-issued forecasts overlapping occurrence dates",
-    "Build real training CSV, provenance manifest and leakage-safe splits"
+    "Verify occurrence windows/timezones and monitored non-events; review queue is UNKNOWN, not negatives",
+    "Substantiate historical input and GFS forecast availability at issue time; 12 rows still lack GFS",
+    "Build real binary training CSV and leakage-safe splits after evidence passes"
   ],
   "warning": "Point count is not independent storm count. Never treat unreported locations as certain negatives or future observed rain as an archived forecast.",
   "earth_engine_project": "nhien-504619",
@@ -115,5 +115,19 @@
     "real_training_ready": false,
     "report": "LABEL_AUDIT_REPORT_VI.md",
     "outputs": "data/processed/label_audit"
+  },
+  "research_preparation": {
+    "created_utc": "2026-11-01T17:12:22.121402+00:00",
+    "candidate_rows": 10584,
+    "complete_research_feature_rows": 10455,
+    "incomplete_rows": 129,
+    "soil_missing_rows": 120,
+    "forecast_missing_rows": 12,
+    "binary_labels_generated": 0,
+    "training_ready": false,
+    "forecast_days_downloaded": 32,
+    "non_event_review_cells": 299,
+    "verified_negative_labels": 0,
+    "report": "RESEARCH_PREPARATION_VI.md"
   }
 }
