@@ -1,5 +1,7 @@
 # GeoSentry — gói huấn luyện GPU cho Việt Nam
 
+Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH_VI.md). Đã tải riêng 19.916 đa giác kiểm kê miền Trung, bộ nhãn ngày Sitka và một mẫu ảnh/mặt nạ Việt Nam. Các nguồn mới chưa được trộn vào dữ liệu train.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,

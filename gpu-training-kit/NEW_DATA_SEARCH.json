@@ -1,0 +1,23 @@
+{
+  "searched_date_local": "2026-11-02",
+  "report": "NEW_DATA_SEARCH_VI.md",
+  "vietnam_polygon_counts": {
+    "Ketsana_landslides": 8744,
+    "Molave_landslides": 10257,
+    "Podul_landslides": 915
+  },
+  "sources_merged_into_training": false,
+  "vietnam_verified_negative_labels_added": 0,
+  "real_training_ready": false,
+  "sitka_daily_rows": 6607,
+  "sitka_source_event_counts": {
+    "0": 6602,
+    "1": 5
+  },
+  "sitka_country": "USA, not Vietnam",
+  "source_repositories": {
+    "BBN_landslide": "5773fe059e02299deb09bea0fe32c290f28b4970",
+    "sitka-lews": "5f33735b03791a832f104d08dee62ccfe21a3daa"
+  },
+  "download_manifest_sha256": "b6a21b171506dc4f8f76d389858026bdc3fabdcb3032da0962c47c8e7fff6cb4"
+}
