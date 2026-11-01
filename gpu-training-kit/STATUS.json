@@ -15,14 +15,13 @@
     "Authenticated Earth Engine connection and source access succeeded"
   ],
   "not_yet_tested": [
-    "CUDA training on rented GPU",
-    "Completed export files and raster contents"
+    "CUDA training on rented GPU"
   ],
   "real_training_ready": false,
   "remaining": [
-    "Audit labels, spatial/time uncertainty and monitored non-event samples",
-    "Acquire archived forecasts overlapping occurrence dates",
-    "Build real CSV and provenance manifest"
+    "Verify held label records, occurrence windows/timezones and monitored non-event samples",
+    "Acquire archived as-issued forecasts overlapping occurrence dates",
+    "Build real training CSV, provenance manifest and leakage-safe splits"
   ],
   "warning": "Point count is not independent storm count. Never treat unreported locations as certain negatives or future observed rain as an archived forecast.",
   "earth_engine_project": "nhien-504619",
@@ -100,5 +99,21 @@
     "nasa_original_granules_found": 14,
     "nasa_original_downloaded": false,
     "original_download_blocker": "NASA Earthdata account required; Google account is not an Earthdata login"
+  },
+  "label_audit": {
+    "generated_utc": "2026-11-01T17:07:02.062301+00:00",
+    "audited_records": 12963,
+    "original_supplement_points": 269,
+    "suspected_duplicate_records": 11,
+    "status_counts": {
+      "HOLD_FOR_REVIEW": 2379,
+      "DAILY_EVENT_CANDIDATE": 1621,
+      "MULTIDAY_EVENT_CANDIDATE": 8963
+    },
+    "verified_24h_forecast_labels": 0,
+    "verified_negative_labels": 0,
+    "real_training_ready": false,
+    "report": "LABEL_AUDIT_REPORT_VI.md",
+    "outputs": "data/processed/label_audit"
   }
 }

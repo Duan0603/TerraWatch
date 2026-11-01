@@ -84,3 +84,7 @@ Project hi?n t?i ?? x?c th?c th?nh c?ng: **nhien-504619**. C?c t?c v? ?? g?i ???
 ## T?i li?n t?c ban ??m
 
 Xem COLLECTION_NIGHT.md. B? t?i qu?c gia: `python collect_history.py --download`. Ti?n tr?nh ? NIGHT_PROGRESS.json, log trong data/raw/night_collection.log. Raster th?c ? data/rasters; ZIP m? ngu?n kh?ng ch?a raster. ??i RASTER_QA.json collection_complete=true r?i m?i coi ph?m vi raster l? ??; ??y ch?a ph?i d? li?u supervised ?? gh?p nh?n.
+
+## Rà soát nhãn (02/11/2026)
+
+Đọc [LABEL_AUDIT_REPORT_VI.md](LABEL_AUDIT_REPORT_VI.md). Đã rà soát 12.963 bản ghi; 10.584 ứng viên hồi cứu, 2.379 bản ghi cần kiểm tra. Chưa có bộ nhãn dự báo 24 giờ và mẫu âm đã xác minh. Chạy `python audit_labels.py` để tạo lại các bảng kiểm tra.

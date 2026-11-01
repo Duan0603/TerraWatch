@@ -1,0 +1,23 @@
+{
+  "citation": "Amatya, Kirschbaum & Stanley (2022), Geoscience Data Journal, doi:10.1002/gdj3.145",
+  "evidence": "Table 1 of NASA accepted manuscript 20210026415; date ranges are inclusive calendar dates, timezone not documented",
+  "paper_url": "https://ntrs.nasa.gov/api/citations/20210026415/downloads/Manuscript_Accepted.pdf",
+  "not_independently_verified_per_point": true,
+  "districts": {
+    "Mu Chang Chai": ["2017-08-02", "2017-08-03"],
+    "Muong La": ["2017-08-02", "2017-08-03"],
+    "Bat Xat": ["2017-08-23", "2017-08-28"],
+    "Da Bac": ["2017-10-10", "2017-10-11"],
+    "Phu Yen": ["2017-10-10", "2017-10-11"],
+    "Tram Tau": ["2017-10-10", "2017-10-11"],
+    "Sin Ho": ["2018-06-23", "2018-06-24"],
+    "Tam Duong": ["2018-06-23", "2018-06-24"],
+    "Than Uyen": ["2018-06-23", "2018-06-24"],
+    "Vi Xuyen": ["2018-06-23", "2018-06-24"],
+    "Phong Tho": ["2018-08-03", "2018-08-03"],
+    "Muong Lat": ["2018-08-27", "2018-09-01"],
+    "Nha Trang": ["2018-11-18", "2018-11-18"],
+    "Phong Dien": ["2020-10-12", "2020-10-12"],
+    "Huong Hua": ["2020-10-18", "2020-10-18"]
+  }
+}
