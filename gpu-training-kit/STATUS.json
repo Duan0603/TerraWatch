@@ -101,33 +101,41 @@
     "original_download_blocker": "NASA Earthdata account required; Google account is not an Earthdata login"
   },
   "label_audit": {
-    "generated_utc": "2026-11-01T17:07:02.062301+00:00",
+    "generated_utc": "2026-11-01T17:35:38.222032+00:00",
     "audited_records": 12963,
     "original_supplement_points": 269,
     "suspected_duplicate_records": 11,
     "status_counts": {
-      "HOLD_FOR_REVIEW": 2379,
-      "DAILY_EVENT_CANDIDATE": 1621,
+      "HOLD_FOR_REVIEW": 2386,
+      "DAILY_EVENT_CANDIDATE": 1614,
       "MULTIDAY_EVENT_CANDIDATE": 8963
     },
     "verified_24h_forecast_labels": 0,
     "verified_negative_labels": 0,
     "real_training_ready": false,
     "report": "LABEL_AUDIT_REPORT_VI.md",
-    "outputs": "data/processed/label_audit"
+    "outputs": "data/processed/label_audit",
+    "article_day_supported_records": 7,
+    "catalog_occurrence_days_corrected": 2,
+    "source_url_access_attempts": 116,
+    "source_access_status_counts": {
+      "HTML_RETRIEVED_NOT_CONTENT_VERIFIED": 31,
+      "UNAVAILABLE_IN_THIS_FETCH": 85
+    }
   },
   "research_preparation": {
-    "created_utc": "2026-11-01T17:12:22.121402+00:00",
-    "candidate_rows": 10584,
-    "complete_research_feature_rows": 10455,
-    "incomplete_rows": 129,
-    "soil_missing_rows": 120,
-    "forecast_missing_rows": 12,
+    "created_utc": "2026-11-01T17:33:38.950751+00:00",
+    "candidate_rows": 10577,
+    "complete_research_feature_rows": 10454,
+    "incomplete_rows": 123,
+    "soil_missing_rows": 114,
+    "forecast_missing_rows": 11,
     "binary_labels_generated": 0,
     "training_ready": false,
     "forecast_days_downloaded": 32,
     "non_event_review_cells": 299,
     "verified_negative_labels": 0,
     "report": "RESEARCH_PREPARATION_VI.md"
-  }
+  },
+  "source_verification_report": "SOURCE_VERIFICATION_VI.md"
 }

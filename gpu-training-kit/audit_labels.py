@@ -65,6 +65,8 @@ def from_feature(feature, inventory):
         'occurrence_timezone': 'not_documented', 'reported_time_text': p.get('event_time') or '',
         'time_text_well_formed': bool(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', str(p.get('event_time') or ''))),
         'trigger': str(p.get('landslide_trigger') or '').lower(), 'method': p.get('method') or 'report',
+        'landslide_category': p.get('landslide_category') or '', 'landslide_setting': p.get('landslide_setting') or '',
+        'event_title': p.get('event_title') or '', 'location_description': p.get('location_description') or '',
         'location_accuracy_text': p.get('location_accuracy') or '',
         'source_name': p.get('source_name') or '', 'source_link': p.get('source_link') or '',
         'citation': p.get('citation') or '', 'source_link_syntactically_valid': bool(normalize_url(p.get('source_link'))),
@@ -72,6 +74,8 @@ def from_feature(feature, inventory):
         'matched_original_row': '', 'image_before_text': p.get('sat_date_before') or '',
         'image_after_text': p.get('sat_date_after') or '', 'image_window_days': '',
         'suspected_duplicate_of': '', 'flags': flags,
+        'source_review_status': 'NOT_REVIEWED', 'reviewed_source_url': '',
+        'reviewed_clock_time_text': '', 'source_review_note': '',
         'forecast_24h_verified_label': False, 'negative_label': False}
 
 
@@ -89,6 +93,29 @@ def enrich_original(row, record, index, windows):
         row['occurrence_date_start'] = f"{int(record['Year'])}-01-01"
         row['occurrence_date_end_inclusive'] = f"{int(record['Year'])}-12-31"
         row['date_evidence'] = 'original_year_only'
+
+
+def apply_source_review(row, review):
+    if row['source_link'] != review['source_url']:
+        raise ValueError('Source review URL does not match original record')
+    snapshot = ROOT / review['snapshot_file']
+    if not snapshot.exists() or hashlib.sha256(snapshot.read_bytes()).hexdigest() != review['snapshot_sha256']:
+        row['flags'].append('source_review_snapshot_missing_or_changed')
+        return
+    day = parse_day(review['source_supported_local_date'])
+    if not day:
+        raise ValueError('Invalid reviewed occurrence date')
+    row['source_review_status'] = review['source_review_status']
+    row['reviewed_source_url'] = review['accessed_url']
+    row['reviewed_clock_time_text'] = review['reviewed_clock_time_text']
+    row['source_review_note'] = review['note']
+    row['occurrence_date_start'] = row['occurrence_date_end_inclusive'] = day
+    row['occurrence_timezone'] = 'Asia/Ho_Chi_Minh_inferred_from_local_narrative'
+    row['date_evidence'] = 'publisher_article_day_supported_not_independent_ground_truth'
+    if row['catalog_date'] != day:
+        row['flags'].append('catalog_occurrence_day_corrected_from_source')
+    if row['time_text_well_formed']:
+        row['flags'].append('catalog_clock_time_not_supported_by_source')
 
 
 def finalize(row, today):
@@ -119,13 +146,16 @@ def finalize(row, today):
         flags.append('outside_research_boundary_needs_review')
     if row['trigger'] not in RAIN:
         flags.append('nonrain_or_uncertain_trigger')
+    if row['landslide_category'] == 'riverbank_collapse' or row['landslide_setting'] == 'above_river':
+        flags.append('riverbank_mechanism_requires_target_review')
     if not mapped and (not accuracy or float(accuracy[1]) > 5):
         flags.append('report_location_too_coarse_or_unknown')
     if not row['source_link_syntactically_valid']:
         flags.append('missing_or_invalid_source_url')
     if row['suspected_duplicate_of']:
         flags.append('suspected_duplicate_source_record')
-    hard = set(flags) - {'nearby_same_window_review'}
+    hard = set(flags) - {'nearby_same_window_review', 'catalog_occurrence_day_corrected_from_source',
+        'catalog_clock_time_not_supported_by_source'}
     usable = not hard and bool(a and b)
     row['candidate_status'] = ('HOLD_FOR_REVIEW' if not usable else
         'MULTIDAY_EVENT_CANDIDATE' if row['date_span_days_inclusive'] > 1 else 'DAILY_EVENT_CANDIDATE')
@@ -150,6 +180,13 @@ def main():
     windows = json.loads((ROOT / 'lower_mekong_event_windows.json').read_text(encoding='utf-8'))
     inputs = [RAW / 'vietnam_reports_points.geojson', RAW / 'vietnam_event_points.geojson',
               RAW / 'vietnam.geojson', ROOT / 'lower_mekong_event_windows.json']
+    review_path = ROOT/'source_evidence_reviews.json'
+    reviews = json.loads(review_path.read_text(encoding='utf-8'))['records'] if review_path.exists() else []
+    if reviews:
+        inputs.append(review_path)
+    access_path = RAW/'label_source_pages/manifest.json'
+    source_access = json.loads(access_path.read_text(encoding='utf-8')) if access_path.exists() else []
+    if source_access: inputs.append(access_path)
     records = []
     for filename, inventory in [('vietnam_reports_points.geojson', 'reports'), ('vietnam_event_points.geojson', 'mapped')]:
         records.extend(from_feature(f, inventory) for f in json.loads((RAW / filename).read_text(encoding='utf-8'))['features'])
@@ -194,7 +231,12 @@ def main():
             continue
         crosswalk.append({'original_row': index, 'district': record['District'], 'year': record['Year'],
                           'relation': relation, 'canonical_record_id': row['record_id']})
-    boundary = shapely.union_all([shapely.geometry.shape(f['geometry']) for f in json.loads((RAW / 'vietnam.geojson').read_text())['features']])
+    by_id = {row['record_id']:row for row in records}
+    for review in reviews:
+        apply_source_review(by_id[review['record_id']], review)
+        snapshot = ROOT/review['snapshot_file']
+        if snapshot.exists(): inputs.append(snapshot)
+    boundary = shapely.union_all([shapely.geometry.shape(f['geometry']) for f in json.loads((RAW / 'vietnam.geojson').read_text(encoding='utf-8'))['features']])
     if not boundary.is_valid:
         raise ValueError('Invalid country boundary; inspect rather than silently repair')
     for row in records:
@@ -234,6 +276,7 @@ def main():
     write_csv('all_audited_records.csv', records)
     write_csv('canonical_records.csv', canonical)
     write_csv('retrospective_candidates.csv', candidates)
+    write_csv('source_reviewed_records.csv', [r for r in records if r['source_review_status'] != 'NOT_REVIEWED'])
     write_csv('original_inventory_crosswalk.csv', crosswalk)
     write_csv('nearby_pairs_for_review.csv', nearby)
     write_csv('event_date_windows.csv', group_rows)
@@ -246,8 +289,12 @@ def main():
         'flag_counts': dict(Counter(flag for r in records for flag in r['flags'].split(';') if flag)),
         'date_windows_of_candidates': len(group_rows), 'nearby_pairs_for_review': len(nearby),
         'reports_with_time_text': sum(r['time_text_well_formed'] for r in canonical if r['inventory']=='reports'),
+        'article_day_supported_records': sum(r['source_review_status']=='ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH' for r in records),
+        'catalog_occurrence_days_corrected': sum('catalog_occurrence_day_corrected_from_source' in r['flags'] for r in records),
         'verified_24h_forecast_labels': 0, 'verified_negative_labels': 0,
-        'real_training_ready': False, 'source_urls_checked_live': False,
+        'real_training_ready': False, 'source_urls_checked_live': bool(source_access),
+        'source_url_access_attempts': len(source_access),
+        'source_access_status_counts': dict(Counter(r['access_status'] for r in source_access)),
         'source_hashes': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
         'notes': ['Candidates are source-supported retrospective event associations, not independently verified per-point 24h labels.',
                   'Original publication uses multi-day event windows; NASA calendar dates do not establish exact occurrence times.',

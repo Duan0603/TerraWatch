@@ -79,7 +79,9 @@ def main():
             mins[idx],maxs[idx] = values[complete].min(axis=1),values[complete].max(axis=1)
     result = frame[['record_id','inventory','longitude','latitude','location_accuracy_text',
         'reported_location_uncertainty_m','spatial_evidence','occurrence_date_start',
-        'occurrence_date_end_inclusive','date_evidence','source_link','original_district','flags']].copy()
+        'occurrence_date_end_inclusive','occurrence_timezone','date_evidence','source_link',
+        'landslide_category','landslide_setting','source_review_status','reviewed_source_url',
+        'reviewed_clock_time_text','source_review_note','original_district','flags']].copy()
     result['static_sampling_policy'] = 'point_sample_only_not_uncertainty_area_summary'
     result['calendar_anchor_utc'] = frame.occurrence_date_start+'T00:00:00Z'
     result['anchor_occurrence_time_verified'] = False

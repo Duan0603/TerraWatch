@@ -1,10 +1,39 @@
 """Scientific guardrails for label audit; no GPU or network required."""
 import json
 import unittest
-from audit_labels import ROOT, from_feature, enrich_original, finalize
+from audit_labels import ROOT, from_feature, enrich_original, finalize, apply_source_review
 
 
 class LabelAuditTests(unittest.TestCase):
+    def test_riverbank_case_requires_mechanism_review_even_if_rain_trigger(self):
+        row = self.row('reports')
+        row['landslide_setting'] = 'above_river'
+        finalize(row, '2026-11-02')
+        self.assertEqual(row['candidate_status'], 'HOLD_FOR_REVIEW')
+        self.assertIn('riverbank_mechanism_requires_target_review',row['flags'])
+
+    def test_missing_review_snapshot_does_not_apply_a_date_correction(self):
+        row = self.row('reports')
+        review = {'source_url':row['source_link'],'snapshot_file':'data/raw/does_not_exist.html','snapshot_sha256':'0'*64,
+                  'source_supported_local_date':'2017-08-01'}
+        apply_source_review(row,review)
+        self.assertEqual(row['occurrence_date_start'],'2017-08-02')
+        finalize(row,'2026-11-02')
+        self.assertEqual(row['candidate_status'],'HOLD_FOR_REVIEW')
+
+    def test_pinned_source_review_corrects_day_without_changing_catalog(self):
+        path = ROOT/'source_evidence_reviews.json'
+        reviews = json.loads(path.read_text(encoding='utf-8'))['records']
+        review = next(r for r in reviews if r['record_id']=='reports:6040')
+        if not (ROOT/review['snapshot_file']).exists(): self.skipTest('Cached source page required')
+        row = self.row('reports')
+        row['source_link'] = review['source_url']
+        row['catalog_date'] = row['occurrence_date_start'] = row['occurrence_date_end_inclusive'] = '2017-06-28'
+        apply_source_review(row,review)
+        self.assertEqual(row['catalog_date'],'2017-06-28')
+        self.assertEqual(row['occurrence_date_start'],'2017-06-27')
+        self.assertFalse(row['forecast_24h_verified_label'])
+
     def row(self, inventory='mapped', accuracy='1km', trigger='rain'):
         row = from_feature({'geometry': {'coordinates': [105, 21]}, 'properties': {
             'objectid': 1, 'event_date': '2017-08-02', 'event_time': '13:30',

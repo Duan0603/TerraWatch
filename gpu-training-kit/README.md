@@ -87,6 +87,8 @@ Xem COLLECTION_NIGHT.md. B? t?i qu?c gia: `python collect_history.py --download`
 
 ## Rà soát nhãn (02/11/2026)
 
-Đọc [LABEL_AUDIT_REPORT_VI.md](LABEL_AUDIT_REPORT_VI.md). Đã rà soát 12.963 bản ghi; 10.584 ứng viên hồi cứu, 2.379 bản ghi cần kiểm tra. Chưa có bộ nhãn dự báo 24 giờ và mẫu âm đã xác minh. Chạy `python audit_labels.py` để tạo lại các bảng kiểm tra.
+Đọc [LABEL_AUDIT_REPORT_VI.md](LABEL_AUDIT_REPORT_VI.md). Đã rà soát 12.963 bản ghi; hiện còn 10.577 ứng viên hồi cứu, 2.386 bản ghi cần kiểm tra sau đối chiếu nguồn. Chưa có bộ nhãn dự báo 24 giờ và mẫu âm đã xác minh. Chạy `python audit_labels.py` để tạo lại các bảng kiểm tra.
 
-Đã tải GFS cho 32 ngày và ghép 10.584 ứng viên; 10.455 dòng đủ đặc trưng nghiên cứu. Xem [RESEARCH_PREPARATION_VI.md](RESEARCH_PREPARATION_VI.md) để mở CSV và 299 ô cần kiểm tra trước khi gán nhãn không sạt lở. Đây chưa phải dữ liệu train supervised dự báo 24 giờ.
+Đã tải GFS cho 32 ngày và ghép lại 10.577 ứng viên; 10.454 dòng đủ đặc trưng nghiên cứu. Xem [RESEARCH_PREPARATION_VI.md](RESEARCH_PREPARATION_VI.md) để mở CSV và 299 ô cần kiểm tra trước khi gán nhãn không sạt lở. Đây chưa phải dữ liệu train supervised dự báo 24 giờ.
+
+Đã thử truy cập 116 URL và đọc đối chiếu 7 bản ghi; xem [SOURCE_VERIFICATION_VI.md](SOURCE_VERIFICATION_VI.md) để biết hai ngày sai đã sửa và các trường hợp sạt bờ sông cần kiểm tra cơ chế.

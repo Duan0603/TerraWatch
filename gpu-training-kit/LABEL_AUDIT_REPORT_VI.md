@@ -11,13 +11,13 @@ Chạy ngày 02/11/2026 (giờ Việt Nam). Đây là kết quả rà soát ngu�
 | Tổng bản ghi đã kiểm tra | 12.963 |
 | Bản ghi nghi trùng được đánh dấu | 11 |
 | Bản ghi được giữ nguyên | 12.963 |
-| Ứng viên có ngày sự kiện đơn | 1.621 |
+| Ứng viên có ngày sự kiện đơn | 1.614 |
 | Ứng viên thuộc khoảng nhiều ngày | 8.963 |
-| Bản ghi giữ để kiểm tra thêm | 2.379 |
+| Bản ghi giữ để kiểm tra thêm | 2.386 |
 | Nhãn đã xác minh cho dự báo 24 giờ | 0 |
 | Mẫu không sạt lở đã xác minh | 0 |
 
-10.584 ứng viên hồi cứu được xuất riêng. “Ứng viên” nghĩa là vượt các kiểm tra tự động hiện tại, chưa phải xác nhận độc lập ngoài thực địa. Ngày đơn cũng chưa xác định được múi giờ và cửa sổ dự báo.
+10.577 ứng viên hồi cứu được xuất riêng. “Ứng viên” nghĩa là vượt các kiểm tra tự động hiện tại, chưa phải xác nhận độc lập ngoài thực địa. Ngày đơn cũng chưa xác định chắc chắn được múi giờ và cửa sổ dự báo. Xem thêm [đối chiếu nguồn trực tuyến](SOURCE_VERIFICATION_VI.md): 7 bản ghi đã được đọc đối chiếu, sửa 2 ngày và giữ riêng các trường hợp bờ sông.
 
 ## Những gì đã sửa khi đối chiếu
 
@@ -40,7 +40,7 @@ Trong `data/processed/label_audit/`:
 - `retrospective_candidates.csv`: ứng viên hồi cứu; không đưa thẳng vào trainer dự báo 24 giờ.
 - `original_inventory_crosswalk.csv`: vết đối chiếu từng điểm gốc với NASA.
 - `nearby_pairs_for_review.csv`: các cặp gần nhau cần xem xét.
-- `event_date_windows.csv`: 31 nhóm khoảng ngày của ứng viên; không phải 31 cơn bão độc lập đã xác minh.
+- `event_date_windows.csv`: 25 nhóm khoảng ngày của ứng viên; không phải 25 cơn bão độc lập đã xác minh.
 - `summary.json`: thống kê và SHA256 của dữ liệu đầu vào để tái lập.
 
 Chạy lại trong môi trường đã cài `requirements.txt`:
@@ -50,7 +50,7 @@ python audit_labels.py
 python -m unittest test_label_audit -v
 ```
 
-Không thay đổi các GeoJSON, shapefile hay raster gốc. Kiểm tra URL mới ở mức cú pháp, chưa kiểm tra từng bài báo trực tuyến còn truy cập được hay không.
+Không thay đổi các GeoJSON, shapefile hay raster gốc. Đã thử truy cập 116 URL; lấy được HTML của 31 URL, chưa đồng nghĩa xác minh nội dung. Kết quả đọc đối chiếu 7 bản ghi được lưu riêng trong `source_reviewed_records.csv`.
 
 ## Điều còn thiếu trước khi thuê GPU train thật
 

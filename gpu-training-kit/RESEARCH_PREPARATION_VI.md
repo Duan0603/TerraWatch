@@ -8,14 +8,14 @@ Ngày 02/11/2026, đã tiếp tục từ kết quả rà soát nhãn để tải
 |---|---:|
 | Ngày có dự báo GFS đã tải và kiểm tra | 32 |
 | Trường dự báo 6 giờ được dùng | 128 |
-| Ứng viên được ghép mưa–địa hình–đất–GFS | 10.584 |
-| Dòng đủ các đặc trưng nghiên cứu | 10.455 |
-| Dòng còn thiếu đặc trưng | 129 |
+| Ứng viên được ghép mưa–địa hình–đất–GFS | 10.577 |
+| Dòng đủ các đặc trưng nghiên cứu | 10.454 |
+| Dòng còn thiếu đặc trưng | 123 |
 | Ô 1 km² để kiểm tra khả năng làm mẫu không sạt lở | 299 |
 | Huyện có ô kiểm tra | 15 |
 | Nhãn âm đã được xác minh | 0 |
 
-120 dòng thiếu đất và 12 dòng thiếu GFS; ba dòng thiếu cả hai nên tổng thiếu là 129. Không điền số 0 thay cho dữ liệu thiếu. Các ngày trước phạm vi kho GFS hiện dùng được giữ là thiếu dự báo.
+114 dòng thiếu đất và 11 dòng thiếu GFS; hai dòng thiếu cả hai nên tổng thiếu là 123. Không điền số 0 thay cho dữ liệu thiếu. Các ngày trước phạm vi kho GFS hiện dùng được giữ là thiếu dự báo. Số dòng đã cập nhật sau [đối chiếu bài báo gốc](SOURCE_VERIFICATION_VI.md).
 
 ## Mở các tệp này
 
@@ -36,7 +36,7 @@ GFS dùng bản chạy 12:00 UTC ngày trước. Cộng bốn tích lũy 6 giờ
 
 Địa hình và đất lấy mẫu theo lưới gốc từng nguồn; không điền phần đất bị thiếu. DSM/SoilGrids là nền tĩnh phục vụ hồi cứu, chưa chứng minh đúng hiện trạng tại mỗi sự kiện lịch sử. Không coi độ phân giải 30 m của địa hình là độ phân giải dự báo của GFS hoặc IMERG.
 
-CSV giữ loại kiểm kê và độ bất định vị trí. Có 24 báo cáo với sai số vị trí 1–5 km; giá trị địa hình tại một điểm chỉ phục vụ thăm dò, chưa đại diện chắc chắn cho khu vực sai số đó. Cột `static_sampling_policy` nêu rõ đây là lấy mẫu điểm.
+CSV giữ loại kiểm kê và độ bất định vị trí. Có 17 báo cáo với sai số vị trí 1–5 km; giá trị địa hình tại một điểm chỉ phục vụ thăm dò, chưa đại diện chắc chắn cho khu vực sai số đó. Cột `static_sampling_policy` nêu rõ đây là lấy mẫu điểm.
 
 299 ô chỉ là danh sách ưu tiên xem xét. Mỗi ô nằm hoàn toàn trong footprint ảnh và ranh giới nghiên cứu, cách các điểm sạt lở đã biết ít nhất 1 km. Khoảng cách này là quy tắc chọn ô, không chứng minh không sạt lở. Chưa kiểm tra mây, độ nhạy phát hiện, thời gian quan sát hoặc xác nhận độc lập. Tất cả vẫn mang trạng thái `UNKNOWN`.
 
@@ -52,6 +52,7 @@ Thiếu ba nhóm bằng chứng này thì không thể kết luận độ chính
 
 ```powershell
 pip install -r requirements.txt
+python fetch_label_sources.py
 python audit_labels.py
 python fetch_event_forecasts.py
 python prepare_research_features.py

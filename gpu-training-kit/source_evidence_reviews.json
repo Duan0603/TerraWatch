@@ -1,0 +1,98 @@
+{
+  "reviewed_date_local": "2026-11-02",
+  "review_method": "Agent-assisted reading of cached publisher article; not independent field validation",
+  "policy": "Keep catalog dates, uncertainty and original source. Dates supported by articles do not establish per-point targets or historic input availability.",
+  "records": [
+    {
+      "record_id": "reports:805",
+      "source_url": "http://english.vietnamnet.vn/fms/society/163787/two-dead--five-missing-in-landslide-in-nghe-an.html",
+      "accessed_url": "https://vietnamnet.vn/en/two-dead-five-missing-in-landslide-in-nghe-an-E163787.html",
+      "snapshot_file": "data/raw/label_source_pages/54f4115e417743b53292.html",
+      "snapshot_sha256": "f6e3a6df55b8ff02397afc75ff71685b8cbb68126ae59feaee43e8e6a620cc7d",
+      "source_supported_local_date": "2016-09-14",
+      "reviewed_clock_time_text": "early morning; no exact hour",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Article published 2016-09-15 GMT+07 explicitly places the rain-triggered event early September 14 in Chau Nga commune. Do not use publication date as occurrence.",
+      "forecast_24h_verified_label": false
+    },
+    {
+      "record_id": "reports:4528",
+      "source_url": "http://e.vnexpress.net/news/news/4-killed-as-landslide-buries-houses-in-central-vietnam-3516126.html",
+      "accessed_url": "https://e.vnexpress.net/news/news/4-killed-as-landslide-buries-houses-in-central-vietnam-3516126.html",
+      "snapshot_file": "data/raw/label_source_pages/68bc56e8bf6a529af752.html",
+      "snapshot_sha256": "1c554b15fa9ad985f0084e644bb4ced02e035f2539b29bd7324bcd4a6cfba4c3",
+      "source_supported_local_date": "2016-12-20",
+      "reviewed_clock_time_text": "around 04:00; approximate witness report",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Current publisher page is dated 2016-12-20 GMT+7 and describes Tuesday morning at Phuoc Dong. Witness approximate time must not become exact 04:00 ground truth.",
+      "forecast_24h_verified_label": false
+    },
+    {
+      "record_id": "reports:6040",
+      "source_url": "http://english.vietnamnet.vn/fms/environment/181085/landslide-continues-to-ravage-southernmost-province.html",
+      "accessed_url": "https://vietnamnet.vn/en/landslide-continues-to-ravage-southernmost-province-E181085.html",
+      "snapshot_file": "data/raw/label_source_pages/8e114d2a1d14d42e6779.html",
+      "snapshot_sha256": "ab07415c7cb78dff6c9bf606364dad3797f2348d3b14d8e792ec7867d6679d51",
+      "source_supported_local_date": "2017-06-27",
+      "reviewed_clock_time_text": "about 02:00; approximate",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Article published Wednesday 2017-06-28 describes Tuesday incidents in Hiep Tung and Hang Vinh. Hang Vinh occurred about the same time as Hiep Tung. Catalog uses publication day instead.",
+      "forecast_24h_verified_label": false
+    },
+    {
+      "record_id": "reports:9584",
+      "source_url": "http://english.vietnamnet.vn/fms/environment/181085/landslide-continues-to-ravage-southernmost-province.html",
+      "accessed_url": "https://vietnamnet.vn/en/landslide-continues-to-ravage-southernmost-province-E181085.html",
+      "snapshot_file": "data/raw/label_source_pages/8e114d2a1d14d42e6779.html",
+      "snapshot_sha256": "ab07415c7cb78dff6c9bf606364dad3797f2348d3b14d8e792ec7867d6679d51",
+      "source_supported_local_date": "2017-06-27",
+      "reviewed_clock_time_text": "about 02:00; approximate",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Same article places Hiep Tung event on Tuesday before Wednesday 2017-06-28 publication. Catalog day is one day late. This is not independent confirmation of the same article.",
+      "forecast_24h_verified_label": false
+    },
+    {
+      "record_id": "reports:1422",
+      "source_url": "http://english.vietnamnet.vn/fms/society/177118/houses-collapse-after-landslide-in-an-giang.html",
+      "accessed_url": "https://vietnamnet.vn/en/houses-collapse-after-landslide-in-an-giang-E177118.html",
+      "snapshot_file": "data/raw/label_source_pages/d17aceb484ff44ff00de.html",
+      "snapshot_sha256": "e7d7402a23b8ac6404ae690fc4ccb352ab0c08e467a6e3e26bba73f51d7cc52d",
+      "source_supported_local_date": "2017-04-22",
+      "reviewed_clock_time_text": "Saturday morning; exact hour not established",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Article published Monday 2017-04-24 describes Saturday morning riverbank collapse at My Hoi Dong. Source supports calendar day but not catalog exact 10:00 or direct rain causality.",
+      "forecast_24h_verified_label": false
+    },
+    {
+      "record_id": "reports:5911",
+      "source_url": "http://english.vietnamnet.vn/fms/society/164959/landslides-threaten-thua-thien-hue-households.html",
+      "accessed_url": "https://vietnamnet.vn/en/landslides-threaten-thua-thien-hue-households-E164959.html",
+      "snapshot_file": "data/raw/label_source_pages/0c9a88983632957d7f48.html",
+      "snapshot_sha256": "a5f79f59656d3f0c8dbdae87f540abac167bf0b44ddbc24cffc5aee106a8a5f7",
+      "source_supported_local_date": "2016-10-07",
+      "reviewed_clock_time_text": "not documented",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Article published Monday 2016-10-10 describes last Friday at Thanh Luong, supporting October 7. Riverbank failure and illegal sand extraction are described; direct rainfall causality needs review.",
+      "forecast_24h_verified_label": false
+    },
+    {
+      "record_id": "reports:11017",
+      "source_url": "http://english.vietnamnet.vn/fms/society/134892/hcm-city--properties-slide-into-river-after-landslide.html",
+      "accessed_url": "https://vietnamnet.vn/en/hcm-city-properties-slide-into-river-after-landslide-E134892.html",
+      "snapshot_file": "data/raw/label_source_pages/aa83fbcf32ac70a61cae.html",
+      "snapshot_sha256": "f19e25d510f8f43e0bb744a44a42c8c8c83e3a6746ab7d90e846f76d0afd3023",
+      "source_supported_local_date": "2015-07-01",
+      "reviewed_clock_time_text": "late at night; exact hour not established",
+      "timezone_policy": "Asia/Ho_Chi_Minh inferred from Vietnamese location and local narrative; publication timezone is not event-clock metadata",
+      "source_review_status": "ARTICLE_DAY_SUPPORTED_NOT_INDEPENDENT_GROUND_TRUTH",
+      "note": "Article published 2015-07-02 explicitly says late at night July 1. Riverbank context retained; exact 23:00 is not established by source text.",
+      "forecast_24h_verified_label": false
+    }
+  ]
+}
