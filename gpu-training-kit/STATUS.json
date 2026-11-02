@@ -257,5 +257,20 @@
     "review_queue_rows_marked_verified_non_event": 0,
     "pinned_supplemental_source_constraints": 3,
     "report": "FORECAST_READINESS_VI.md"
+  },
+  "gap_product_identity_audit": {
+    "granules_checked": 42,
+    "half_hour_pairs_checked": 14,
+    "gesdisc_vs_late_full_hash_equal_pairs": 14,
+    "gesdisc_vs_early_full_hash_equal_pairs": 0,
+    "all_gesdisc_vs_late_files_byte_identical": true,
+    "internal_run_counts": {
+      "gesdisc_named_v07c:IMERG_LATE": 14,
+      "pps_early:IMERG_EARLY": 14,
+      "pps_late:IMERG_LATE": 14
+    },
+    "data_merged_into_canonical_rasters": false,
+    "training_ready": false,
+    "report": "GAP_PRODUCT_IDENTITY_VI.md"
   }
 }

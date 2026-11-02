@@ -14,6 +14,8 @@ Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH
 
 Mục tiêu dự báo 24 giờ đã được xác nhận giữ nguyên. [FORECAST_READINESS_VI.md](FORECAST_READINESS_VI.md) ghi rõ các điều kiện chưa đạt và một trường hợp mốc UTC có thể nằm sau sự kiện. Chưa có dòng vượt qua kiểm tra tài liệu để train; không dùng trực tiếp bảng nghiên cứu làm dữ liệu dự báo trước sự kiện.
 
+Đính chính 7 giờ thiếu: đã kiểm tra đủ 42 tệp; nhóm gọi là “V07C” chính là IMERG Late và trùng SHA256 toàn bộ 14 tệp PPS Late. Xem [GAP_PRODUCT_IDENTITY_VI.md](GAP_PRODUCT_IDENTITY_VI.md). Chưa trộn nguồn hoặc thay đổi bộ mưa/train.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,
