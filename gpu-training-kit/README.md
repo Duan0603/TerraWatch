@@ -10,6 +10,8 @@ Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH
 
 Đã tổng hợp địa hình và đất trên toàn bộ 336.388 ô: 294.367 ô đạt độ phủ ít nhất 95% cho cả năm biến. Xem [GRID_FEATURES_VI.md](GRID_FEATURES_VI.md) và `data/processed/grid_static_features_national/`. Bản tập con có liên kết bằng chứng lưu riêng, không thay cho dữ liệu toàn lưới.
 
+Đã ghép mưa 168 giờ và GFS ngày đầu cho các cửa sổ ngày nghiên cứu: 2.956 dòng, 2.813 dòng đạt độ phủ đồng thời các biến. Xem [GRID_RAIN_VI.md](GRID_RAIN_VI.md). Chưa phải nhãn hay đầu vào lịch sử đã xác minh cho train dự báo 24 giờ.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,

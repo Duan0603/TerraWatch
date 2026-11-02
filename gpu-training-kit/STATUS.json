@@ -230,5 +230,17 @@
       "training_ready": false
     },
     "report": "GRID_FEATURES_VI.md"
+  },
+  "fixed_grid_rain_research": {
+    "grid_version": "vn_research_1km_utm48_v1_cdf76c9397fa",
+    "unit_windows": 2956,
+    "unique_units": 2954,
+    "source_relations": 10876,
+    "year_only_polygon_records_held": 19402,
+    "rain_168h_coverage_at_least_95pct_rows": 2956,
+    "first_day_gfs_coverage_at_least_95pct_rows": 2945,
+    "complete_research_feature_coverage_rows": 2813,
+    "training_ready": false,
+    "report": "GRID_RAIN_VI.md"
   }
 }

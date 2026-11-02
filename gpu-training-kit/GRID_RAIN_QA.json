@@ -1,0 +1,13 @@
+{
+  "unit_windows": 2956,
+  "all_source_and_output_hashes_verified": true,
+  "labels_blank_outcomes_unknown": true,
+  "all_hourly_coverage_values_valid": true,
+  "all_point_source_ids_preserved": true,
+  "first_day_forecast_join_verified": true,
+  "geographic_edge_density_crosschecked_unique_units": 2954,
+  "max_native_weight_l1_difference_32_vs_64_segments": 5.997155619330563e-06,
+  "density_tolerance_fraction_of_unit_area": 0.0001,
+  "earliest_hour_source_band_crosschecked_rows": 20,
+  "verifier_sha256": "8eca1078c9fc374e79bbbd45e6bc888722853579b8b048520008717c1c9e5db1"
+}
