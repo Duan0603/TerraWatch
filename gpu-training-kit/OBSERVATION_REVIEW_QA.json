@@ -1,0 +1,12 @@
+{
+  "review_cells_checked": 299,
+  "scene_cell_quality_rows_checked": 1794,
+  "all_source_asset_and_catalog_hashes_verified": true,
+  "original_review_queue_unchanged": true,
+  "all_selected_images_temporally_outside_conservative_bracket": true,
+  "independent_target_centre_sampling_crosschecked_rows": 20,
+  "visual_screening_notes_pinned": 4,
+  "verified_non_event_labels_created": 0,
+  "visual_screening_notes_sha256": "ed3579dc0c1eedc8cb1995a179eab30c32fe8a322751f17cb359c7f0c9ca2db9",
+  "verifier_sha256": "a14d0614227bfc058a4abb4760dee1ec97c758363cbe697be07fc01fbd2dcd83"
+}

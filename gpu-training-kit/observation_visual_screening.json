@@ -1,0 +1,94 @@
+{
+  "review_date": "2026-11-02",
+  "records": [
+    {
+      "review_id": "Bat_Xat_UTM48N_1km_359000_2517000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "After image has extensive thin bright streaks/haze not excluded by SCL, despite the 1.0 mask fraction. Small scars cannot be reliably ruled out.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170731T033539_R061_T48QUL_20210210T172253",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_359000_2517000_before.tif",
+          "sha256": "005066c6cb21dc8aa498f510e1521b46e2abfd63ae42d2700214d1029e504a59"
+        },
+        {
+          "side": "after",
+          "item_id": "S2B_MSIL2A_20170929T033519_R061_T48QUL_20210202T114023",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_359000_2517000_after.tif",
+          "sha256": "05f172f61fd848c43dddee2accc3050b28b8da0021694436041e4da35d747ebf"
+        }
+      ]
+    },
+    {
+      "review_id": "Da_Bac_UTM48N_1km_477000_2316000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Both images have low contrast and cloud/haze-like patches. Bare/vegetated patch differences are unresolved; no absence conclusion.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2A_MSIL2A_20171001T034151_R018_T48QVJ_20210202T121703",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_477000_2316000_before.tif",
+          "sha256": "4fd3493ae9c69217135b9b915352d91108e096167c3e4ede34380690e74c36a0"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_477000_2316000_after.tif",
+          "sha256": "fbbfdbf2df1e3aa0a251b6b3ebf7cc6be4fc2bf95f519e0a0a6a86c042a96943"
+        }
+      ]
+    },
+    {
+      "review_id": "Muong_Lat_UTM48N_1km_484000_2272000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before image has thin cloud/haze and a bright cloud patch at the edge. Surface changes cannot be reliably interpreted from this pair alone.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20180822T032529_R018_T48QVH_20201011T052807",
+          "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_484000_2272000_before.tif",
+          "sha256": "89d7f0613b81824a3c361ccb8c3e7e8bb124667cb6f1bf8075d1f074a2198492"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20180906T032531_R018_T48QVH_20201011T090855",
+          "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_484000_2272000_after.tif",
+          "sha256": "78c6608c0b566a3724d737ddde0bd13ea5ed5cad8d869a8215f83b49f25c1f8d"
+        }
+      ]
+    },
+    {
+      "review_id": "Phu_Yen_UTM48N_1km_480000_2347000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before image includes bright cloud near the edge. Multiple bare/vegetated patches differ; seasonal land use versus landslide change is unresolved.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2A_MSIL2A_20171001T034151_R018_T48QVJ_20210202T121703",
+          "path": "data/processed/observation_review/previews/Phu_Yen_UTM48N_1km_480000_2347000_before.tif",
+          "sha256": "99ea76ef832a46fe55d1d79d00b6a8fb492ce1ec38054327c145f836bda0b487"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Phu_Yen_UTM48N_1km_480000_2347000_after.tif",
+          "sha256": "8c74c4507c718b4f5af3717c0b67d416bcbf50cacc6ce5776e2a4227a52d60ef"
+        }
+      ]
+    }
+  ],
+  "labels_changed": 0
+}
