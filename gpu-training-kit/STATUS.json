@@ -201,5 +201,34 @@
     "existing_review_links": 299,
     "training_ready": false,
     "report": "ASSESSMENT_GRID_VI.md"
+  },
+  "fixed_grid_static_features": {
+    "evidence": {
+      "fixed_unit_rows": 5415,
+      "national_extraction_complete": false,
+      "coverage_at_least_95pct_rows": 5277,
+      "missing_or_partial_by_band": {
+        "elevation_m": 33,
+        "slope_deg": 33,
+        "clay_pct": 130,
+        "sand_pct": 130,
+        "bulk_density_g_cm3": 130
+      },
+      "training_ready": false
+    },
+    "national": {
+      "fixed_unit_rows": 336388,
+      "national_extraction_complete": true,
+      "coverage_at_least_95pct_rows": 294367,
+      "missing_or_partial_by_band": {
+        "elevation_m": 8678,
+        "slope_deg": 8678,
+        "clay_pct": 39521,
+        "sand_pct": 39521,
+        "bulk_density_g_cm3": 40206
+      },
+      "training_ready": false
+    },
+    "report": "GRID_FEATURES_VI.md"
   }
 }

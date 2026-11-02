@@ -1,0 +1,14 @@
+{
+  "national_rows": 336388,
+  "evidence_rows": 5415,
+  "national_ids_match_grid": true,
+  "evidence_subset_identical_to_national": true,
+  "all_source_and_output_hashes_verified": true,
+  "all_coverage_ranges_and_missing_values_valid": true,
+  "labels_splits_blank_outcomes_unknown": true,
+  "relation_counts_excluded_from_predictors": true,
+  "grid_coordinates_match_source": true,
+  "relation_counts_match_sources": true,
+  "independent_polygon_pixel_intersection_crosscheck_cells": 20,
+  "verifier_sha256": "88be91a4cf70d5d040b0c59f6c54506a0dfdb1fd10cb90ab70abcd2f32d7d728"
+}

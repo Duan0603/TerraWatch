@@ -8,6 +8,8 @@ Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH
 
 Đã tạo lưới nghiên cứu cố định gồm 336.388 ô 1 km và bảng liên kết đa giác/điểm/bản ghi rà soát với ô. Xem [ASSESSMENT_GRID_VI.md](ASSESSMENT_GRID_VI.md). Mọi kết quả ô vẫn là UNKNOWN; chưa đủ nhãn để train dự báo 24 giờ.
 
+Đã tổng hợp địa hình và đất trên toàn bộ 336.388 ô: 294.367 ô đạt độ phủ ít nhất 95% cho cả năm biến. Xem [GRID_FEATURES_VI.md](GRID_FEATURES_VI.md) và `data/processed/grid_static_features_national/`. Bản tập con có liên kết bằng chứng lưu riêng, không thay cho dữ liệu toàn lưới.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,
