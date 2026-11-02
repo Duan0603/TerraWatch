@@ -1,0 +1,11 @@
+{
+  "national_grid_units": 336388,
+  "all_linked_units_exist": true,
+  "all_polygon_fraction_sums_equal_one_within_1e_7": true,
+  "all_point_date_timezone_uncertainty_fields_preserved": true,
+  "original_review_queue_hash_unchanged": true,
+  "all_output_and_source_hashes_verified": true,
+  "outcomes_unknown_labels_blank": true,
+  "kit_tests_passed": 44,
+  "independent_review_actionable_findings": 0
+}

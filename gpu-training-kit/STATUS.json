@@ -191,5 +191,15 @@
     },
     "training_ready": false,
     "report": "POLYGON_FEATURES_VI.md"
+  },
+  "assessment_grid": {
+    "grid_version": "vn_research_1km_utm48_v1_cdf76c9397fa",
+    "national_research_grid_cells": 336388,
+    "evidence_linked_cells": 5415,
+    "polygon_records_linked": 19402,
+    "point_coordinate_relations": 10577,
+    "existing_review_links": 299,
+    "training_ready": false,
+    "report": "ASSESSMENT_GRID_VI.md"
   }
 }

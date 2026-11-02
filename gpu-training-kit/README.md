@@ -6,6 +6,8 @@ Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH
 
 Đã ghép địa hình và đất cho 19.402 đa giác: 19.401 đạt độ phủ ít nhất 95% cho cả năm biến. CSV và 36 nhóm không gian ở `data/processed/polygon_features/`. Xem [POLYGON_FEATURES_VI.md](POLYGON_FEATURES_VI.md); nhãn và tập train/test vẫn chưa được gán.
 
+Đã tạo lưới nghiên cứu cố định gồm 336.388 ô 1 km và bảng liên kết đa giác/điểm/bản ghi rà soát với ô. Xem [ASSESSMENT_GRID_VI.md](ASSESSMENT_GRID_VI.md). Mọi kết quả ô vẫn là UNKNOWN; chưa đủ nhãn để train dự báo 24 giờ.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,
