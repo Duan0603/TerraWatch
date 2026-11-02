@@ -2,6 +2,7 @@
 import hashlib
 import json
 import zipfile
+import argparse
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -20,6 +21,11 @@ def check_unsigned_blob_urls(value):
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',default='geosentry-observation-review.zip')
+    args=parser.parse_args()
+    if Path(args.output).name!=args.output or not args.output.endswith('.zip'):
+        raise ValueError('Output must be a ZIP basename in the workspace')
     files=[ROOT/name for name in ['prepare_observation_review.py','prepare_label_review_cases.py',
         'verify_observation_review.py','test_observation_review.py','package_observation_review.py',
         'REVIEW_REQUIREMENTS.txt','OBSERVATION_REVIEW_VI.md','OBSERVATION_REVIEW_QA.json',
@@ -36,7 +42,7 @@ def main():
         if name.endswith('.json'):check_unsigned_blob_urls(json.loads(payload))
     manifest={name:hashlib.sha256(data).hexdigest() for name,data in payloads.items()}
     payloads['BUNDLE_SHA256SUMS.json']=json.dumps(manifest,indent=2).encode()
-    target=ROOT.parent/'geosentry-observation-review.zip'
+    target=ROOT.parent/args.output
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as archive:
         for name,payload in payloads.items():archive.writestr('observation-review-kit/'+name,payload)
     print(target.name,target.stat().st_size,'bytes;',len(payloads),'files')

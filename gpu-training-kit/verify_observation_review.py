@@ -71,6 +71,7 @@ def main():
         'all_selected_images_temporally_outside_conservative_bracket':True,
         'independent_target_centre_sampling_crosschecked_rows':min(20,len(successful)),
         'visual_screening_notes_pinned':len(notes['records']),'verified_non_event_labels_created':0,
+        'all_mask_passing_pairs_have_pinned_screening_notes':set(pairs.loc[pairs.pair_surface_visibility_at_least_95pct,'review_id'])<=set(n['review_id'] for n in notes['records']),
         'visual_screening_notes_sha256':hashlib.sha256((ROOT/'observation_visual_screening.json').read_bytes()).hexdigest(),
         'verifier_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     (ROOT/'OBSERVATION_REVIEW_QA.json').write_text(json.dumps(qa,indent=2),encoding='utf-8')

@@ -156,7 +156,7 @@ def preview(item,unit,path):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--preview-pairs',type=int,default=6)
+    parser.add_argument('--preview-pairs',type=int,default=15)
     args=parser.parse_args()
     RAW.mkdir(parents=True,exist_ok=True);(RAW/'scl').mkdir(exist_ok=True)
     OUT.mkdir(parents=True,exist_ok=True);(OUT/'previews').mkdir(exist_ok=True)
@@ -216,7 +216,7 @@ def main():
     pairs=pd.DataFrame(paired)
     pairs.to_csv(OUT/'review_image_pairs.csv',index=False,encoding='utf-8-sig')
     previews=[]
-    selected=pairs[pairs.pair_surface_visibility_at_least_95pct].drop_duplicates('district').head(max(0,args.preview_pairs))
+    selected=pairs[pairs.pair_surface_visibility_at_least_95pct].head(max(0,args.preview_pairs))
     for row in selected.itertuples():
         for side in ['before','after']:
             item_id=getattr(row,side+'_item_id');path=OUT/'previews'/(row.review_id+'_'+side+'.tif')

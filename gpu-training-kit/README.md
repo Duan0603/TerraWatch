@@ -16,7 +16,7 @@ Mục tiêu dự báo 24 giờ đã được xác nhận giữ nguyên. [FORECAS
 
 Đính chính 7 giờ thiếu: đã kiểm tra đủ 42 tệp; nhóm gọi là “V07C” chính là IMERG Late và trùng SHA256 toàn bộ 14 tệp PPS Late. Xem [GAP_PRODUCT_IDENTITY_VI.md](GAP_PRODUCT_IDENTITY_VI.md). Chưa trộn nguồn hoặc thay đổi bộ mưa/train.
 
-Đã sàng lọc ảnh cho 299 ô chờ rà soát: 103 tệp SCL, 15 cặp vượt ngưỡng mask ở cả hai phía; xem trực quan bốn cặp vẫn giữ UNKNOWN. Có hai đề xuất nguyên ngày địa phương từ báo cáo đã đọc nguồn. Xem [OBSERVATION_REVIEW_VI.md](OBSERVATION_REVIEW_VI.md); chưa tạo nhãn âm hoặc dữ liệu train mới.
+Đã sàng lọc ảnh cho 299 ô chờ rà soát: 103 tệp SCL, 15 cặp vượt ngưỡng mask ở cả hai phía; đã xem trực quan cả 15 cặp và giữ UNKNOWN. Có hai đề xuất nguyên ngày địa phương từ báo cáo đã đọc nguồn. Xem [OBSERVATION_REVIEW_VI.md](OBSERVATION_REVIEW_VI.md); chưa tạo nhãn âm hoặc dữ liệu train mới.
 
 ## Trạng thái
 

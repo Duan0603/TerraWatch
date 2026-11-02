@@ -2,18 +2,18 @@
 
 Đã sàng lọc ảnh cho **299 ô** thuộc **15 vùng**, tải **103 ảnh SCL** và tính **1.794 quan hệ ảnh–ô**. Đây là lượt đầu với tối đa ba granule gần nhất mỗi phía trong khoảng tìm 45 ngày, không phải kiểm tra hết mọi ảnh có thể dùng.
 
-**15 ô** có ảnh ở cả hai phía được thuật toán SCL gán lớp bề mặt nhìn thấy trên ít nhất 95% ô. Đã tải **8 ảnh RGB** cho bốn cặp đại diện ở Bát Xát, Đà Bắc, Mường Lát và Phù Yên, rồi xem trực quan. Cả bốn vẫn giữ **HOLD/UNKNOWN**: có mây mỏng/mù hoặc các mảng đất trống–thực vật thay đổi chưa phân biệt được nguyên nhân. Không tạo nhãn âm mới.
+**15 ô** có ảnh ở cả hai phía được thuật toán SCL gán lớp bề mặt nhìn thấy trên ít nhất 95% ô. Đã tải **30 ảnh RGB** và xem trực quan toàn bộ 15 cặp ở Bát Xát, Đà Bắc, Mường Lát và Phù Yên. Tất cả vẫn giữ **HOLD/UNKNOWN**: có mây mỏng/mù, thay đổi bề mặt chưa phân biệt được nguyên nhân, hoặc chưa có quy trình/giới hạn phát hiện để kết luận không xảy ra. Không tạo nhãn âm mới.
 
 ## Kết quả có thể kiểm tra
 
 - `data/processed/observation_review/scene_cell_quality.csv`: mã ảnh, thời điểm chụp, phía trước/sau và tỷ lệ từng nhóm SCL trên ô.
 - `data/processed/observation_review/review_image_pairs.csv`: đủ 299 ô và cặp ảnh được chọn trong các ứng viên đã kiểm tra. 284 ô chưa đạt ngưỡng 95% ở cả hai phía trong lượt này; chưa kết luận không thể tìm ảnh tốt hơn.
-- `data/processed/observation_review/previews/`: tám GeoTIFF RGB có tọa độ, hai ảnh ghép để xem và bảng chỉ mục hàng. Ảnh ghép chỉ phóng to pixel, không tăng chi tiết.
-- `observation_visual_screening.json`: bốn ghi chú xem ảnh bằng trợ lý, SHA256 ảnh nguồn; không phải xác minh chuyên gia/hiện trường độc lập. Bảng cặp ảnh sinh tự động không tự đánh dấu đã thẩm định; xem ghi chú riêng này.
+- `data/processed/observation_review/previews/`: 30 GeoTIFF RGB có tọa độ, tám ảnh ghép để xem và bảng chỉ mục hàng. Ảnh ghép chỉ phóng to pixel, không tăng chi tiết.
+- `observation_visual_screening.json`: 15 ghi chú xem ảnh bằng trợ lý, SHA256 ảnh nguồn; không phải xác minh chuyên gia/hiện trường độc lập. Bảng cặp ảnh sinh tự động không tự đánh dấu đã thẩm định; xem ghi chú riêng này.
 - `data/raw/observation_review_sentinel2/`: catalog STAC gốc, SCL và metadata tải kèm dấu vân tay.
 - `OBSERVATION_REVIEW_QA.json`: kiểm chứng toàn bộ dấu vân tay, thời gian chọn ảnh, bảng rà soát gốc không đổi và đối chiếu 20 dòng bằng lấy mẫu tâm ô độc lập.
 
-Ảnh ghép 1: hàng 1 Bát Xát, hàng 2 Đà Bắc. Ảnh ghép 2: hàng 1 Mường Lát, hàng 2 Phù Yên. Mỗi hàng bên trái là ảnh trước, bên phải là ảnh sau. Các khoảng giữa ảnh rộng khoảng 15–60 ngày ở bốn cặp này; không tự suy ra thời điểm thay đổi trong đúng một ngày.
+`previews/contact_sheet_index.json` ghi mã ô tương ứng mỗi trang/hàng ảnh ghép. Mỗi hàng bên trái là ảnh trước, bên phải là ảnh sau. Các khoảng giữa ảnh rộng khoảng 15–60 ngày; không tự suy ra thời điểm thay đổi trong đúng một ngày. Ô Đà Bắc `486000_2311000` tương đối rõ nhưng có một mảng trống khả nghi khác nhau gần hành lang tuyến; chưa phân biệt được sạt lở với thay đổi sử dụng đất/công trình, nên không tự gán cả nhãn dương lẫn nhãn âm.
 
 ## Nguồn và giới hạn
 

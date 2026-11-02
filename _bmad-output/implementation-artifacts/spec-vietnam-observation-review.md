@@ -18,12 +18,12 @@ route: 'one-shot'
 
 1. [OBSERVATION_REVIEW_VI.md:1](../../gpu-training-kit/OBSERVATION_REVIEW_VI.md#L1): bounded search scope and concrete findings.
 2. [prepare_observation_review.py:1](../../gpu-training-kit/prepare_observation_review.py#L1): catalogs, conservative cutoffs, native quality layers and public token caching.
-3. [observation_visual_screening.json:1](../../gpu-training-kit/observation_visual_screening.json#L1): four pinned HOLD/UNKNOWN visual notes.
+3. [observation_visual_screening.json:1](../../gpu-training-kit/observation_visual_screening.json#L1): all fifteen pinned HOLD/UNKNOWN visual notes.
 4. [prepare_label_review_cases.py:1](../../gpu-training-kit/prepare_label_review_cases.py#L1): source-pinned full local-day proposals, never precise inferred hours.
 5. [verify_observation_review.py:1](../../gpu-training-kit/verify_observation_review.py#L1): full hashes and independent centre sampling.
 6. [test_observation_review.py:1](../../gpu-training-kit/test_observation_review.py#L1): cutoffs, masks, absent scenes and proposed 24h calendar windows.
 
-All 66 kit tests pass. Retrieved 103 SCL rasters for 1,794 scene/cell assessments across all 299 review cells. Fifteen pairs pass the algorithmic 95% visible-surface threshold on both sides; four representative pairs were visually screened and remain UNKNOWN due to haze/cloud or unresolved surface change. Eight georeferenced RGB crops were retained. Two supported report dates have explicit UTC+7 full-day proposals, not target labels.
+All 66 kit tests pass. Retrieved 103 SCL rasters for 1,794 scene/cell assessments across all 299 review cells. Fifteen pairs pass the algorithmic 95% visible-surface threshold on both sides; all fifteen were visually screened and remain UNKNOWN due to haze/cloud, unresolved surface change or missing validated detection limits. Thirty georeferenced RGB crops were retained. Two supported report dates have explicit UTC+7 full-day proposals, not target labels.
 
 Independent review identified and patched source provenance: the run now pins all SCL rasters and metadata sidecars, and cache reuse checks item identity, unsigned URL and actual SHA256. Initial per-asset signing hit rate limits; the implementation now caches public container tokens in memory using the official SDK protocol. No tokens/credentials are persisted, no original queue or labels are modified, and no source mask is treated as absence proof. This completes the bounded evidence-screening pass, not full label adjudication or model training.
 

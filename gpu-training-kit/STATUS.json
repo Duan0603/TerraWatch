@@ -278,10 +278,10 @@
     "candidate_scene_cell_rows": 1794,
     "unique_scl_assets_downloaded": 103,
     "pairs_with_both_sides_at_least_95pct_visible_surface": 15,
-    "rgb_preview_files": 8,
+    "rgb_preview_files": 30,
     "verified_negative_labels_generated": 0,
     "training_ready": false,
-    "visual_pairs_screened": 4,
+    "visual_pairs_screened": 15,
     "source_day_supported_proposals": 2,
     "report": "OBSERVATION_REVIEW_VI.md"
   }

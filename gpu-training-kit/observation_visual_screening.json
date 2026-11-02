@@ -1,5 +1,6 @@
 {
   "review_date": "2026-11-02",
+  "screening_scope": "All 15 current pairs that pass the bounded SCL threshold; not all available imagery",
   "records": [
     {
       "review_id": "Bat_Xat_UTM48N_1km_359000_2517000",
@@ -20,6 +21,94 @@
           "item_id": "S2B_MSIL2A_20170929T033519_R061_T48QUL_20210202T114023",
           "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_359000_2517000_after.tif",
           "sha256": "05f172f61fd848c43dddee2accc3050b28b8da0021694436041e4da35d747ebf"
+        }
+      ]
+    },
+    {
+      "review_id": "Bat_Xat_UTM48N_1km_361000_2513000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "After RGB contains bright cloud-like patches including the lower-right and diffuse haze. Mask passing does not establish a fully observable cell.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170731T033539_R061_T48QUL_20210210T172253",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_361000_2513000_before.tif",
+          "sha256": "301f451046b64d424fc8f21a1efe4da4d3a4bf44a6e18653c238e4666a67c7fe"
+        },
+        {
+          "side": "after",
+          "item_id": "S2B_MSIL2A_20170929T033519_R061_T48QUL_20210202T114023",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_361000_2513000_after.tif",
+          "sha256": "c858f3cd6bca5f74563ae517ce9d8b57a0850fa490edf6486ded8f175c64085f"
+        }
+      ]
+    },
+    {
+      "review_id": "Bat_Xat_UTM48N_1km_362000_2512000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "After RGB is veiled by thin bright streaks/haze across slopes and settlement. Bare patch differences cannot be confidently attributed or ruled out.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170731T033539_R061_T48QUL_20210210T172253",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_362000_2512000_before.tif",
+          "sha256": "4db5580a845319bb5f375424bcb2a638ef1815d5d09d15f2cbafec31d21b267b"
+        },
+        {
+          "side": "after",
+          "item_id": "S2B_MSIL2A_20170929T033519_R061_T48QUL_20210202T114023",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_362000_2512000_after.tif",
+          "sha256": "23165f8dc19ef306ebe0ee07fdb412393f158e18c3a3c4d6ba3442b1a51257af"
+        }
+      ]
+    },
+    {
+      "review_id": "Bat_Xat_UTM48N_1km_362000_2517000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "After RGB has extensive thin haze/cloud-like streaks. Small changes on the vegetated slopes remain unresolved.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170731T033539_R061_T48QUL_20210210T172253",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_362000_2517000_before.tif",
+          "sha256": "be1c4872461cafdace7dcdd5f19b6b1f769cb8386fe2d1183eb5156965bff2de"
+        },
+        {
+          "side": "after",
+          "item_id": "S2B_MSIL2A_20170929T033519_R061_T48QUL_20210202T114023",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_362000_2517000_after.tif",
+          "sha256": "0f3121133f67e12c3e494b6278ffd0e2a82973a356caf771e6014a63a7ef3e40"
+        }
+      ]
+    },
+    {
+      "review_id": "Bat_Xat_UTM48N_1km_362000_2518000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Both RGB views contain diffuse bright patches and uneven contrast around a settlement/road. No calibrated detection limit or absence conclusion is available.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170820T033529_R061_T48QUL_20201019T224444",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_362000_2518000_before.tif",
+          "sha256": "46dc78bb410666f0ea61ded046c7cbd6acbec5fb45b0a6d6f4d2e37eb7ac8b94"
+        },
+        {
+          "side": "after",
+          "item_id": "S2B_MSIL2A_20170929T033519_R061_T48QUL_20210202T114023",
+          "path": "data/processed/observation_review/previews/Bat_Xat_UTM48N_1km_362000_2518000_after.tif",
+          "sha256": "d84d6abd806f2f63ae4558191008b03963042f6f0a2c74d09c660baf29bba76f"
         }
       ]
     },
@@ -46,6 +135,116 @@
       ]
     },
     {
+      "review_id": "Da_Bac_UTM48N_1km_480000_2306000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before RGB has a bright patch at the upper-right and diffuse veil. Multiple bare surface patches differ; land use versus landslide change remains unresolved.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170926T034139_R018_T48QVJ_20210204T194311",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_480000_2306000_before.tif",
+          "sha256": "af6603b4af6acfafd068131302b3fb6bb7cbb93b5d617671e5ff4bad20b4d348"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_480000_2306000_after.tif",
+          "sha256": "699a94af7981da612d23e59e87b686d06f6eae194334f7930e414881aae7b5b9"
+        }
+      ]
+    },
+    {
+      "review_id": "Da_Bac_UTM48N_1km_480000_2309000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before RGB is partly obscured by bright and hazy areas near a winding corridor. Channel/road and bare-surface differences cannot be adjudicated from these views alone.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170926T034139_R018_T48QVJ_20210204T194311",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_480000_2309000_before.tif",
+          "sha256": "7bde92b821113cb201187edf6859b15d2ae73fa487c4d14b0c7fb822da7b22da"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_480000_2309000_after.tif",
+          "sha256": "70890eca7c04fff5532bfdedd40d2b406ff067e5e44cf386d0395ce02eff26d2"
+        }
+      ]
+    },
+    {
+      "review_id": "Da_Bac_UTM48N_1km_481000_2306000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before RGB contains a bright upper-left cloud-like patch and low contrast. After bare patches differ, with no confirmed mechanism or minimum detectable landslide size.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20170926T034139_R018_T48QVJ_20210204T194311",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_481000_2306000_before.tif",
+          "sha256": "df6ba2d41fe644929b27a84179c903d637906a73b20e47121debc7b13f08d8a3"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_481000_2306000_after.tif",
+          "sha256": "3c675a8121db4769904f0dc25fb7f58eb4eca70ae9c06fccb8396a765ab62275"
+        }
+      ]
+    },
+    {
+      "review_id": "Da_Bac_UTM48N_1km_486000_2304000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Diffuse bright areas and blur occur in both views near settlement and linear corridors. Small surface changes remain uncertain; no absence label.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2A_MSIL2A_20171001T034151_R018_T48QVJ_20210202T121703",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_486000_2304000_before.tif",
+          "sha256": "f1ea3b880095630e3705a8000aaec840cab7544db7e40718ebaad342dc4f2ff3"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_486000_2304000_after.tif",
+          "sha256": "4cd1c110bf26398d9c433736f40a2d45a7d8e32da0c1ebb6a695154300877dce"
+        }
+      ]
+    },
+    {
+      "review_id": "Da_Bac_UTM48N_1km_486000_2311000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Views are comparatively clear, but a possible bare patch below the central linear corridor differs. Road/river works, land use and landslide change are not distinguished; retain UNKNOWN rather than infer an event or absence.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2A_MSIL2A_20171001T034151_R018_T48QVJ_20210202T121703",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_486000_2311000_before.tif",
+          "sha256": "06b9b9edc7e3ebf4f854299a6cca4187c4544033f2a244003b62bff207e3b3b2"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QVJ_20201015T032011",
+          "path": "data/processed/observation_review/previews/Da_Bac_UTM48N_1km_486000_2311000_after.tif",
+          "sha256": "f2b290ed672c32c32f9ed4fe6ae6b3f0456df247a33c71210ad4058e169d993e"
+        }
+      ]
+    },
+    {
       "review_id": "Muong_Lat_UTM48N_1km_484000_2272000",
       "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
       "decision": "HOLD_UNKNOWN",
@@ -64,6 +263,50 @@
           "item_id": "S2A_MSIL2A_20180906T032531_R018_T48QVH_20201011T090855",
           "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_484000_2272000_after.tif",
           "sha256": "78c6608c0b566a3724d737ddde0bd13ea5ed5cad8d869a8215f83b49f25c1f8d"
+        }
+      ]
+    },
+    {
+      "review_id": "Muong_Lat_UTM48N_1km_485000_2259000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before RGB includes extensive bright cloud-like areas at the lower-left and haze. After is darker/clearer, but a full-cell detectable-change protocol is missing.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20180822T032529_R018_T48QVH_20201011T052807",
+          "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_485000_2259000_before.tif",
+          "sha256": "6577975be8e589601db576bfb1389aa84e3abc5fbd44c580b7ba7e7a68dba5bc"
+        },
+        {
+          "side": "after",
+          "item_id": "S2A_MSIL2A_20180906T032531_R018_T48QVH_20201011T090855",
+          "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_485000_2259000_after.tif",
+          "sha256": "1483da3b3e1306de0de6e9a133da2c5a193432fa95f39983fe4eb0ee1ea5a992"
+        }
+      ]
+    },
+    {
+      "review_id": "Muong_Lat_UTM48N_1km_488000_2257000",
+      "review_method": "Agent visual screening of original 10m RGB crops enlarged for display; not independent expert/field validation",
+      "decision": "HOLD_UNKNOWN",
+      "note": "Before RGB has bright cloud-like patches along the upper edge and haze; small patches on forested slopes cannot be adjudicated from this pair.",
+      "verified_non_event": false,
+      "landslide_presence_adjudicated": false,
+      "source_previews": [
+        {
+          "side": "before",
+          "item_id": "S2B_MSIL2A_20180822T032529_R018_T48QVH_20201011T052807",
+          "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_488000_2257000_before.tif",
+          "sha256": "7a3d772c418677810c9c5a89d522bc4aae2b406a5db231f3ef5cc98d90dd8c7e"
+        },
+        {
+          "side": "after",
+          "item_id": "S2B_MSIL2A_20180921T032529_R018_T48QVH_20201009T032759",
+          "path": "data/processed/observation_review/previews/Muong_Lat_UTM48N_1km_488000_2257000_after.tif",
+          "sha256": "f084bbddb020eec6ab679bc26249c62c001a2faa37670118670e0711f9e7fbca"
         }
       ]
     },
