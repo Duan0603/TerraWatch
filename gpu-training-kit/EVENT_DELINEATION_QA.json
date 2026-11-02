@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {
+      "case": "lang_nu",
+      "area_m2": 694450.0,
+      "grid_relations": 5,
+      "geometry_valid": true,
+      "roundtrip_symmetric_difference_m2": 0.0
+    },
+    {
+      "case": "doan337",
+      "area_m2": 47850.0,
+      "grid_relations": 1,
+      "geometry_valid": true,
+      "roundtrip_symmetric_difference_m2": 4.415632946927012e-07
+    }
+  ],
+  "source_and_output_hashes_verified": true,
+  "independent_pixel_shoelace_area_verified": true,
+  "original_review_queue_unchanged": true,
+  "tests_passed": 94,
+  "training_labels_created": 0
+}

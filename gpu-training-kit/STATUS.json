@@ -273,6 +273,16 @@
     "training_ready": false,
     "report": "GAP_PRODUCT_IDENTITY_VI.md"
   },
+  "event_candidate_delineation": {
+    "cases_digitized": 2,
+    "lang_nu_candidate_area_ha": 69.445,
+    "doan337_candidate_area_ha": 4.785,
+    "uncertain_edges": 4,
+    "grid_relations_not_labels": 6,
+    "verified_training_labels_created": 0,
+    "training_ready": false,
+    "report": "EVENT_DELINEATION_VI.md"
+  },
   "event_imagery_review": {
     "cases_screened": 2,
     "scl_assets_downloaded": 57,

@@ -1,0 +1,22 @@
+{
+  "case_id":"news_doan337_20201018",
+  "output_subdir":"doan337_delineation",
+  "display_title":"Doan337",
+  "display_pixel_bounds":[155,145,220,215],
+  "display_zoom":6,
+  "reference_preview":"data/processed/event_imagery_review/previews/news_doan337_20201018_after_2.tif",
+  "reference_sha256":"18c3994c87e3e111f346f4771a83c849bdc19c1adae7191bd2bc04d27baf181c",
+  "coordinate_convention":"Pixel-edge coordinates in pinned400x400,10m UTM48 RGB crop; x=column,y=row. Agent visual tracing, not surveyed boundaries.",
+  "geometry_role":"PARTIAL_VISIBLE_DISTURBANCE_NEAR_REFERENCE_SITE_NOT_VERIFIED_EVENT_FOOTPRINT",
+  "reviewer":"AGENT_VISUAL_DIGITIZATION_NOT_EXPERT_VALIDATION",
+  "outer":[[171,166],[175,164],[179,167],[183,169],[187,169],[190,172],[191,175],[194,176],[195,180],[198,182],[199,185],[202,184],[204,187],[204,192],[203,196],[205,199],[204,202],[201,204],[198,202],[195,200],[194,196],[191,192],[189,190],[187,186],[184,183],[181,182],[181,177],[178,174],[175,173],[172,170],[171,166]],
+  "holes":[],
+  "uncertain_edges":[
+    {"name":"northwest_barracks_road_transition","pixels":[[171,166],[175,164],[179,167],[183,169]],"reason":"Disturbance merges with built/road surfaces; exclude intact roofs above cutoff, extent of event damage versus pre-existing works unresolved."},
+    {"name":"southeast_head_margin","pixels":[[203,196],[205,199],[204,202],[201,204],[198,202]],"reason":"Mixed10m canopy/bare ground near reference pin; headscarp position not established."}
+  ],
+  "terrain_pixel_samples":[[201,199],[196,188],[186,176],[175,167]],
+  "terrain_raster":"data/rasters/vietnam_terrain-0000024576-0000008192.tif",
+  "boundary_sensitivity_offsets_m":[-10,10,-20,20],
+  "limitations":["Digitized bare-surface candidate only, with partial extent near barracks and reference pin.","Post-event image is2021-01-25,115days after clear pre-image; intervening road works, recovery and other failures cannot be excluded.","Two after images show persistent disturbance but do not independently establish its occurrence clock.","Offsets are hypothetical sensitivity scenarios, not measured uncertainty or confidence bounds.","No verified initiation boundary, event footprint, binary label, negative label or training-ready geometry is created."]
+}

@@ -115,6 +115,9 @@ Có 1 liên kết mạnh với bản ghi cũ và 2 vụ có ghim vị trí từ 
 Đã kiểm tra ảnh trước/sau Làng Nủ và Đoàn 337: [EVENT_IMAGERY_REVIEW_VI.md](EVENT_IMAGERY_REVIEW_VI.md).
 Có 8 ảnh RGB, ảnh so sánh và 3 khung khu vực cần rà soát; chưa phải polygon hay nhãn đã xác minh.
 
+Đã phác ranh giới ứng viên cho cả hai vùng: [EVENT_DELINEATION_VI.md](EVENT_DELINEATION_VI.md).
+Khoảng 69,4 ha ở Làng Nủ và 4,8 ha ở Đoàn 337; chưa xác minh ranh giới khởi phát hay đưa vào bộ train.
+
 ## Rà soát nhãn (02/11/2026)
 
 Đọc [LABEL_AUDIT_REPORT_VI.md](LABEL_AUDIT_REPORT_VI.md). Đã rà soát 12.963 bản ghi; hiện còn 10.577 ứng viên hồi cứu, 2.386 bản ghi cần kiểm tra sau đối chiếu nguồn. Chưa có bộ nhãn dự báo 24 giờ và mẫu âm đã xác minh. Chạy `python audit_labels.py` để tạo lại các bảng kiểm tra.
