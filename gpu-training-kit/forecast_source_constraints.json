@@ -1,0 +1,33 @@
+{
+  "reviewed_date": "2026-11-02",
+  "method": "Agent reading of publisher snapshots; supplemental constraints only, no catalog corrections or verified labels",
+  "records": [
+    {
+      "record_id": "reports:4528",
+      "status": "UTC_CALENDAR_ANCHOR_AFTER_APPROXIMATE_LOCAL_CLOCK",
+      "source_url": "https://e.vnexpress.net/news/news/4-killed-as-landslide-buries-houses-in-central-vietnam-3516126.html",
+      "snapshot_file": "data/raw/label_source_pages/68bc56e8bf6a529af752.html",
+      "snapshot_sha256": "1c554b15fa9ad985f0084e644bb4ced02e035f2539b29bd7324bcd4a6cfba4c3",
+      "source_relationship": "original_record_source",
+      "note": "Source describes early 20 December 2016 and a witness says around 4 a.m. Under the local Vietnam UTC+7 interpretation already documented, this is approximately 21:00 UTC on December 19. Research anchor December 20 00:00 UTC would be about three hours after that illustrative time. Approximate witness clock is not exact ground truth. Do not use the existing pre-anchor sequence as verified pre-event inputs."
+    },
+    {
+      "record_id": "reports:3972",
+      "status": "REPUBLISHED_RELATIVE_DAY_NOT_SAFE_FOR_DATE_CORRECTION",
+      "source_url": "https://vietnamnet.vn/en/social-news-158-E138825.html",
+      "snapshot_file": "data/raw/label_source_pages/ccc80a26c23ca716b10d.html",
+      "snapshot_sha256": "b97699d1329de787254f904f95b2009d16377eaf1e1ff0205eeda30a3c7a4235",
+      "source_relationship": "supplemental_matching_location_report_not_original_article",
+      "note": "The roundup published August 15, 2015 describes the same Km67+800 road location and uses yesterday evening. The catalog date is August 12. Relative wording in a roundup may retain the original article's context; it cannot safely prove August 14 or disprove August 12. Preserve the catalog and seek the original report."
+    },
+    {
+      "record_id": "reports:13108",
+      "status": "RELATED_RIVERBANK_CONTEXT_NOT_EXACT_EVENT_CONFIRMATION",
+      "source_url": "https://en.sggp.org.vn/rainy-season-worrisome-for-residents-in-landslide-prone-areas-post50591.html",
+      "snapshot_file": "data/raw/label_source_pages/ceefdcec70b025f0f22b.html",
+      "snapshot_sha256": "dfdb57fab2d08a68c87146ba2f0416ddee1581d9c9297c38ca73be1eee2533cc",
+      "source_relationship": "related_location_context_not_original_event_article",
+      "note": "SGGP September 17, 2012 discusses embankment failures near Nhon Duc and buildings lost into Doc Canal. It provides relevant riverbank context but does not establish the exact August 31 catalog incident, its date or rainfall causality. Do not relabel from this related page."
+    }
+  ]
+}

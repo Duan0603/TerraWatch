@@ -37,6 +37,8 @@ Cạnh pixel địa lý được chia 32 đoạn trước khi chiếu sang EPSG:
 
 Bảng chính chỉ dùng GFS cho ngày đầu, từ lần chạy 12Z hôm trước. Bảng ngày riêng có các lần chạy tiếp theo; **không dùng các dự báo phát hành sau mốc đầu làm đầu vào tại mốc đầu**. Chưa có bằng chứng thời điểm các tệp lịch sử thực sự sẵn có. IMERG là phiên bản hồi cứu; kết quả không phải kiểm định mô hình bằng đúng dữ liệu đã có lúc phát hành cảnh báo.
 
+Rà soát tiếp đã xác định một ví dụ cụ thể: với `reports:4528`, mốc 00:00 UTC có thể nằm sau thời điểm sự kiện khoảng 4 giờ sáng Việt Nam trong nguồn. Do đó mưa trước mốc lịch chưa chắc là mưa trước sự kiện. Xem [FORECAST_READINESS_VI.md](FORECAST_READINESS_VI.md) và bảng giữ lại; không dùng trực tiếp chuỗi này để train dự báo trước sự kiện.
+
 Điểm tọa độ vẫn có sai số vị trí theo nguồn, ô chờ rà soát vẫn chưa chứng minh không xảy ra. Các cửa sổ ngày và đa giác kiểm kê chưa xác nhận nhãn do mưa trong đúng 24 giờ. Giữ `outcome=UNKNOWN`, nhãn và split trống, `training_ready=False`. Không lấy ba cột số quan hệ nguồn làm biến dự báo. Chưa tạo tập train/validation/test hoặc chạy mô hình thật.
 
 54 bài kiểm tra mã đã đạt trong lần triển khai này; kiểm chứng dữ liệu chạy riêng bằng lệnh trên. Trước train cần giải quyết nhãn vị trí/thời gian, quan trắc không xảy ra, thời điểm sẵn có của đầu vào và phương án chia tập theo sự kiện/khoảng đệm. Chỉ tải thêm dữ liệu mưa không tự giải quyết được các điều kiện này.

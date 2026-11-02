@@ -12,6 +12,8 @@ Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH
 
 Đã ghép mưa 168 giờ và GFS ngày đầu cho các cửa sổ ngày nghiên cứu: 2.956 dòng, 2.813 dòng đạt độ phủ đồng thời các biến. Xem [GRID_RAIN_VI.md](GRID_RAIN_VI.md). Chưa phải nhãn hay đầu vào lịch sử đã xác minh cho train dự báo 24 giờ.
 
+Mục tiêu dự báo 24 giờ đã được xác nhận giữ nguyên. [FORECAST_READINESS_VI.md](FORECAST_READINESS_VI.md) ghi rõ các điều kiện chưa đạt và một trường hợp mốc UTC có thể nằm sau sự kiện. Chưa có dòng vượt qua kiểm tra tài liệu để train; không dùng trực tiếp bảng nghiên cứu làm dữ liệu dự báo trước sự kiện.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,
