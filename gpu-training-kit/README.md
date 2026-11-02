@@ -4,6 +4,8 @@ Nguồn tìm thêm ngày 02/11/2026: xem [NEW_DATA_SEARCH_VI.md](NEW_DATA_SEARCH
 
 Đã rà soát đa giác: 19.402 ứng viên hình học sau chuẩn hóa, 514 bản ghi giữ để kiểm tra. Xem [POLYGON_AUDIT_VI.md](POLYGON_AUDIT_VI.md). Các giá trị GIS 0/1 chưa được dùng làm nhãn huấn luyện.
 
+Đã ghép địa hình và đất cho 19.402 đa giác: 19.401 đạt độ phủ ít nhất 95% cho cả năm biến. CSV và 36 nhóm không gian ở `data/processed/polygon_features/`. Xem [POLYGON_FEATURES_VI.md](POLYGON_FEATURES_VI.md); nhãn và tập train/test vẫn chưa được gán.
+
 ## Trạng thái
 
 Đã chuẩn bị mã CNN 1D + MLP, bộ kiểm tra CPU, tải dữ liệu NASA công khai,

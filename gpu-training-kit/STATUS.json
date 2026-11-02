@@ -177,5 +177,19 @@
     },
     "training_ready": false,
     "report": "POLYGON_AUDIT_VI.md"
+  },
+  "polygon_static_features": {
+    "polygon_rows": 19402,
+    "static_coverage_at_least_95pct_rows": 19401,
+    "spatial_groups": 36,
+    "missing_or_partial_by_band": {
+      "elevation_m": 0,
+      "slope_deg": 0,
+      "clay_pct": 0,
+      "sand_pct": 0,
+      "bulk_density_g_cm3": 1
+    },
+    "training_ready": false,
+    "report": "POLYGON_FEATURES_VI.md"
   }
 }

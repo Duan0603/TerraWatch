@@ -1,0 +1,11 @@
+{
+  "all_source_hashes_verified": true,
+  "candidate_ids_preserved": 19402,
+  "label_and_split_blank_all_rows": true,
+  "training_ready_false_all_rows": true,
+  "shared_cells_never_cross_groups": true,
+  "all_feature_ranges_and_coverage_valid": true,
+  "kit_tests_passed": 40,
+  "independent_review_actionable_findings": 0,
+  "output_sha256": "211850d9d25eb067f32972f5c1e6145d4e2f7c1a1bc7bdaef7007728756412f7"
+}
