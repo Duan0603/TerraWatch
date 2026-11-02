@@ -273,6 +273,15 @@
     "training_ready": false,
     "report": "GAP_PRODUCT_IDENTITY_VI.md"
   },
+  "public_event_crawl": {
+    "article_urls_considered": 59,
+    "article_bodies_extracted": 26,
+    "screened_case_candidates": 11,
+    "primary_articles_for_cases": 8,
+    "verified_training_labels_created": 0,
+    "training_ready": false,
+    "report": "PUBLIC_EVENT_CRAWL_VI.md"
+  },
   "observation_review": {
     "review_cells": 299,
     "candidate_scene_cell_rows": 1794,
