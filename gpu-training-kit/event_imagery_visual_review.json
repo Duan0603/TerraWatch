@@ -1,0 +1,141 @@
+{
+  "reviewer": "AGENT_VISUAL_SCREENING_NOT_EXPERT_FIELD_VALIDATION",
+  "policy": "Review boxes are search areas, not landslide footprints, source boundaries or labels. Source pin semantics and spatial uncertainty unresolved. No date/clock inferred from appearance.",
+  "previews": [
+    {
+      "case_id": "news_lang_nu_20240910",
+      "side": "before",
+      "rank": 1,
+      "item_id": "S2A_MSIL2A_20240726T032521_R018_T48QVK_20240726T085850",
+      "sensing_time_utc": "2024-07-26T03:25:21.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_lang_nu_20240910_before_1.tif",
+      "sha256": "e8d7fa85fce8a42ca683eadf2b3acabaa80253a151016a4b68b25610df22c222",
+      "note": "Forest/vegetated slope around reference pin and upstream corridor; no comparable broad pale scar visible. Local view suitable as a pre-change reference; not a verified non-event observation.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_lang_nu_20240910",
+      "side": "before",
+      "rank": 2,
+      "item_id": "S2A_MSIL2A_20240904T032541_R018_T48QVK_20240904T095352",
+      "sensing_time_utc": "2024-09-04T03:25:41.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_lang_nu_20240910_before_2.tif",
+      "sha256": "8f8120cf12a6d49c0db8fa461fcf2334da0efdba2a882a5ded21c20898208306",
+      "note": "Extensive haze/cloud and cloud-edge effects obscure slopes even where pin-core SCL reports visible surface. Reject for boundary delineation or absence inference.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_lang_nu_20240910",
+      "side": "after",
+      "rank": 1,
+      "item_id": "S2A_MSIL2A_20241103T032911_R018_T48QVK_20241103T070851",
+      "sensing_time_utc": "2024-11-03T03:29:11.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_lang_nu_20240910_after_1.tif",
+      "sha256": "a4b6e6ff3a42efa7a9e493bc49c14a952a5f8210b21b1226416b92f4f7780e91",
+      "note": "Large new pale/bare corridor extends northeast from the vicinity of the pin toward lower terrain. Adjacent cloud/shadow remains; candidate source/runout interpretation needs mapped boundaries and independent review.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_lang_nu_20240910",
+      "side": "after",
+      "rank": 2,
+      "item_id": "S2A_MSIL2A_20241004T032601_R018_T48QVK_20241004T064548",
+      "sensing_time_utc": "2024-10-04T03:26:01.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_lang_nu_20240910_after_2.tif",
+      "sha256": "4bf3d245dfd5b31fc3386a3a004fbe12112293ec56dd0c86aa14c16d835be2f4",
+      "note": "Same prominent pale corridor visible by 2024-10-04; cloud/shadow near southwestern margin prevents complete boundary delineation. Supports persistent surface change, not an exact event time.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_doan337_20201018",
+      "side": "before",
+      "rank": 1,
+      "item_id": "S2A_MSIL2A_20201002T031551_R118_T48QXD_20201005T011708",
+      "sensing_time_utc": "2020-10-02T03:15:51.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_doan337_20201018_before_1.tif",
+      "sha256": "6d7879e5943844ad98e508cd9db75a4623d0e5a425333b1980d085776900f66d",
+      "note": "Reference-pin vicinity largely vegetated; buildings/road and prior bare road cuts already present. Cloud at northern edge, pin vicinity visible.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_doan337_20201018",
+      "side": "before",
+      "rank": 2,
+      "item_id": "S2A_MSIL2A_20200912T031541_R118_T48QXD_20200918T144116",
+      "sensing_time_utc": "2020-09-12T03:15:41.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_doan337_20201018_before_2.tif",
+      "sha256": "6231e27df3920d878500f0b914224eb45a58662a2824509cec3b7acaf1065c7c",
+      "note": "Cloud/haze covers much of context and lies near pin vicinity. Context-only, reject for reliable boundary or absence interpretation.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_doan337_20201018",
+      "side": "after",
+      "rank": 1,
+      "item_id": "S2B_MSIL2A_20210214T031829_R118_T48QXD_20210215T160201",
+      "sensing_time_utc": "2021-02-14T03:18:29.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_doan337_20201018_after_1.tif",
+      "sha256": "dbd7ce1a67962000b68d8c8d76264884c13b895124d97e426536abb4d108ac94",
+      "note": "New bare disturbance near and northwest of pin, with many other regional bare slopes/road changes. Clearer view but four months after reported event; cannot assign every change to the October event.",
+      "training_ready": false
+    },
+    {
+      "case_id": "news_doan337_20201018",
+      "side": "after",
+      "rank": 2,
+      "item_id": "S2B_MSIL2A_20210125T032019_R118_T48QXD_20210125T145817",
+      "sensing_time_utc": "2021-01-25T03:20:19.024000Z",
+      "path": "data/processed/event_imagery_review/previews/news_doan337_20201018_after_2.tif",
+      "sha256": "18c3994c87e3e111f346f4771a83c849bdc19c1adae7191bd2bc04d27baf181c",
+      "note": "Bare disturbance near and northwest of pin also visible on 2021-01-25. Long delay and multiple slope/road changes prevent exact initiation footprint or time adjudication.",
+      "training_ready": false
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "news_lang_nu_20240910",
+      "before_rank": 1,
+      "after_rank": 1,
+      "earliest_supporting_after_rank": 2,
+      "decision": "VISIBLE_CHANGE_CANDIDATE_HOLD_FOR_GEOMETRY_REVIEW",
+      "review_boxes": [
+        {
+          "name": "source_vicinity_review",
+          "pixel_box": [
+            310,
+            300,
+            390,
+            405
+          ]
+        },
+        {
+          "name": "northeast_corridor_review",
+          "pixel_box": [
+            335,
+            55,
+            470,
+            355
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "news_doan337_20201018",
+      "before_rank": 1,
+      "after_rank": 2,
+      "earliest_supporting_after_rank": 2,
+      "decision": "VISIBLE_CHANGE_CANDIDATE_LONG_POST_EVENT_GAP_HOLD",
+      "review_boxes": [
+        {
+          "name": "pin_and_northwest_disturbance_review",
+          "pixel_box": [
+            145,
+            110,
+            240,
+            240
+          ]
+        }
+      ]
+    }
+  ]
+}

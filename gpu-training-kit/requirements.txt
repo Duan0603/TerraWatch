@@ -10,3 +10,4 @@ rasterio>=1.4,<2
 shapely>=2,<3
 pyshp>=2.3,<4
 h5py>=3.11,<4
+Pillow>=11,<13

@@ -273,6 +273,16 @@
     "training_ready": false,
     "report": "GAP_PRODUCT_IDENTITY_VI.md"
   },
+  "event_imagery_review": {
+    "cases_screened": 2,
+    "scl_assets_downloaded": 57,
+    "rgb_crops_screened": 8,
+    "review_search_boxes_not_footprints": 3,
+    "independent_scl_core_checks": 8,
+    "verified_training_labels_created": 0,
+    "training_ready": false,
+    "report": "EVENT_IMAGERY_REVIEW_VI.md"
+  },
   "public_case_verification": {
     "cases_reviewed": 11,
     "additional_html_pages": 10,

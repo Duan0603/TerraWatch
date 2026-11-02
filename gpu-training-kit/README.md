@@ -112,6 +112,9 @@ Mở [PUBLIC_EVENT_CRAWL_VI.md](PUBLIC_EVENT_CRAWL_VI.md) để xem bảng, ngu�
 Đã đối chiếu tiếp cả 11 hồ sơ: xem [PUBLIC_CASE_VERIFICATION_VI.md](PUBLIC_CASE_VERIFICATION_VI.md).
 Có 1 liên kết mạnh với bản ghi cũ và 2 vụ có ghim vị trí từ ICL; chưa tự gộp hay tạo nhãn train.
 
+Đã kiểm tra ảnh trước/sau Làng Nủ và Đoàn 337: [EVENT_IMAGERY_REVIEW_VI.md](EVENT_IMAGERY_REVIEW_VI.md).
+Có 8 ảnh RGB, ảnh so sánh và 3 khung khu vực cần rà soát; chưa phải polygon hay nhãn đã xác minh.
+
 ## Rà soát nhãn (02/11/2026)
 
 Đọc [LABEL_AUDIT_REPORT_VI.md](LABEL_AUDIT_REPORT_VI.md). Đã rà soát 12.963 bản ghi; hiện còn 10.577 ứng viên hồi cứu, 2.386 bản ghi cần kiểm tra sau đối chiếu nguồn. Chưa có bộ nhãn dự báo 24 giờ và mẫu âm đã xác minh. Chạy `python audit_labels.py` để tạo lại các bảng kiểm tra.
