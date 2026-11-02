@@ -273,6 +273,18 @@
     "training_ready": false,
     "report": "GAP_PRODUCT_IDENTITY_VI.md"
   },
+  "public_case_verification": {
+    "cases_reviewed": 11,
+    "additional_html_pages": 10,
+    "kmz_downloaded": 2,
+    "strong_report_correspondences": 1,
+    "cases_with_reference_coordinates": 2,
+    "cases_with_clock_conflicts": 4,
+    "records_merged": 0,
+    "verified_training_labels_created": 0,
+    "training_ready": false,
+    "report": "PUBLIC_CASE_VERIFICATION_VI.md"
+  },
   "public_event_crawl": {
     "article_urls_considered": 59,
     "article_bodies_extracted": 26,

@@ -1,0 +1,9 @@
+{
+  "case_rows": 11,
+  "reference_points": 4,
+  "source_and_output_hashes_verified": true,
+  "training_labels_created": 0,
+  "reference_points_not_promoted_to_assessment_units": true,
+  "original_observation_queue_unchanged": true,
+  "tests_passed": 87
+}

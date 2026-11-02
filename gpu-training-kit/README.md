@@ -109,6 +109,9 @@ Xem COLLECTION_NIGHT.md. B? t?i qu?c gia: `python collect_history.py --download`
 Mở [PUBLIC_EVENT_CRAWL_VI.md](PUBLIC_EVENT_CRAWL_VI.md) để xem bảng, nguồn và cách chạy.
 Đây chưa phải nhãn train dự báo 24 giờ; bản nguồn nằm tại `data/raw/public_event_crawl/`.
 
+Đã đối chiếu tiếp cả 11 hồ sơ: xem [PUBLIC_CASE_VERIFICATION_VI.md](PUBLIC_CASE_VERIFICATION_VI.md).
+Có 1 liên kết mạnh với bản ghi cũ và 2 vụ có ghim vị trí từ ICL; chưa tự gộp hay tạo nhãn train.
+
 ## Rà soát nhãn (02/11/2026)
 
 Đọc [LABEL_AUDIT_REPORT_VI.md](LABEL_AUDIT_REPORT_VI.md). Đã rà soát 12.963 bản ghi; hiện còn 10.577 ứng viên hồi cứu, 2.386 bản ghi cần kiểm tra sau đối chiếu nguồn. Chưa có bộ nhãn dự báo 24 giờ và mẫu âm đã xác minh. Chạy `python audit_labels.py` để tạo lại các bảng kiểm tra.

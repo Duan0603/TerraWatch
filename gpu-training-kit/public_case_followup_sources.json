@@ -1,0 +1,12 @@
+[
+  {"source_id":"icl_lang_nu","url":"https://www.landslides.org/report/lang-nu/","kind":"ICL_REPORT"},
+  {"source_id":"icl_doan337","url":"https://www.landslides.org/report/the-deadliest-single-landslide-in-vietnam-2020/","kind":"ICL_REPORT"},
+  {"source_id":"qdnd_phu_cuong","url":"https://www.qdnd.vn/xa-hoi/tin-tuc/18-nguoi-chet-va-mat-tich-do-sat-lo-nui-tai-tan-lac-hoa-binh-520439","kind":"NEWS"},
+  {"source_id":"qdnd_doan337","url":"https://www.qdnd.vn/chinh-tri/tin-tuc/truy-tang-huan-chuong-bao-ve-to-quoc-cho-22-ca-nhan-co-thanh-tich-xuat-sac-dot-xuat-trong-thuc-hien-nhiem-vu-cuu-ho-cuu-nan-641473","kind":"NEWS"},
+  {"source_id":"qdnd_tra_leng","url":"https://www.qdnd.vn/xa-hoi/tin-tuc/nong-sat-lo-dat-vui-lap-nhieu-nguoi-tai-quang-nam-lap-so-chi-huy-tien-phuong-tim-kiem-cuu-nan-642320","kind":"NEWS"},
+  {"source_id":"gov_tra_leng_photos","url":"https://baochinhphu.vn/chum-anh-tim-kiem-nan-nhan-o-tra-leng-102281785.htm","kind":"NEWS"},
+  {"source_id":"gov_cao_bang","url":"https://baochinhphu.vn/cao-bang-tiep-tuc-so-tan-dan-den-noi-an-toan-102240909204916305.htm","kind":"NEWS"},
+  {"source_id":"vov_cao_bang","url":"https://vov.gov.vn/hang-ngan-ho-dan-o-cao-bang-bac-kan-bi-anh-huong-do-lu-dtnew-1021801","kind":"NEWS"},
+  {"source_id":"gov_bao_loc","url":"https://baochinhphu.vn/cap-bang-to-quoc-ghi-cong-cho-3-chien-si-cong-an-hy-sinh-khi-thuc-hien-nhiem-vu-cuu-ho-cuu-nan-tai-deo-bao-loc-102230731195446577.htm","kind":"NEWS"},
+  {"source_id":"nld_tak_doan_reprint","url":"https://tuoitre.vn/nld/thoi-su/sat-lo-gan-nhu-xoa-so-them-mot-ngoi-lang-o-tra-leng-20201107135612279.htm","kind":"NEWS_SYNDICATED"}
+]
