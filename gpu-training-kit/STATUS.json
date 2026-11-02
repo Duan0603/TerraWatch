@@ -273,6 +273,15 @@
     "training_ready": false,
     "report": "GAP_PRODUCT_IDENTITY_VI.md"
   },
+  "label_validation_progress": {
+    "source_supported_local_day_cases": 3,
+    "published_uav_boundary_figures_downloaded": 1,
+    "georeferenced_high_resolution_source_rasters_obtained": 0,
+    "daily_target_protocol_proposals": 3,
+    "verified_training_labels_created": 0,
+    "training_ready": false,
+    "report": "LABEL_VALIDATION_PROGRESS_VI.md"
+  },
   "event_candidate_delineation": {
     "cases_digitized": 2,
     "lang_nu_candidate_area_ha": 69.445,
