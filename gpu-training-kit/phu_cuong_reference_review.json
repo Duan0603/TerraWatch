@@ -1,0 +1,49 @@
+{
+  "reviewer": "AGENT_VISUAL_SCREENING_NOT_EXPERT_GEOREFERENCING",
+  "records": [
+    {
+      "side": "before",
+      "rank": 1,
+      "item_id": "S2B_MSIL2A_20170827T032529_R018_T48QWH_20210201T123154",
+      "sensing_time_utc": "2017-08-27T03:25:29.027000Z",
+      "path": "data/processed/phu_cuong_georeference/previews/phu_cuong_before_1.tif",
+      "sha256": "690205d6d47efd3ec911dabe994d6cb686a0110e982ba1c8ef84672526510cd5",
+      "note": "Reference vicinity largely vegetated; small clouds nearby. Suitable for broad before/after comparison, not verified absence.",
+      "training_ready": false
+    },
+    {
+      "side": "before",
+      "rank": 2,
+      "item_id": "S2B_MSIL2A_20170926T034139_R018_T48QWH_20210202T101451",
+      "sensing_time_utc": "2017-09-26T03:41:39.027000Z",
+      "path": "data/processed/phu_cuong_georeference/previews/phu_cuong_before_2.tif",
+      "sha256": "24b5272d45a5a695cac9bae20b899869c21d49279333dc71f3b1b3075a254d7d",
+      "note": "Cloud obscures the reported site and much of context. Reject for boundary or absence inference.",
+      "training_ready": false
+    },
+    {
+      "side": "after",
+      "rank": 1,
+      "item_id": "S2A_MSIL2A_20171031T032851_R018_T48QWH_20201015T032009",
+      "sensing_time_utc": "2017-10-31T03:28:51.026000Z",
+      "path": "data/processed/phu_cuong_georeference/previews/phu_cuong_after_1.tif",
+      "sha256": "c5af325864fbe3d17ef687fa04993bbaddd4a4b3750ef539b129077355730786",
+      "note": "New bright exposed-slope/disturbance patch at and east of reported site, crossing toward adjacent valley/field; morphology broadly consistent with published failure imagery. Not a GIS registration of UAV figure.",
+      "training_ready": false
+    },
+    {
+      "side": "after",
+      "rank": 2,
+      "item_id": "S2A_MSIL2A_20171220T034151_R018_T48QWH_20201014T151202",
+      "sensing_time_utc": "2017-12-20T03:41:51.026000Z",
+      "path": "data/processed/phu_cuong_georeference/previews/phu_cuong_after_2.tif",
+      "sha256": "1add990561ca5ab2edcef9505563238de101b3f2cb6772046c7fb78eee33f2e7",
+      "note": "Disturbance persists near reported site; vegetation/seasonal brightness differs. Supports location lead, not event clock or field boundary accuracy.",
+      "training_ready": false
+    }
+  ],
+  "site_decision": "PUBLISHED_SITE_POINT_SUPPORTED_BY_VISIBLE_CHANGE_REQUIRES_GEOMETRY_REVIEW",
+  "uav_georeferenced": false,
+  "source_point_datum_verified_for_appendix": false,
+  "negative_label_created": false
+}

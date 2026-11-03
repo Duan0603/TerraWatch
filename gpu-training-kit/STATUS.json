@@ -273,6 +273,19 @@
     "training_ready": false,
     "report": "GAP_PRODUCT_IDENTITY_VI.md"
   },
+  "phu_cuong_reference": {
+    "source_pdf_page": 170,
+    "source_printed_page": 155,
+    "site_latitude_proposal": 20.628911111111112,
+    "site_longitude_proposal": 105.1758638888889,
+    "catalog_point_distance_m": 3308.1213219230663,
+    "scl_assets_downloaded": 30,
+    "rgb_crops_reviewed": 4,
+    "uav_georeferenced": false,
+    "verified_training_labels_created": 0,
+    "training_ready": false,
+    "report": "PHU_CUONG_REFERENCE_VI.md"
+  },
   "label_validation_progress": {
     "source_supported_local_day_cases": 3,
     "published_uav_boundary_figures_downloaded": 1,

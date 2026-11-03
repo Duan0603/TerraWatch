@@ -11,3 +11,4 @@ shapely>=2,<3
 pyshp>=2.3,<4
 h5py>=3.11,<4
 Pillow>=11,<13
+PyMuPDF>=1.26,<2
