@@ -547,6 +547,7 @@
     "fixed_grid_transfer_verified": false,
     "report": "AUTHOR_SOURCE_LABELS_VI.md",
     "request_draft": "AUTHOR_DATA_REQUEST_DRAFT.md",
-    "external_contact_sent": false
+    "external_contact_sent": true,
+    "contact_receipt": "AUTHOR_DATA_REQUEST_SENT.json"
   }
 }

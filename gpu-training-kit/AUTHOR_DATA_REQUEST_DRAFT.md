@@ -1,6 +1,6 @@
 # Bản nháp xin đúng phần dữ liệu còn thiếu
 
-**Chưa gửi.** Người nhận là địa chỉ tác giả liên hệ được công bố trong bài và [abstract EGU 2024](https://meetingorganizer.copernicus.org/EGU24/EGU24-3185.html); chưa xác minh khả năng nhận thư hiện tại. Không kèm tệp dữ liệu, mật khẩu hoặc thông tin định danh người bị ảnh hưởng.
+**Đã gửi ngày 05/11/2026 từ ducduancute@gmail.com.** Gmail xác nhận “Đã gửi thư”; xem [biên nhận](AUTHOR_DATA_REQUEST_SENT.json). Chưa xác nhận người nhận nhận được hoặc phản hồi. Người nhận là địa chỉ tác giả liên hệ được công bố trong bài và [abstract EGU 2024](https://meetingorganizer.copernicus.org/EGU24/EGU24-3185.html); chưa xác minh khả năng nhận thư hiện tại. Không kèm tệp dữ liệu, mật khẩu hoặc thông tin định danh người bị ảnh hưởng.
 
 **To:** Jana Lim <s.x.j.lim@utwente.nl>
 
