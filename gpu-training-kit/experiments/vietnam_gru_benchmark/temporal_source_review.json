@@ -1,0 +1,31 @@
+{
+  "review_date": "2026-11-04",
+  "paper_url": "https://ris.utwente.nl/ws/portalfiles/portal/464944077/1-s2.0-S1569843224003911-main.pdf",
+  "paper_relative_path_from_kit": "data/raw/gru_temporal_audit/lim_2024_published.pdf",
+  "paper_sha256": "1025e70dedcbaee2c9bdc1aaba32c60f4f0ad7db8f16f3494ec1c3c197c76cbb",
+  "evidence": {
+    "dates": "Published page 3 section 3.1 and page 4 Table 1: latest day is the reference when the source inventory spans multiple dates.",
+    "rain": "Published page 5 section 3.3.2: daily CHIRPS, with a 30-day period described as prior to occurrence. No column-to-calendar extraction code or per-feature publication timestamp is present in the supplied ZIP.",
+    "sum_definition": "Published page 5 equations 1 and 2: sum is a spatially weighted sum of overlapping pixel values; max is the overlapping pixel maximum. Temporal cumulative sum is a separate quantity.",
+    "zero_definition": "Published page 5: source zeros are slope units without an overlapping mapped occurrence, with a rainfall-based selection. They are not independently monitored daily absences.",
+    "counts": "Published page 5 states 2759 units, 1572 absences and 1172 presences. The two class counts sum to 2744. Actual source CSV contains 1587 zeros and 1172 ones; retain CSV as delivered."
+  },
+  "inventory_windows": {
+    "1": ["2017-08-02", "2017-08-03"],
+    "2": ["2017-08-23", "2017-08-28"],
+    "3": ["2017-10-10", "2017-10-11"],
+    "4": ["2018-06-23", "2018-06-24"],
+    "5": ["2018-08-03", "2018-08-03"],
+    "6": ["2018-08-27", "2018-09-01"],
+    "7": ["2018-11-18", "2018-11-18"],
+    "8": ["2020-10-12", "2020-10-12"],
+    "9": ["2020-10-18", "2020-10-18"]
+  },
+  "column_index_mapping_verified": true,
+  "column_calendar_mapping_verified": false,
+  "daily_accumulation_timezone_verified_for_csv": false,
+  "historic_product_available_at_verified": false,
+  "same_day_rain_in_F30_proven": false,
+  "actual_next24h_input_leakage_proven_from_matrix_alone": false,
+  "safe_to_relabel_as_next24h": false
+}

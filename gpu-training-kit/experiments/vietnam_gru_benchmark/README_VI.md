@@ -2,6 +2,8 @@
 
 Cập nhật: đã [chẩn đoán ngưỡng và thử bỏ một đặc trưng trên validation](DIAGNOSIS_VI.md). Kết quả cho thấy chưa thể khắc phục báo động tràn lan chỉ bằng thao tác đó.
 
+Đã [kiểm tra thời gian từ bài toàn văn và notebook](TEMPORAL_AUDIT_VI.md): 1.998/2.759 mẫu thuộc các đợt nhiều ngày; chưa xác minh timestamp và thời điểm sẵn có cho F1–F30. Bộ này tiếp tục được giữ là benchmark hồi cứu.
+
 Đã chạy được lượt train đầu tiên. Đây là **benchmark hồi cứu theo nhãn tác giả**, chưa phải mô hình dự báo trước 24 giờ hay mô hình phủ toàn Việt Nam. Mục tiêu NEXT24H của dự án chính được giữ nguyên.
 
 ## Nguồn và những gì đã có

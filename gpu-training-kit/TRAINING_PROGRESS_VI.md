@@ -15,6 +15,8 @@ Cập nhật 04/11/2026. Mục tiêu giữ nguyên: dự báo sạt lở trong 2
 
 Đã [chẩn đoán và chạy phép thử bỏ đặc trưng đứt gãy](experiments/vietnam_gru_benchmark/DIAGNOSIS_VI.md): ngưỡng tối đa F1 gần với báo dương mọi mẫu, có độ lệch đặc trưng lớn ở nhóm validation 7. Bản bỏ đặc trưng train 22 epoch, chỉ đánh giá validation; vẫn báo dương 99,21%, chưa khắc phục được vấn đề. Giữ nguyên checkpoint/ngưỡng/test bản đầu. Cần kiểm tra ý nghĩa và thời điểm các đầu vào trước khi train tiếp; chưa cần tăng tài nguyên GPU.
 
+Đã [đối chiếu toàn văn và mã nguồn về chuỗi mưa](experiments/vietnam_gru_benchmark/TEMPORAL_AUDIT_VI.md): notebook dùng F17→F30, nhưng không có ánh xạ ngày lịch/as-issued; 1.998 mẫu thuộc nhóm nhiều ngày, 761 mẫu thuộc nhóm một ngày cấp inventory và chưa được xác minh thành nhãn NEXT24H. Không thể đổi trực tiếp benchmark thành mô hình dự báo. Bước tiếp theo phải dựng các cửa sổ mới theo tọa độ, thời gian và mức sẵn có, thay vì tiếp tục chỉnh ngưỡng trên bảng này.
+
 Mới nhất: tải được 48 đa giác tác động Nha Trang 2018; 20/207 điểm kho sạt lở nằm trong vùng tác động, gồm 9 điểm có bằng chứng ảnh thay đổi khả dĩ trong khoảng 15 ngày. Chưa xác minh ngày riêng từng điểm, chưa thêm nhãn NEXT24H hoặc âm tính. Xem [báo cáo đối chiếu](PGIS_NHA_TRANG_AUDIT_VI.md).
 
 Đã rà tiếp đủ 9 điểm giao nhau: thực tế thuộc 5 vùng tác động và 3 ô lưới; 2 vùng có thay đổi nhìn thấy dọc vùng tác động, 3 vùng chỉ thấy một phần/dải hẹp ở 10 m. Tất cả vẫn dùng cặp ảnh 14→29/11, chưa xác minh ngày riêng từng điểm. Xem [kết quả rà ưu tiên](PGIS_PRIORITY_REVIEW_VI.md).

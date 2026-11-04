@@ -1,0 +1,22 @@
+{
+  "source_rows_checked": 2759,
+  "inventories_checked": 9,
+  "multi_day_inventory_rows": 1998,
+  "single_day_inventory_rows_not_verified_next24h": 761,
+  "verified_next24h_rows": 0,
+  "labels_and_ids_unchanged": true,
+  "original_run_hashes_unchanged": true,
+  "unknown_queue_unchanged": true,
+  "output_sha256": {
+    "inventory_temporal_audit.csv": "dac105adfe43befd3b871976976be91cf9c408b6d48e570bafb91e30e7db68fd",
+    "notebook_rain_selection.json": "43979959e2cdb57c23405df231cca0e501daab53773c5b41181678eb2c15877d",
+    "row_temporal_eligibility.csv": "0802de0fd05a21ea4c850089cdc61ba436adc4097d42a9b8b591756bc7398fc2"
+  },
+  "source_sha256": {
+    "source_zip": "69b29dbc66b02e3bfaf184adebae1510d1959cc0e199ce80577ab9153e1ebe88",
+    "paper": "1025e70dedcbaee2c9bdc1aaba32c60f4f0ad7db8f16f3494ec1c3c197c76cbb",
+    "review": "1773a1dfa1a92ac69ac020d3847717c52e7c813c4dcfc74ef2bdf4273cbc87da",
+    "source_csv": "c5df3be84096ffed784a96277f588f105e52381a9e137a11467dd7c59675944d",
+    "author_14day_notebook": "67d404c240662693e73cd6cbb3a78a4d88e62fa49eb8d9316b54e05f9321f893"
+  }
+}
