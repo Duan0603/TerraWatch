@@ -1,0 +1,40 @@
+{
+  "case_id": "nha_trang_20181118_regional_evidence",
+  "reviewed_local_date": "2026-11-04",
+  "review_method": "ASSISTANT_READING_OF_PUBLISHER_ARTICLE_BODIES",
+  "regional_occurrence_local_day_supported": "2018-11-18",
+  "clock_time_verified": false,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "timezone_basis": "Geographical and Vietnamese local report context; not an instrument timestamp",
+  "sources": [
+    {
+      "url": "https://baochinhphu.vn/khanh-hoa-17-nguoi-chet-va-mat-tich-vi-mua-lu-102248016.htm",
+      "html_sha256": "ac0721b3b3bc73ef49014cd2449f3ad7167ae44d4a6fbf42022c15623ba7b1a8",
+      "body_sha256": "dd8cf49206999a9013478ccbe84649d8f45287933732871b6a8b9a6656be95e1",
+      "body_file": "data/raw/lmr_footprint_audit/nha_trang_government_body.txt"
+    },
+    {
+      "url": "https://vnexpress.net/sat-lo-nhieu-noi-o-nha-trang-12-nguoi-chet-3840899.html",
+      "html_sha256": "6426e7a5057625c4ef6d7935df884bd07561e5bcaa325e041f5f1883e81b6135",
+      "body_sha256": "0984bff748a4a5c7e2b5f64f8dc6328cb7712e7bd9600560709e63aa6c9dffa8",
+      "body_file": "data/raw/lmr_footprint_audit/nha_trang_vnexpress_body.txt"
+    }
+  ],
+  "publication_date_government_article": "2018-11-19",
+  "publication_date_vnexpress_article": "2018-11-18",
+  "publication_date_is_not_occurrence_date": true,
+  "source_independence": "Both report provincial/local authorities; do not count as two independent measurements",
+  "spatial_support": "Named wards/commune and regional event; no point-specific inventory crosswalk",
+  "inventory_points_in_region": 207,
+  "inventory_point_occurrence_days_independently_verified": 0,
+  "mechanism_caution": "Article combines slope failures, wall collapse, flooding and losses; not every described incident is in target class",
+  "daily_target_proposal": {
+    "start_utc": "2018-11-17T17:00:00+00:00",
+    "end_utc_exclusive": "2018-11-18T17:00:00+00:00",
+    "basis": "Vietnam local day 00:00-24:00; protocol proposal, not exact occurrence interval",
+    "applied_to_training": false
+  },
+  "binary_label": null,
+  "verified_negative": false,
+  "training_ready": false
+}

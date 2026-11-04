@@ -1,0 +1,153 @@
+{
+  "source": "https://doi.org/10.1002/gdj3.145",
+  "table": 2,
+  "reviewed_local_date": "2026-11-04",
+  "review_method": "ASSISTANT_TRANSCRIPTION_FROM_PUBLISHED_TABLE_NOT_FIELD_VERIFICATION",
+  "paper_sha256": "493bf4493c88d628085763e2e5c0ed363df75bc1b5d5e87aa3902986679a5935",
+  "paper_text_sha256": "a395d3f02bea9b10ba6c324ca8633ab132c18811275a3e5741ae052a5c78595e",
+  "dates_apply_to": "DISTRICT_INVENTORY_NOT_INDIVIDUAL_FOOTPRINT",
+  "rows": [
+    {
+      "district": "Vi Xuyen",
+      "pre_dates": [
+        "2017-05-28"
+      ],
+      "post_dates": [
+        "2018-11-02"
+      ]
+    },
+    {
+      "district": "Da Bac",
+      "pre_dates": [
+        "2016-02-08"
+      ],
+      "post_dates": [
+        "2017-12-19"
+      ]
+    },
+    {
+      "district": "Nha Trang",
+      "pre_dates": [
+        "2018-11-02"
+      ],
+      "post_dates": [
+        "2018-11-21"
+      ]
+    },
+    {
+      "district": "Phong Tho",
+      "pre_dates": [
+        "2018-03-02"
+      ],
+      "post_dates": [
+        "2018-11-29"
+      ]
+    },
+    {
+      "district": "Sin Ho",
+      "pre_dates": [
+        "2016-02-08"
+      ],
+      "post_dates": [
+        "2019-02-07"
+      ]
+    },
+    {
+      "district": "Tam Duong",
+      "pre_dates": [
+        "2018-02-16"
+      ],
+      "post_dates": [
+        "2018-11-03"
+      ]
+    },
+    {
+      "district": "Than Uyen",
+      "pre_dates": [
+        "2018-04-08"
+      ],
+      "post_dates": [
+        "2018-11-03"
+      ]
+    },
+    {
+      "district": "Bat Xat",
+      "pre_dates": [
+        "2017-05-28"
+      ],
+      "post_dates": [
+        "2017-12-20"
+      ]
+    },
+    {
+      "district": "Huong Hua",
+      "pre_dates": [
+        "2020-03-07",
+        "2020-03-08"
+      ],
+      "post_dates": [
+        "2020-12-28",
+        "2020-12-29"
+      ]
+    },
+    {
+      "district": "Muong Lat",
+      "pre_dates": [
+        "2017-12-19"
+      ],
+      "post_dates": [
+        "2018-11-01"
+      ]
+    },
+    {
+      "district": "Phong Dien",
+      "pre_dates": [
+        "2020-01-14"
+      ],
+      "post_dates": [
+        "2021-01-25"
+      ]
+    },
+    {
+      "district": "Muong La",
+      "pre_dates": [
+        "2016-02-09"
+      ],
+      "post_dates": [
+        "2017-12-22"
+      ]
+    },
+    {
+      "district": "Phu Yen",
+      "pre_dates": [
+        "2016-02-08",
+        "2016-02-11"
+      ],
+      "post_dates": [
+        "2017-12-19",
+        "2017-12-22"
+      ]
+    },
+    {
+      "district": "Mu Chang Chai",
+      "pre_dates": [
+        "2016-02-09"
+      ],
+      "post_dates": [
+        "2017-12-22"
+      ]
+    },
+    {
+      "district": "Tram Tau",
+      "pre_dates": [
+        "2016-02-08",
+        "2016-02-09",
+        "2016-02-11"
+      ],
+      "post_dates": [
+        "2017-12-19",
+        "2017-12-22"
+      ]
+    }
+  ]
+}

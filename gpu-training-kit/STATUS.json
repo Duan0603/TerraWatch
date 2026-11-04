@@ -347,5 +347,20 @@
     "visual_pairs_screened": 15,
     "source_day_supported_proposals": 2,
     "report": "OBSERVATION_REVIEW_VI.md"
+  },
+  "lmr_footprint_audit": {
+    "vietnam_source_points": 10873,
+    "vietnam_districts": 15,
+    "vietnam_source_footprints": 33,
+    "district_grid_relations": 14048,
+    "unique_national_cells": 13816,
+    "points_outside_same_district_extent": 499,
+    "shortest_imagery_gap_days": 19,
+    "training_ready": false,
+    "verified_training_labels_created": 0,
+    "report": "LMR_FOOTPRINT_AUDIT_VI.md",
+    "next_priority": "Nha Trang 2018-11-18 source event, not independently verified per-point occurrence day",
+    "nha_trang_regional_day_evidence": "nha_trang_regional_evidence.json",
+    "regional_daily_target_proposals": 1
   }
 }

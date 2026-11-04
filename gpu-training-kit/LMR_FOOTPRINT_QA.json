@@ -1,0 +1,14 @@
+{
+  "method": "Independent plain-Python even-odd ray casting on multipart source rings, without Shapely union/containment",
+  "source_points_checked": 10873,
+  "outside_ids_equal": true,
+  "outside_count": 499,
+  "all_source_and_output_hashes_valid": true,
+  "all_grid_relations_unlabelled": true,
+  "grid_relations_checked": 14048,
+  "published_table_2_pdf_page_visually_reviewed": 21,
+  "training_labels_created": 0,
+  "summary_sha256": "d3e17ba18aedbce2b1a31718954f0fbe584ceca9b7f6b9bd06084f03f00e85e8",
+  "nha_trang_regional_evidence_sha256": "6280957dd708b8be6bce436fd96c50d4fa502e117e448706d9d5aa5899aa7727",
+  "regional_day_not_promoted_to_point_labels": true
+}
