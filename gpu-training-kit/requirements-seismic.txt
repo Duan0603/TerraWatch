@@ -1,0 +1,2 @@
+# Optional published-clock / raw-waveform investigation, separate from GPU training.
+obspy==1.5.1

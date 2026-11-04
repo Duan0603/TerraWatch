@@ -1,0 +1,48 @@
+{
+  "source_doi": "10.15625/vap.2019.000113",
+  "review_method": "ASSISTANT_READING_OF_SOURCE_TEXT_AND_RENDERED_FIGURE_NOT_RAW_WAVEFORM_REANALYSIS",
+  "figure_pdf_page": 4,
+  "figure_printed_page": 190,
+  "figure_number": 3,
+  "clock_basis": "Figure headers explicitly say Date (GMT); interpret GMT as UTC for this conversion, without claiming instrument clock accuracy.",
+  "date_order_basis": "DD/MM/YYYY supported by the unambiguous 18/11 date in panel b and the corresponding caption.",
+  "cases": [
+    {
+      "case_id": "phu_cuong_published_seismic_excerpt_20171012",
+      "panel": "a",
+      "reported_region": "Phu Cuong commune, Tan Lac district, Hoa Binh",
+      "narrative_approximate_local_time": "around 01:00 on 2017-10-12",
+      "plot_start_gmt": "2017-10-11T18:09:35+00:00",
+      "plot_end_gmt": "2017-10-11T18:11:15+00:00",
+      "expected_plot_start_local": "2017-10-12T01:09:35+07:00",
+      "expected_plot_end_local": "2017-10-12T01:11:15+07:00",
+      "kind": "PUBLISHED_WAVEFORM_DISPLAY_INTERVAL_NOT_FAILURE_ONSET_OR_DURATION",
+      "paper_source_waveform_downloaded": false,
+      "station_channel_identified_from_figure": false,
+      "source_coordinates_verified": false,
+      "binary_label": null,
+      "training_ready": false
+    },
+    {
+      "case_id": "nha_trang_published_seismic_excerpt_20181118",
+      "panel": "b",
+      "reported_region": "Nha Trang city",
+      "narrative_approximate_local_time": "around 08:00-09:00 on 2018-11-18",
+      "plot_start_gmt": "2018-11-18T01:29:20+00:00",
+      "plot_end_gmt": "2018-11-18T01:37:40+00:00",
+      "expected_plot_start_local": "2018-11-18T08:29:20+07:00",
+      "expected_plot_end_local": "2018-11-18T08:37:40+07:00",
+      "kind": "PUBLISHED_WAVEFORM_DISPLAY_INTERVAL_NOT_FAILURE_ONSET_OR_DURATION",
+      "paper_source_waveform_downloaded": false,
+      "station_channel_identified_from_figure": false,
+      "source_coordinates_verified": false,
+      "binary_label": null,
+      "training_ready": false
+    }
+  ],
+  "constraints": [
+    "Do not assign the plotting interval or the narrative clock to the 207 inventory points or 54 image-transition candidates.",
+    "No waveform onset, travel-time correction, instrumental accuracy, event classification or source localization was independently computed.",
+    "Published earthquake magnitude completeness is not a landslide detection threshold and does not certify non-events."
+  ]
+}

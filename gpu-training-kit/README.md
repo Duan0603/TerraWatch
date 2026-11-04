@@ -137,3 +137,5 @@ Xem [kiểm tra vùng phủ ảnh Lower Mekong](LMR_FOOTPRINT_AUDIT_VI.md): liê
 Đã [rà ảnh tại 207 điểm Nha Trang](NHA_TRANG_POINT_REVIEW_VI.md): 88 ứng viên đất lộ mới trong 27 ô, còn 119 điểm chưa rõ; chưa tạo nhãn dự báo 24 giờ.
 
 Đã [đọc lại ảnh gần ngày hơn](NHA_TRANG_TEMPORAL_REVIEW_VI.md): 54 ứng viên trong 16 ô có khoảng chuyển tiếp ảnh có thể khoảng 15 ngày; chưa xác minh cửa sổ xảy ra 24 giờ. Sản phẩm AIT tải thêm là đa giác ngập, chưa tạo mẫu âm sạt lở.
+
+Đã [đối chiếu băng ghi địa chấn và các đợt mưa khác](PUBLISHED_CLOCK_EVIDENCE_VI.md), tải bản ghi số RM.DLV ba kênh để kiểm tra; chưa nối bản ghi này với hình công bố hoặc một điểm sạt lở. Khoảng ảnh 14–29/11 còn chứa đợt mưa/sạt lở 24–25/11.

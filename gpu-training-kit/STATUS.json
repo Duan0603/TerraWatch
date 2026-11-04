@@ -403,5 +403,22 @@
     "report": "NHA_TRANG_TEMPORAL_REVIEW_VI.md",
     "supplemental_ait_product_type": "FLOOD_POLYGONS_NOT_LANDSLIDE_ABSENCE",
     "jaxa_jpegs_downloaded": 2
+  },
+  "published_clock_evidence": {
+    "published_cases": 2,
+    "raw_waveform_files_downloaded": 1,
+    "public_receiver_traces_validated": 3,
+    "published_figure_raw_waveform_identified": false,
+    "verified_point_time_links_created": 0,
+    "verified_negative_labels_created": 0,
+    "training_labels_created": 0,
+    "training_ready": false,
+    "public_receiver": "RM.DLV",
+    "samples_per_trace": 30000,
+    "sample_rate_hz": 20,
+    "rain_context_units": 16,
+    "rain_context_local_days": 14,
+    "subsequent_regional_rain_landslide_report_date": "2018-11-25",
+    "report": "PUBLISHED_CLOCK_EVIDENCE_VI.md"
   }
 }
