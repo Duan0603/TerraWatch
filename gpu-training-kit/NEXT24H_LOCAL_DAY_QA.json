@@ -1,0 +1,14 @@
+{
+  "candidate_rows_checked": 7486,
+  "clock_dates_checked": 38,
+  "hour_intervals_checked": 6384,
+  "shared_old_new_hour_values_checked": 475916,
+  "independent_native_pixel_checks": 180,
+  "all_old_windows_linked": true,
+  "all_candidates_unknown_and_not_training_ready": true,
+  "all_forecast_values_held_instead_of_shifted_or_zero_filled": true,
+  "source_and_output_hashes_verified": true,
+  "native_checks_sha256": "2e1fee81d72104665c7affde3f86ab939d02fe1e761b5da35d26931422cb19d2",
+  "builder_sha256": "31d3c4c961cdbb176f68e7a36f5ac2a08fc7863c4127309bde03e642c747f4a3",
+  "verifier_sha256": "428b03b0c79d16a01f80feee0c7d8c4fb419ede4b55efd45e9f0acec897bb972"
+}
