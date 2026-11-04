@@ -1,0 +1,1898 @@
+{
+  "purpose": "Current research data and runnable retrospective benchmark, NOT a verified NEXT24H training dataset",
+  "canonical_rasters": 368,
+  "late_patch_variant_months": 2,
+  "rain_gap_hours_patched_in_variant": 7,
+  "effective_raster_catalog": "effective_raster_catalog.json",
+  "verified_next24h_ready": false,
+  "excluded": [
+    "credentials",
+    "tokens",
+    ".env",
+    ".venv",
+    ".git",
+    "unrelated workspace files"
+  ],
+  "entries": {
+    "BAT_DAU_TAI_DAY_VI.md": {
+      "sha256": "e8b8876faa96c01a9ceb5b9d00b445303a5e70d5e626c54356e47cb1e88807b9",
+      "bytes": 6614
+    },
+    "DATA_CONTRACT.md": {
+      "sha256": "3dcdb061042b970521cae84762750402d94c1d5990b978ecd2bddcfe65cd4f3a",
+      "bytes": 3378
+    },
+    "DATA_REQUEST_24H_VI.md": {
+      "sha256": "5bfa2788d3445405f8b8f5b0e91d6b5812412d9257c68b0e4d6d7ec69c8c6ac0",
+      "bytes": 2526
+    },
+    "GAP_PRODUCT_IDENTITY_VI.md": {
+      "sha256": "7f0fc248a71f617828d415a00873636910de7513fa29a474ba7958d0966a7966",
+      "bytes": 3645
+    },
+    "LOCAL_DAY_GFS_QA.json": {
+      "sha256": "115d9f8ac15d0b5c1dd22379249f0fe9a1f73a84379187fafe6e4c1ae6603952",
+      "bytes": 682
+    },
+    "LOCAL_DAY_GFS_VI.md": {
+      "sha256": "d148149956e58f5922d99ec5ef26b16bd99e87a94e980fcf09a98c6f70935253",
+      "bytes": 6739
+    },
+    "NEXT24H_LOCAL_DAY_QA.json": {
+      "sha256": "163643922af704036c24d494fd05ba4072cd18f6f0c728be233bc1f66a48f2c6",
+      "bytes": 679
+    },
+    "NEXT24H_LOCAL_DAY_VI.md": {
+      "sha256": "b1a2c2ce487472bd4e45597bb58e9e280f7391c9b788e27366fb3aacd8ab4f04",
+      "bytes": 6911
+    },
+    "RAIN_LATE_PATCH_QA.json": {
+      "sha256": "fdcb7108cd364bf2ac166255e4ae8d173e4550161a35241015626df704bc322a",
+      "bytes": 4022
+    },
+    "README.md": {
+      "sha256": "78e450a8394e24f44651639e1d16ac487fd074173073c72af8784a5153b19f47",
+      "bytes": 12025
+    },
+    "SOURCES.md": {
+      "sha256": "074e483c8265d7e9e5a8dc0d5fd92e2ee017091e5e08502ba650666667fc7d94",
+      "bytes": 2311
+    },
+    "STATUS.json": {
+      "sha256": "19a57a1648555912e60bc501d2ee3131454044490773335851980f46dbb83377",
+      "bytes": 18824
+    },
+    "audit_gap_product_identity.py": {
+      "sha256": "2f408b6786947fb71881aed3e344098d960b0bacc92197af4c2d0e5c9d66fd33",
+      "bytes": 6038
+    },
+    "build_late_rain_patch.py": {
+      "sha256": "e19e43e90f5fedfee99c5306992624f44e21eb0c811b56bc4fa4f87daa52a60a",
+      "bytes": 7872
+    },
+    "data/forecast_archive/local_day_gfs/gfs_accumulation_terms.tif": {
+      "sha256": "df94f06b016e2ca0a20ee943869d4bc31e34904e9c4848485550f8c2c990d335",
+      "bytes": 153134
+    },
+    "data/forecast_archive/local_day_gfs/manifest.json": {
+      "sha256": "bdc96c7593adb1a6494e257631933900c66d8daa305b210f4ccd08ef161a5744",
+      "bytes": 86554
+    },
+    "data/forecast_archive/local_day_gfs/provider_documentation_receipt.json": {
+      "sha256": "4002a6cc89e153aea9ae6ef3721a7bbec1f151ea195369178d214937e506fec6",
+      "bytes": 244
+    },
+    "data/forecast_archive/local_day_gfs/queried_metadata.json": {
+      "sha256": "9d366d2baf058aec47b5222a48777a9368b75ab406d6b558797ff09096c8b2c2",
+      "bytes": 81353
+    },
+    "data/processed/desinventar_vietnam_audit/landslide_records_province_level.csv": {
+      "sha256": "b054a2022fcb531ea46a40f242ad03954bc82a496852507413fb2b7e5f5ff031",
+      "bytes": 9855
+    },
+    "data/processed/desinventar_vietnam_audit/summary.json": {
+      "sha256": "9aac9f816bf0d3052d5edf70527e13b0a1caef98499c601734ed10da5aeb1a70",
+      "bytes": 1124
+    },
+    "data/processed/gap_product_identity/all_granule_metadata.csv": {
+      "sha256": "4dbec1d116c59178504af9500e6ef8d56af36f483c7de5d07d88a781854370bd",
+      "bytes": 16430
+    },
+    "data/processed/gap_product_identity/summary.json": {
+      "sha256": "120976f387d662f2fca2a76c26b7659cb2a85ef828eba10a385d13cc63cbc12c",
+      "bytes": 1866
+    },
+    "data/processed/grid_static_features_national/fixed_unit_static_features.csv": {
+      "sha256": "a74c60bdb514934317ef25d41d3b2da20df89f127ab16b4fcb31d49981c3105a",
+      "bytes": 132876948
+    },
+    "data/processed/grid_static_features_national/summary.json": {
+      "sha256": "abab479cb7aed1c6dbf1c5d3b3297de05266f5587622e7c2666208b3c99ff0af",
+      "bytes": 5037
+    },
+    "data/processed/label_audit/canonical_records.csv": {
+      "sha256": "f1de3b856f26976d372042bdd92b348c083465bdc40299406104137d459d4edb",
+      "bytes": 12196724
+    },
+    "data/processed/label_audit/summary.json": {
+      "sha256": "2fe13447c72c1c269dcb3e13e9c9bd694090777d6622e1b5881c7870724b3d80",
+      "bytes": 4086
+    },
+    "data/processed/next24h_local_day_candidates/candidate_context.csv": {
+      "sha256": "2a2ec3a61a6d26eaa93afb28da71c99ee9cf35cb385db1738c257ff05d70ffba",
+      "bytes": 24109666
+    },
+    "data/processed/next24h_local_day_candidates/forecast_interval_audit.csv": {
+      "sha256": "6878991bf33c5b87038d9c1039b01bf3fec0ff19a4b700a11b01294b971d4b36",
+      "bytes": 5412
+    },
+    "data/processed/next24h_local_day_candidates/hour_interval_sources.csv": {
+      "sha256": "d2b086c4125af86998365111c1457cd548e09f24b09479b8f770e23e7549d83e",
+      "bytes": 880679
+    },
+    "data/processed/next24h_local_day_candidates/native_pixel_checks.csv": {
+      "sha256": "2e1fee81d72104665c7affde3f86ab939d02fe1e761b5da35d26931422cb19d2",
+      "bytes": 20391
+    },
+    "data/processed/next24h_local_day_candidates/parent_window_relations.csv": {
+      "sha256": "624f0c9bf73208b9334831959edad41356beb706e2b8ecd60f89bad32f25eedb",
+      "bytes": 598985
+    },
+    "data/processed/next24h_local_day_candidates/summary.json": {
+      "sha256": "9a58849aeae0570dac7212aa14d633514304ce19ede3f6cb987af0c2a590860c",
+      "bytes": 5500
+    },
+    "data/processed/next24h_local_day_gfs_context/candidate_context_with_gfs.csv": {
+      "sha256": "6933528c19f12f50541b3cf915bc03fe348475faf033514253bb323291aaf442",
+      "bytes": 24666543
+    },
+    "data/processed/next24h_local_day_gfs_context/forecast_component_qa.csv": {
+      "sha256": "145767e12ce0336af33f05614bf00d58b94dca5f0ad5b876af8e3c3582244760",
+      "bytes": 1145
+    },
+    "data/processed/next24h_local_day_gfs_context/gfs_local_day_totals.tif": {
+      "sha256": "3ea5af4bc96e8153b822c22b1f4994dcbab70842653176daec87240c7a9e0811",
+      "bytes": 38026
+    },
+    "data/processed/next24h_local_day_gfs_context/held_forecast_days.csv": {
+      "sha256": "c6e5f0db0a4cbd9506952c9c70010a69e168036eaba0e7e79cca20381b06566c",
+      "bytes": 1813
+    },
+    "data/processed/next24h_local_day_gfs_context/native_forecast_checks.csv": {
+      "sha256": "bd2638d40eedc5f6644b8c758962417ed810eddde474288ef69f29aa53cc2e55",
+      "bytes": 2839
+    },
+    "data/processed/next24h_local_day_gfs_context/summary.json": {
+      "sha256": "c72a67ae562c7667009693c7f0418890df201180404cbadeb4131acbe82c7b46",
+      "bytes": 1592
+    },
+    "data/processed/rain_late_patch_v1/manifest.json": {
+      "sha256": "fcbe34a8e6b53afb65b4e93fb1c674c370ed7cef120628b47ff61d0ef50d79ff",
+      "bytes": 13626
+    },
+    "data/processed/rain_late_patch_v1/vietnam_rain_20260601_20260701.tif": {
+      "sha256": "961106fefeb787d9db565aa8ba91361401b320d6b86b15f6aacbecdde3b79615",
+      "bytes": 2294058
+    },
+    "data/processed/rain_late_patch_v1/vietnam_rain_20261001_20261028.tif": {
+      "sha256": "687c6218c2686616865b0de97ff992365b0a3389f45af25b4a35cfd0a7b42cfb",
+      "bytes": 1610480
+    },
+    "data/rasters/vietnam_rain_19980101_19980201.tif": {
+      "sha256": "4676e0dba8e4d33de435bb58a1f5ac872589c95d04af1a7fe0bfa48eb40bc448",
+      "bytes": 531215
+    },
+    "data/rasters/vietnam_rain_19980201_19980301.tif": {
+      "sha256": "4b0d0f4d77be333633d6b33c0cb5821b7d08c6128976150c1396b762aef18d23",
+      "bytes": 637558
+    },
+    "data/rasters/vietnam_rain_19980301_19980401.tif": {
+      "sha256": "b77bc2ccace00a8778d72d0970674c99eac219d674f4eacb5b8a373f5c4b37cc",
+      "bytes": 753212
+    },
+    "data/rasters/vietnam_rain_19980401_19980501.tif": {
+      "sha256": "5a9aebdd64774ab155ee605e2cb8f2f17988d0748d28eb85e9ba9d757687bafc",
+      "bytes": 1369358
+    },
+    "data/rasters/vietnam_rain_19980501_19980601.tif": {
+      "sha256": "803ff83fac84a6dcf9ef58ed404bfdbf03a295c77f77f070dfb3ec0cf0405cde",
+      "bytes": 2211338
+    },
+    "data/rasters/vietnam_rain_19980601_19980701.tif": {
+      "sha256": "ec4431760f46588a72ba4ca46d4d4b1b2ddf0e525d73820e2b88e52b16a65cff",
+      "bytes": 2489437
+    },
+    "data/rasters/vietnam_rain_19980701_19980801.tif": {
+      "sha256": "ad2975878350b1ba22966cc002d97a10c00709ab70929cddc318312ea206c054",
+      "bytes": 2411362
+    },
+    "data/rasters/vietnam_rain_19980801_19980901.tif": {
+      "sha256": "71cdf2bd7948724113cdb9f56cd4a7b831f44d47777ee84302a7d4502b0f1cdf",
+      "bytes": 2492252
+    },
+    "data/rasters/vietnam_rain_19980901_19981001.tif": {
+      "sha256": "27ac861a0f9a1c95d528c16d3373ad0c921560ade8d3333122667484f19e3efe",
+      "bytes": 2631023
+    },
+    "data/rasters/vietnam_rain_19981001_19981101.tif": {
+      "sha256": "d7a60dc100b04d5f80c8607876a57f804abf0d0635f56748724289c4ad40fbd9",
+      "bytes": 2090891
+    },
+    "data/rasters/vietnam_rain_19981101_19981201.tif": {
+      "sha256": "6133f9bb488a74f4cca2394f422d98718d596c0497c7e07f173c522c85c9ec07",
+      "bytes": 1868310
+    },
+    "data/rasters/vietnam_rain_19981201_19990101.tif": {
+      "sha256": "32533d8fd6752148deefc9c3d6b89de0d17aafac03c8ee4a0efe9c02684ff2a0",
+      "bytes": 1278488
+    },
+    "data/rasters/vietnam_rain_19990101_19990201.tif": {
+      "sha256": "e68dde8e4b50793c702c379227171a6ef4aff5b33617786c939d9d80aebe3033",
+      "bytes": 1082666
+    },
+    "data/rasters/vietnam_rain_19990201_19990301.tif": {
+      "sha256": "493d3f881231a6f6fc0cf32329414dd5876e69e241ee7f3e68d0b1f78459c0e2",
+      "bytes": 647797
+    },
+    "data/rasters/vietnam_rain_19990301_19990401.tif": {
+      "sha256": "f8ebeb8ccf9507f73bab14e6c3ba19477d274a5a25e681c418d85f7a033d6c8d",
+      "bytes": 931131
+    },
+    "data/rasters/vietnam_rain_19990401_19990501.tif": {
+      "sha256": "ac1a397707a1ff40a3cbbef956395ef65555157d46ca33a5106c00b2733e623e",
+      "bytes": 2092687
+    },
+    "data/rasters/vietnam_rain_19990501_19990601.tif": {
+      "sha256": "d1feb4e4be0eb9f6c4534c143bd65c8e762370ce0f4f59c81cb328ebda58e93e",
+      "bytes": 2750673
+    },
+    "data/rasters/vietnam_rain_19990601_19990701.tif": {
+      "sha256": "0da768932df5f74f6149a37d4d7f9765dfe7a1a40f6dfd4b6af250ab93b2c730",
+      "bytes": 2570555
+    },
+    "data/rasters/vietnam_rain_19990701_19990801.tif": {
+      "sha256": "50c02124b9560b0c3bc5a30c3270c4ddceb58adece4173021abc7c97cd4a2e2f",
+      "bytes": 2654475
+    },
+    "data/rasters/vietnam_rain_19990801_19990901.tif": {
+      "sha256": "8cc4b7f05ea4ea530aea9f123d2c924033029d172dc77692efab9a0bd5e753d4",
+      "bytes": 2788472
+    },
+    "data/rasters/vietnam_rain_19990901_19991001.tif": {
+      "sha256": "9d30b834a596a0e82e8cd52ff620e3cc76f692299e803d86c06c524e83c6282a",
+      "bytes": 2311262
+    },
+    "data/rasters/vietnam_rain_19991001_19991101.tif": {
+      "sha256": "37e8c617d73a868db1c7db4142f4b3723391547e35964b7fae7d1cc8083ea798",
+      "bytes": 2587569
+    },
+    "data/rasters/vietnam_rain_19991101_19991201.tif": {
+      "sha256": "56caedf6d11ab8766c78780320fc7e53877735a6ac2572b9b17c0bb36103ee58",
+      "bytes": 1843756
+    },
+    "data/rasters/vietnam_rain_19991201_20000101.tif": {
+      "sha256": "c03ea8c36868b9f33d067d9938608cfbca52831b1f66ea2b607aad5f48b1fb5b",
+      "bytes": 1577075
+    },
+    "data/rasters/vietnam_rain_20000101_20000201.tif": {
+      "sha256": "111005df10f73c11dcac3a3b4f8553b3975432583e5e7fb0fc4bd5764beb3860",
+      "bytes": 762560
+    },
+    "data/rasters/vietnam_rain_20000201_20000301.tif": {
+      "sha256": "373907ca32a225e5e8bcf71645f4f9e52a6ce55c40bec057043ac39a4bc26e50",
+      "bytes": 1062184
+    },
+    "data/rasters/vietnam_rain_20000301_20000401.tif": {
+      "sha256": "98865b45eced5a78b8eeb3402ad91692b2ac3967eb16281ff259dc2d635e498a",
+      "bytes": 954219
+    },
+    "data/rasters/vietnam_rain_20000401_20000501.tif": {
+      "sha256": "8079e90f39eb3ebc9d3ad22b32d8865eb3e596ada542ee2b4abd6c9f8b239799",
+      "bytes": 1816712
+    },
+    "data/rasters/vietnam_rain_20000501_20000601.tif": {
+      "sha256": "1ecfd8b69046f78e2365d6d9ff875205ab3570aa3d9eaef423aa4794005e73a3",
+      "bytes": 2735468
+    },
+    "data/rasters/vietnam_rain_20000601_20000701.tif": {
+      "sha256": "588a43584d22db3f66471c5039f0d61a8cab9b3bee0b7ca0e2c50b9b43e44723",
+      "bytes": 2645910
+    },
+    "data/rasters/vietnam_rain_20000701_20000801.tif": {
+      "sha256": "50d7da9e3bb927a0af82a12f37268fe115dcfba48136d44fe499f564ff0b2644",
+      "bytes": 2880491
+    },
+    "data/rasters/vietnam_rain_20000801_20000901.tif": {
+      "sha256": "7d36f7d0032e71d19af2437fdd49038148526caff3db6048e20409ad762f86ae",
+      "bytes": 2751381
+    },
+    "data/rasters/vietnam_rain_20000901_20001001.tif": {
+      "sha256": "7d36872d95178d0f9ba0c3cd258b5ecfdb6e08f541c0b7151720db4bb67bc358",
+      "bytes": 2491402
+    },
+    "data/rasters/vietnam_rain_20001001_20001101.tif": {
+      "sha256": "1b8916d5c3d62d37a4b315a62cc151eeb609e4b821a3a0426a31c83327a45a01",
+      "bytes": 2796125
+    },
+    "data/rasters/vietnam_rain_20001101_20001201.tif": {
+      "sha256": "198d7774f07a73b6f4d47a4cd8c349fc02df93be2a8ed2b390c239c0eea13c32",
+      "bytes": 1327667
+    },
+    "data/rasters/vietnam_rain_20001201_20010101.tif": {
+      "sha256": "89e425bc6d52af69e6f5fe9d7063ad59673e6919f1f7bc2c1096c22ed4529f57",
+      "bytes": 1195834
+    },
+    "data/rasters/vietnam_rain_20010101_20010201.tif": {
+      "sha256": "ccc71096455a034c81bb66e33e568c3f684fcea7c6b2db5d49885f52923c4d85",
+      "bytes": 811450
+    },
+    "data/rasters/vietnam_rain_20010201_20010301.tif": {
+      "sha256": "4e04ddee576d6be7b2d326a2a9bc4b1e5c79d11385e0349006d81398ed2ba915",
+      "bytes": 713070
+    },
+    "data/rasters/vietnam_rain_20010301_20010401.tif": {
+      "sha256": "067d6aaaf91da854e7fcc0405c9700559045a0558209e348e2d36c38d8456330",
+      "bytes": 1777341
+    },
+    "data/rasters/vietnam_rain_20010401_20010501.tif": {
+      "sha256": "6d462642b104c468ab9f0fa56cb771f7cc830c84cd6a0dd039ef87fc8e4afeca",
+      "bytes": 1215058
+    },
+    "data/rasters/vietnam_rain_20010501_20010601.tif": {
+      "sha256": "27923ac03afa8b77bf65acdf7be317abb05679658d6a5a72596a91d8026dd8ed",
+      "bytes": 2630029
+    },
+    "data/rasters/vietnam_rain_20010601_20010701.tif": {
+      "sha256": "579a8c92d448b692612e53f7ee19ae8b08d9eb30fac222fa088ef3ebc00cfd5d",
+      "bytes": 2717705
+    },
+    "data/rasters/vietnam_rain_20010701_20010801.tif": {
+      "sha256": "1456f029ff4fcabcfab13833f797aefc370d78c5ba819cf436598e5c471943dd",
+      "bytes": 2714054
+    },
+    "data/rasters/vietnam_rain_20010801_20010901.tif": {
+      "sha256": "79f3f7a94d90f8495075410e713175cb781a8fdcaa1e6e32b9f7403908f17560",
+      "bytes": 3064799
+    },
+    "data/rasters/vietnam_rain_20010901_20011001.tif": {
+      "sha256": "bbbe4df9cc6e1b3aa6c86660b81b2691b9ed1688342e9ca20457ce95184a5cb1",
+      "bytes": 2226935
+    },
+    "data/rasters/vietnam_rain_20011001_20011101.tif": {
+      "sha256": "2ac839f54ffeba5eb188f8bfc145c3946eecb918052a671fd84f93e1d39b93ef",
+      "bytes": 2610437
+    },
+    "data/rasters/vietnam_rain_20011101_20011201.tif": {
+      "sha256": "190372727be3d2cd7ff856b91cee9974daf8422c3bd8d8e0830372c68cd204ad",
+      "bytes": 1367598
+    },
+    "data/rasters/vietnam_rain_20011201_20020101.tif": {
+      "sha256": "0b0986739670bcadf4be1fec77c540393b38cb446edd2982ac358b7b7ae7378a",
+      "bytes": 1088828
+    },
+    "data/rasters/vietnam_rain_20020101_20020201.tif": {
+      "sha256": "5dafb56a211bc3a2f8d4af4d3348b4d1c537a5776dbdca49878938760f641acc",
+      "bytes": 743652
+    },
+    "data/rasters/vietnam_rain_20020201_20020301.tif": {
+      "sha256": "9ec81a1686c33818f303fee5c57648e02468bee2ff84d51a006cc4d49225533a",
+      "bytes": 600444
+    },
+    "data/rasters/vietnam_rain_20020301_20020401.tif": {
+      "sha256": "06e3008dd204e32f6700c1e00644b942ebd2641425d630105cff423800ca1b2a",
+      "bytes": 960545
+    },
+    "data/rasters/vietnam_rain_20020401_20020501.tif": {
+      "sha256": "9e28e8d6a96a402600c9adbf6bd342e9f3ec1bc0a9cddacc17aa4a4d2312f8b8",
+      "bytes": 1336149
+    },
+    "data/rasters/vietnam_rain_20020501_20020601.tif": {
+      "sha256": "9f929c889f6bfeb29a5b7d58fe5e5434e0f957cf3e1deeaea7dee24a6e02b086",
+      "bytes": 2533198
+    },
+    "data/rasters/vietnam_rain_20020601_20020701.tif": {
+      "sha256": "de036d4f3ac6d5d0e586075c3a2c10941ddd932b22a80062133ff82ee2296549",
+      "bytes": 2748231
+    },
+    "data/rasters/vietnam_rain_20020701_20020801.tif": {
+      "sha256": "ec160cc6872cf1b57a19fe2a66a3094baa15156595e12f63e4cf72c5724a46a1",
+      "bytes": 2839631
+    },
+    "data/rasters/vietnam_rain_20020801_20020901.tif": {
+      "sha256": "f7623ceec16d74535f94bfdcfdb0b9213af784e53e8302a8fed878feaf4c8edb",
+      "bytes": 3143793
+    },
+    "data/rasters/vietnam_rain_20020901_20021001.tif": {
+      "sha256": "f8e94c6e695d6aaae691b910bfbc4d9b2e724cfb7ac31c754a6151e3dabee1e5",
+      "bytes": 2610782
+    },
+    "data/rasters/vietnam_rain_20021001_20021101.tif": {
+      "sha256": "678bf68b10e4dfc1b4e7a27be48c5baa78f035719c88269c24f1e4abc5365b92",
+      "bytes": 2052957
+    },
+    "data/rasters/vietnam_rain_20021101_20021201.tif": {
+      "sha256": "3277e6ffc198bfb202191e8bf463b661bbf7428a7f5f97a3571b53be4da91d80",
+      "bytes": 1783664
+    },
+    "data/rasters/vietnam_rain_20021201_20030101.tif": {
+      "sha256": "800122691706a3c7329e999c6334b9701b300f5a4d79219db1cb243a7f74dc66",
+      "bytes": 1213961
+    },
+    "data/rasters/vietnam_rain_20030101_20030201.tif": {
+      "sha256": "64602201ee5d340089bb3622359987029f30206974503958a109af6d9865ee60",
+      "bytes": 747736
+    },
+    "data/rasters/vietnam_rain_20030201_20030301.tif": {
+      "sha256": "8f6d20eafd932eeff05fb311242c284c3e35d92aab524cda8ff3cf4ad8333170",
+      "bytes": 757692
+    },
+    "data/rasters/vietnam_rain_20030301_20030401.tif": {
+      "sha256": "48bb38583f95422fc906880d246a9d55fb7e88427c0b7269c06736d9ff0f2aed",
+      "bytes": 1124799
+    },
+    "data/rasters/vietnam_rain_20030401_20030501.tif": {
+      "sha256": "41b4bef298cab5cd746397679515ba951325be51fd99371310f70fbcd20dbc9f",
+      "bytes": 1155328
+    },
+    "data/rasters/vietnam_rain_20030501_20030601.tif": {
+      "sha256": "cdb7d7f6558834aa3f4735b13ac7bcddf933b945ce17152389a540bbe400f2ae",
+      "bytes": 2563347
+    },
+    "data/rasters/vietnam_rain_20030601_20030701.tif": {
+      "sha256": "41b4561e500d2517bf52100ae736fbc55f0eb4c3f38fa78cb9fadd42dbcef1b8",
+      "bytes": 2348523
+    },
+    "data/rasters/vietnam_rain_20030701_20030801.tif": {
+      "sha256": "08b86414f1d9a267d5f36b49cbd5cdc38f5c63f890f8f61bfff8048cd6694f2a",
+      "bytes": 2531169
+    },
+    "data/rasters/vietnam_rain_20030801_20030901.tif": {
+      "sha256": "bf7b7b578067a3856b20fe88d5925e140281a082e0c5466bcb196c96a8b7c384",
+      "bytes": 2758148
+    },
+    "data/rasters/vietnam_rain_20030901_20031001.tif": {
+      "sha256": "3f6854c49922b5ab0da656758ac565804449dcaa5f88f4cc863ffcadb8fb6c0e",
+      "bytes": 2755548
+    },
+    "data/rasters/vietnam_rain_20031001_20031101.tif": {
+      "sha256": "aa7cf37c176c3d5233c561fd05094f7f9349cb5bc5b861f872e3f09eed493494",
+      "bytes": 2047032
+    },
+    "data/rasters/vietnam_rain_20031101_20031201.tif": {
+      "sha256": "461a267ca4454ecf9c4e3071a41909d6ef7ee3ccecfbb3a7c9843ab98f1d166a",
+      "bytes": 1175825
+    },
+    "data/rasters/vietnam_rain_20031201_20040101.tif": {
+      "sha256": "24d35fc1dc0d945c3c68615186e98f972114ffbe032319e411b13cba8b816295",
+      "bytes": 938976
+    },
+    "data/rasters/vietnam_rain_20040101_20040201.tif": {
+      "sha256": "eae0471912b9bab12722303d78b9f6d5a71f1fa497874d3afbb0c275614a20d4",
+      "bytes": 752859
+    },
+    "data/rasters/vietnam_rain_20040201_20040301.tif": {
+      "sha256": "6c777d96a6c59ccc503cb22bf7210e47fbb7e101f91a60705f3baadb49739915",
+      "bytes": 655661
+    },
+    "data/rasters/vietnam_rain_20040301_20040401.tif": {
+      "sha256": "3087b59bb866be629028fb90cf9c46f7b64df6d4a516ec0bce481f99102b08f7",
+      "bytes": 832621
+    },
+    "data/rasters/vietnam_rain_20040401_20040501.tif": {
+      "sha256": "628bee7adf1c6bc9963ea4d83d0261e2e6bf3053e0a66de8366d783a97ded903",
+      "bytes": 1519980
+    },
+    "data/rasters/vietnam_rain_20040501_20040601.tif": {
+      "sha256": "61028fb26bac4bb268bc6346ce90360ca756c3d6e4056b5675c58db2b10c71f2",
+      "bytes": 2452554
+    },
+    "data/rasters/vietnam_rain_20040601_20040701.tif": {
+      "sha256": "2f209fb1423df348cb87cbb65dd54f45276e3852b0c39ccb8a14b35dddf2e545",
+      "bytes": 2374582
+    },
+    "data/rasters/vietnam_rain_20040701_20040801.tif": {
+      "sha256": "3ddf0ab8a1b19c9a64dcaa407daa1bc60bf8d0431915cca2a77bc9c0ceb2110a",
+      "bytes": 3019159
+    },
+    "data/rasters/vietnam_rain_20040801_20040901.tif": {
+      "sha256": "8055a20ae0eb39175bbcfafa69838106544cd4f469635fe0aa77f214133a5b62",
+      "bytes": 2639828
+    },
+    "data/rasters/vietnam_rain_20040901_20041001.tif": {
+      "sha256": "bb03778b5459f52fa27e637dfc6041cf7952bb8d5a4793bcd28767b222773ed6",
+      "bytes": 2405808
+    },
+    "data/rasters/vietnam_rain_20041001_20041101.tif": {
+      "sha256": "f045f34b7832c534bec78cd81ef1e91fb8f54509c91da562fece564dcb71160b",
+      "bytes": 1394668
+    },
+    "data/rasters/vietnam_rain_20041101_20041201.tif": {
+      "sha256": "a461212d2fb8f54f4addd096ef607ab501627ff4eccc752ec3002e5ce0773d66",
+      "bytes": 1308947
+    },
+    "data/rasters/vietnam_rain_20041201_20050101.tif": {
+      "sha256": "e5fc8aeeb27eb55b785a4d372fed0f215b19a4eec674993e639e7c5eb092c271",
+      "bytes": 743650
+    },
+    "data/rasters/vietnam_rain_20050101_20050201.tif": {
+      "sha256": "48fb0251759787de317a8b4d724e0de2cf8a0a7d4e580b843d3cd708e5c5d767",
+      "bytes": 554026
+    },
+    "data/rasters/vietnam_rain_20050201_20050301.tif": {
+      "sha256": "efd0836630a500ad645242ea47e79b0cd550d098c3f2981508d92e83fc3c07d0",
+      "bytes": 530230
+    },
+    "data/rasters/vietnam_rain_20050301_20050401.tif": {
+      "sha256": "f54e653efd3cb23f6ead558f90d81cc651b3f5f2e656039ea104b3274d2142c6",
+      "bytes": 933284
+    },
+    "data/rasters/vietnam_rain_20050401_20050501.tif": {
+      "sha256": "4f7143e14e2eec40cbd832f93a4354966ef9da7836421c64bee8b22a33cfca01",
+      "bytes": 1259589
+    },
+    "data/rasters/vietnam_rain_20050501_20050601.tif": {
+      "sha256": "f4b081b4e749cc4b84f9cde175796636da146e983c916921d940170ba05bc987",
+      "bytes": 2152791
+    },
+    "data/rasters/vietnam_rain_20050601_20050701.tif": {
+      "sha256": "7f9cc559fd63f3d29e84a8af285344ab0130ff62c32978c40b83e1a97f04a3dc",
+      "bytes": 2561764
+    },
+    "data/rasters/vietnam_rain_20050701_20050801.tif": {
+      "sha256": "94d2826815ec4b625e825baa5886fecbcb4728d5a6dd96058c3773e7a029ead6",
+      "bytes": 2808817
+    },
+    "data/rasters/vietnam_rain_20050801_20050901.tif": {
+      "sha256": "ff0996e058efa08e14fbf4a473a697685a8ab45f2cc9ebb65c504ee708b91b85",
+      "bytes": 2943210
+    },
+    "data/rasters/vietnam_rain_20050901_20051001.tif": {
+      "sha256": "97f18a0e638af161d69579518b9dc656dc039a8ca96201b5c7bf7abc82a24e94",
+      "bytes": 2746735
+    },
+    "data/rasters/vietnam_rain_20051001_20051101.tif": {
+      "sha256": "cab110335cec499ca91f6b3e9450e40fff1f1602b2253163fb153c2ff9db56bf",
+      "bytes": 2192968
+    },
+    "data/rasters/vietnam_rain_20051101_20051201.tif": {
+      "sha256": "d8b8954ac1a533f9e5656a2e19ab887ea39a3cb7f698a2b86430f3dfef813339",
+      "bytes": 1605343
+    },
+    "data/rasters/vietnam_rain_20051201_20060101.tif": {
+      "sha256": "6df3df2d0af170f55be46b3cfbd46b35fc1c328f4ae48d80ab28227429081687",
+      "bytes": 1363725
+    },
+    "data/rasters/vietnam_rain_20060101_20060201.tif": {
+      "sha256": "1f18960b1bcd800facc8ac7c12f92719f4a7b1a6c7643362bb4514942851ff28",
+      "bytes": 597906
+    },
+    "data/rasters/vietnam_rain_20060201_20060301.tif": {
+      "sha256": "cfa39d155377d7c3499294b782135373e2f973d2350905e965fd1e0a6916a9d2",
+      "bytes": 787621
+    },
+    "data/rasters/vietnam_rain_20060301_20060401.tif": {
+      "sha256": "2c70c4465ac889c030b85ce978e3dd379ae98750db2de70e473b4efdd7e7459f",
+      "bytes": 1045550
+    },
+    "data/rasters/vietnam_rain_20060401_20060501.tif": {
+      "sha256": "bfe7880f17419e0b3c83ed0b97304be2849de05d09549ba029819eca6d5cdf6c",
+      "bytes": 1530123
+    },
+    "data/rasters/vietnam_rain_20060501_20060601.tif": {
+      "sha256": "99150f54b630c268cb14f84c28f0ee2034ff1b4c5606a0c05f161b3bea3b1c36",
+      "bytes": 2308182
+    },
+    "data/rasters/vietnam_rain_20060601_20060701.tif": {
+      "sha256": "475da2b065de90825ee0e1b8b64f21824471d864befdc52754680a86d0db21f4",
+      "bytes": 2359149
+    },
+    "data/rasters/vietnam_rain_20060701_20060801.tif": {
+      "sha256": "b36dffd26bb857a3593e710f34e9dd2ccf7eef7b4a90a9f3e7370bef6c7c3718",
+      "bytes": 2878908
+    },
+    "data/rasters/vietnam_rain_20060801_20060901.tif": {
+      "sha256": "e06c17cdc9e2db8cabcf49eb2d4190e05ea14687381cc9782df788b27a5d7bfc",
+      "bytes": 3065450
+    },
+    "data/rasters/vietnam_rain_20060901_20061001.tif": {
+      "sha256": "1b1f52681084628894fb5c737f77b30ec429b7fa49d7cc7ffe37b1cc0707e056",
+      "bytes": 2384347
+    },
+    "data/rasters/vietnam_rain_20061001_20061101.tif": {
+      "sha256": "d98214c9bc92fb70e3fb50e0663837854895843052381c63bcd6efcd4a059c01",
+      "bytes": 1867519
+    },
+    "data/rasters/vietnam_rain_20061101_20061201.tif": {
+      "sha256": "054374b0e7fd047d1e139a34955772a1a6364f1eb396917959ebda437f573eb1",
+      "bytes": 1082380
+    },
+    "data/rasters/vietnam_rain_20061201_20070101.tif": {
+      "sha256": "3e96620b32aeb7a9d8575dc1effca58d0c21f0b30b5f36a5fce53ac467715bbb",
+      "bytes": 843660
+    },
+    "data/rasters/vietnam_rain_20070101_20070201.tif": {
+      "sha256": "f81f41a0098614ed4d46054b5b241e683c53248a502c33fb621f02d1391f39d3",
+      "bytes": 723595
+    },
+    "data/rasters/vietnam_rain_20070201_20070301.tif": {
+      "sha256": "3e23b26a6751a0f8f2a3578ee0aee3efdf0edd0532ec86a08a6fe349d20e3413",
+      "bytes": 660252
+    },
+    "data/rasters/vietnam_rain_20070301_20070401.tif": {
+      "sha256": "785718762637fbd56665e089347bb09bf8c976e8dc2526906b12d332a99ccdc4",
+      "bytes": 1058254
+    },
+    "data/rasters/vietnam_rain_20070401_20070501.tif": {
+      "sha256": "58dfa939fc5851d05b2df9f1207474c38ff79dfa784c92bb661b5c8cedb72e22",
+      "bytes": 1496893
+    },
+    "data/rasters/vietnam_rain_20070501_20070601.tif": {
+      "sha256": "512b16bdcdfe86cee8d8bf5131ab3745ddc490241e5f6b420dff9ec0ff98449d",
+      "bytes": 2335261
+    },
+    "data/rasters/vietnam_rain_20070601_20070701.tif": {
+      "sha256": "b87b8b1338a83634eadd4534789a7382c4ca28b7c8c74443aae9789c14c14075",
+      "bytes": 2402325
+    },
+    "data/rasters/vietnam_rain_20070701_20070801.tif": {
+      "sha256": "f9aee39abd169561410f7bf0b0d86db80a3af0d9552b93db47d9da1a005a1415",
+      "bytes": 2591040
+    },
+    "data/rasters/vietnam_rain_20070801_20070901.tif": {
+      "sha256": "2e54e08f96703edd568b7fe1ae9ca81cef708f75291f61ffa98d0347672203f6",
+      "bytes": 2995929
+    },
+    "data/rasters/vietnam_rain_20070901_20071001.tif": {
+      "sha256": "4e46d1b13f5667314e038490d6d687e8b5d2c3b6699fede74109aecc096460df",
+      "bytes": 2662742
+    },
+    "data/rasters/vietnam_rain_20071001_20071101.tif": {
+      "sha256": "2ac88d368d806ed02d5052999c90a7209ddbedfb47cca3d99f716022bf5ebe38",
+      "bytes": 2511630
+    },
+    "data/rasters/vietnam_rain_20071101_20071201.tif": {
+      "sha256": "8ff31d4d25eab37ea8beb523d3b1b440bd80253e4275f0a76ce499fdd1710564",
+      "bytes": 1739383
+    },
+    "data/rasters/vietnam_rain_20071201_20080101.tif": {
+      "sha256": "29bed25b912f6a71e1c611aa486c7b72b42f578abd00941e3385bddbac286728",
+      "bytes": 788550
+    },
+    "data/rasters/vietnam_rain_20080101_20080201.tif": {
+      "sha256": "e6a7e07f044ad4ede56b7660a4665489d3ed0d964189b0da1117ab22f67a8072",
+      "bytes": 872918
+    },
+    "data/rasters/vietnam_rain_20080201_20080301.tif": {
+      "sha256": "b8ea4a896d4540f75ffdc8a438123cbf534c972f9f3f1884fdc2e0c003883617",
+      "bytes": 828652
+    },
+    "data/rasters/vietnam_rain_20080301_20080401.tif": {
+      "sha256": "0fa2cdda39421f9a9b8cbc0c5fd7578013d2d68b110aae290f5a3808015f5ee7",
+      "bytes": 1122557
+    },
+    "data/rasters/vietnam_rain_20080401_20080501.tif": {
+      "sha256": "589209e99968d0eeddda57331921acfe49798205982ffdf10eca9fb85e04b0d6",
+      "bytes": 1464778
+    },
+    "data/rasters/vietnam_rain_20080501_20080601.tif": {
+      "sha256": "384b9f27f904a9f3614696b7927025cc9fa7303d05c35e54b73032e8229e74ac",
+      "bytes": 2363267
+    },
+    "data/rasters/vietnam_rain_20080601_20080701.tif": {
+      "sha256": "96dd6dba41a0bdfb12a526f02cb87e09ec5eaab2cfd3b3d8e5db1216113f4adf",
+      "bytes": 2609167
+    },
+    "data/rasters/vietnam_rain_20080701_20080801.tif": {
+      "sha256": "b89b019109b723b8051497e9462f1053fca1200d983e4bd5b9486bf4287a695e",
+      "bytes": 2658747
+    },
+    "data/rasters/vietnam_rain_20080801_20080901.tif": {
+      "sha256": "6c1619cdc9e517aea992e910d6f71591ff14cb115355c1fe5562a7d313014267",
+      "bytes": 2777416
+    },
+    "data/rasters/vietnam_rain_20080901_20081001.tif": {
+      "sha256": "c18d751775d99e6f3fb4fbb459a4b4b9d4fac5373c3a7a680edfc00144d57a05",
+      "bytes": 2866414
+    },
+    "data/rasters/vietnam_rain_20081001_20081101.tif": {
+      "sha256": "8cfdb8825522bfb539fe7e7961e1bc60c6dfd862acd1341bea87049f5eb39389",
+      "bytes": 2588405
+    },
+    "data/rasters/vietnam_rain_20081101_20081201.tif": {
+      "sha256": "5bc236816a892f6fd34b2454c6b621fcc8c72f1b60c8a09568260d406d76ff0b",
+      "bytes": 2033277
+    },
+    "data/rasters/vietnam_rain_20081201_20090101.tif": {
+      "sha256": "b62a5cbc8651f0cf440e1bd85072ff7c5b30f609cf17b47fda0dfdc944cf0592",
+      "bytes": 1279663
+    },
+    "data/rasters/vietnam_rain_20090101_20090201.tif": {
+      "sha256": "91e5086508d9b9c094e8467d9c42f0b658a5a4f10d577733d5fe7f5767ab624a",
+      "bytes": 714501
+    },
+    "data/rasters/vietnam_rain_20090201_20090301.tif": {
+      "sha256": "5eb847a29071d34e3830b756f64cef0bb273e66dccb0eaee139ce6a170b819c9",
+      "bytes": 731226
+    },
+    "data/rasters/vietnam_rain_20090301_20090401.tif": {
+      "sha256": "ec7ec586d354c7e6bf9b2d1a67fe0e9101d0fac3fa3018bc500884dddcf7b849",
+      "bytes": 1210401
+    },
+    "data/rasters/vietnam_rain_20090401_20090501.tif": {
+      "sha256": "43d21145c0f0e00393c5ca7ebde97d67ef68ab5ae13b2112bf5c5a67b5f548da",
+      "bytes": 1865589
+    },
+    "data/rasters/vietnam_rain_20090501_20090601.tif": {
+      "sha256": "1fb73eb0271a6ede3c8cfde6daa409cbd191ac5c8882246502fb08a6d66c5d57",
+      "bytes": 2521035
+    },
+    "data/rasters/vietnam_rain_20090601_20090701.tif": {
+      "sha256": "b1917616e02e222076ca8c111ad42ad618b130ee60805f86c0d7738abcbbb92e",
+      "bytes": 2244931
+    },
+    "data/rasters/vietnam_rain_20090701_20090801.tif": {
+      "sha256": "b38e5f2a933882da79b06a26df676de6502a92397abfc3a7cb9993cab3e7b7d3",
+      "bytes": 2839937
+    },
+    "data/rasters/vietnam_rain_20090801_20090901.tif": {
+      "sha256": "9af5f9cd8ada36b23d9ab8a791e82e7662f6a6a0f25c71f81235c456e03e8ddc",
+      "bytes": 2473908
+    },
+    "data/rasters/vietnam_rain_20090901_20091001.tif": {
+      "sha256": "3b3fbd17d56d6df131d08b230f860a301fa1c8ef52270d47fb55c1c7571b5388",
+      "bytes": 2951733
+    },
+    "data/rasters/vietnam_rain_20091001_20091101.tif": {
+      "sha256": "fc02ac1d687cac20fed9269402ab933e83a75a276da98b7475e18e5d72481e45",
+      "bytes": 1881662
+    },
+    "data/rasters/vietnam_rain_20091101_20091201.tif": {
+      "sha256": "a4579852b242c6a4c9e10b53e8a82c7fe11163189a551d06a093d3de974f96d1",
+      "bytes": 1202131
+    },
+    "data/rasters/vietnam_rain_20091201_20100101.tif": {
+      "sha256": "694b2cbf3308a4f6587c809eba6b33d8e1baa90e389c1069026ad1e8bf92bf76",
+      "bytes": 735532
+    },
+    "data/rasters/vietnam_rain_20100101_20100201.tif": {
+      "sha256": "b403db28ac80557f099d372c209a4ee3226a59a9a187a941c2273c8c19fe948d",
+      "bytes": 1088432
+    },
+    "data/rasters/vietnam_rain_20100201_20100301.tif": {
+      "sha256": "510ae68d6859d10da6d51c4f324dd33bdad29b9ecf194051d9a02ed8fd9a02eb",
+      "bytes": 532192
+    },
+    "data/rasters/vietnam_rain_20100301_20100401.tif": {
+      "sha256": "462a4d2b8e9a96dd381b435bd08a61b59ea507e78248abb33bedb13e3ba9307c",
+      "bytes": 720939
+    },
+    "data/rasters/vietnam_rain_20100401_20100501.tif": {
+      "sha256": "c72f0d927b218a8593b9e58110ccaee613b1a39347314801c22d6515656f94e9",
+      "bytes": 1298058
+    },
+    "data/rasters/vietnam_rain_20100501_20100601.tif": {
+      "sha256": "0e5184bb87741c1b37d0a8537c3efddfa81b61d4a2044e6666049a7d58ff59d0",
+      "bytes": 1904114
+    },
+    "data/rasters/vietnam_rain_20100601_20100701.tif": {
+      "sha256": "c87405b5e1a61490f1acd7a540e43a20742b4dd24ea34ce5ec3541b8e5deeced",
+      "bytes": 2359323
+    },
+    "data/rasters/vietnam_rain_20100701_20100801.tif": {
+      "sha256": "8376aab62f8cec64b949017ed4189b609862e5d7391771e5e94596b6326227ce",
+      "bytes": 2693886
+    },
+    "data/rasters/vietnam_rain_20100801_20100901.tif": {
+      "sha256": "8187aaa041a3ab10e800a15de73558eed6b930c2888d6942a0d9bdd6e84e54e4",
+      "bytes": 2962718
+    },
+    "data/rasters/vietnam_rain_20100901_20101001.tif": {
+      "sha256": "1c84bee7ce3eeb2a5b2d243751f6d671c1e65e1030232879a5f692b1417d5590",
+      "bytes": 2493889
+    },
+    "data/rasters/vietnam_rain_20101001_20101101.tif": {
+      "sha256": "dea4465f4d977325d97fcc8a446902183126727ef20c41cd627ec73f63264561",
+      "bytes": 2674347
+    },
+    "data/rasters/vietnam_rain_20101101_20101201.tif": {
+      "sha256": "d0b132093b025d0db8c2f9308312a9d9f7b036cdc448dd205539e45dfebd6c76",
+      "bytes": 1838844
+    },
+    "data/rasters/vietnam_rain_20101201_20110101.tif": {
+      "sha256": "d5e6a1b33be934cb0fa2fc82678381cf756f417493416af1b1f6a278fd5463c9",
+      "bytes": 1071365
+    },
+    "data/rasters/vietnam_rain_20110101_20110201.tif": {
+      "sha256": "758eeb2d2dde7fcd32d43100966f5bc5d676a591669e5d04edd2333f7d2b572f",
+      "bytes": 804334
+    },
+    "data/rasters/vietnam_rain_20110201_20110301.tif": {
+      "sha256": "ac4f9b75580d5a22b2ca8551ff0bfd0eb433e1be72ec787b34216f92206fe023",
+      "bytes": 553808
+    },
+    "data/rasters/vietnam_rain_20110301_20110401.tif": {
+      "sha256": "55eb3ff944ba8fba1bf05fb1a1833cefa2a1f49019d481c8a6b9d7d97afd495b",
+      "bytes": 1549020
+    },
+    "data/rasters/vietnam_rain_20110401_20110501.tif": {
+      "sha256": "f3cfb8fefd292b6386ae2019e8be241b1dd04ccb579b5b68b9ade034bcf02ff9",
+      "bytes": 1362267
+    },
+    "data/rasters/vietnam_rain_20110501_20110601.tif": {
+      "sha256": "54706819703dd5ce419cefc8b12ec9a770e1f8ba610c6ba3712e4af38bc0e0d4",
+      "bytes": 2188996
+    },
+    "data/rasters/vietnam_rain_20110601_20110701.tif": {
+      "sha256": "41239c6e1d0c07b0373db6b567ae8b28de65b1a4e812e5c522b062bff2a409a4",
+      "bytes": 2548621
+    },
+    "data/rasters/vietnam_rain_20110701_20110801.tif": {
+      "sha256": "4d4f089ad85b9218d4df439ed08b748eb23d5d7f5f0cdbf3f8648b09fc25b33b",
+      "bytes": 2572678
+    },
+    "data/rasters/vietnam_rain_20110801_20110901.tif": {
+      "sha256": "8af1f36554bea49b466c71aeb516cc2a39354f5f4f8b87df4ca0ea68be8a23bd",
+      "bytes": 2451385
+    },
+    "data/rasters/vietnam_rain_20110901_20111001.tif": {
+      "sha256": "b7e9685cedd1c4a646c8d3ad0ceb9738d357682fc11673d076ee5f4efbc8d75a",
+      "bytes": 3040286
+    },
+    "data/rasters/vietnam_rain_20111001_20111101.tif": {
+      "sha256": "ead0a969258b98b3c7f70da4cbfe7425808b41beb0efe216fe3ae2e67a9163ca",
+      "bytes": 2329006
+    },
+    "data/rasters/vietnam_rain_20111101_20111201.tif": {
+      "sha256": "1f78f6033f798bfbef4ee510f945553672c22e7dd32e324c50c113ab966f29e5",
+      "bytes": 1468572
+    },
+    "data/rasters/vietnam_rain_20111201_20120101.tif": {
+      "sha256": "9f1952c9d9dc7ca00f738bead469e42b3ef497010eba4a4b708111543df8deb6",
+      "bytes": 1006196
+    },
+    "data/rasters/vietnam_rain_20120101_20120201.tif": {
+      "sha256": "d03ac9c5ff16e015a1b062e07f5425d1580466f24e8817363053da24dbca1263",
+      "bytes": 979776
+    },
+    "data/rasters/vietnam_rain_20120201_20120301.tif": {
+      "sha256": "712bb8d7020fd82e8b04cfcf6083cffe026cc0baf0fe66f52808bdefd67fc8ff",
+      "bytes": 792023
+    },
+    "data/rasters/vietnam_rain_20120301_20120401.tif": {
+      "sha256": "4ae6e834889f7aff7a76a87dd7b333f49d7d7fa310dde5020f38fec2ce4e35fc",
+      "bytes": 1186159
+    },
+    "data/rasters/vietnam_rain_20120401_20120501.tif": {
+      "sha256": "1d635518f0d26cfab962f33d0a8529e80ba28db3864efd9d1093c46a93e4cdcc",
+      "bytes": 1584360
+    },
+    "data/rasters/vietnam_rain_20120501_20120601.tif": {
+      "sha256": "25ad2d7012b7b9311aa17b88f07597fc445e3e97c390d8f244365ca7c76cd7b0",
+      "bytes": 2377582
+    },
+    "data/rasters/vietnam_rain_20120601_20120701.tif": {
+      "sha256": "c3c450ba1ae3149a14da14bb87720e43ddfdf9de4a515990eccc757a8bb5beba",
+      "bytes": 2686962
+    },
+    "data/rasters/vietnam_rain_20120701_20120801.tif": {
+      "sha256": "44cfb499b2b810f38e9c1929278a83c0c5302b03308254554e36c131bc43849e",
+      "bytes": 2785677
+    },
+    "data/rasters/vietnam_rain_20120801_20120901.tif": {
+      "sha256": "fb33a60d1c94c54d280f354f1ca6ede2eece2c2f5e0b718fba34fd8718bce723",
+      "bytes": 2475216
+    },
+    "data/rasters/vietnam_rain_20120901_20121001.tif": {
+      "sha256": "c398be3297c96aff114c950b8d099677fe2560087ed1d741679caf7dfed883b4",
+      "bytes": 2863494
+    },
+    "data/rasters/vietnam_rain_20121001_20121101.tif": {
+      "sha256": "bc2f57badda070eaf023d8884df092a489b1daaa59140c13349cdc0f4875e9a5",
+      "bytes": 1711086
+    },
+    "data/rasters/vietnam_rain_20121101_20121201.tif": {
+      "sha256": "6e2725053276875226bc2d9bff5bede2c3fcadb5f2a2642d0e24027867f0c794",
+      "bytes": 1563176
+    },
+    "data/rasters/vietnam_rain_20121201_20130101.tif": {
+      "sha256": "204f7ab1870568364a5c9a11a7c96708857ac663d7d5cc59715f110901782534",
+      "bytes": 818065
+    },
+    "data/rasters/vietnam_rain_20130101_20130201.tif": {
+      "sha256": "19f10ccc68b2de99255f1f3a0f7e80e630e245b78de086ff7fc93a32bb063e58",
+      "bytes": 914501
+    },
+    "data/rasters/vietnam_rain_20130201_20130301.tif": {
+      "sha256": "914490a9326798964bfb5106a3bf0d186a9cd39ea8fd672d22226f5c231d1a9b",
+      "bytes": 833906
+    },
+    "data/rasters/vietnam_rain_20130301_20130401.tif": {
+      "sha256": "137ba4b25b8bfbeeda1217ec0c5e4f8f5924705a8ad957b8d0773b60a436e50d",
+      "bytes": 922474
+    },
+    "data/rasters/vietnam_rain_20130401_20130501.tif": {
+      "sha256": "07588bbc555c7edb0bc4e9e226effbf0ac3fba2bae22b13654421ea897732a0d",
+      "bytes": 1568136
+    },
+    "data/rasters/vietnam_rain_20130501_20130601.tif": {
+      "sha256": "06015ab4a896e7c8487288b66de488fb1ecec105aade1a30068cff306dbff297",
+      "bytes": 2136521
+    },
+    "data/rasters/vietnam_rain_20130601_20130701.tif": {
+      "sha256": "08e425b726f3c5d9dd81692cd88ecaa774cad9fb449a31bbcb14d8999e3102bf",
+      "bytes": 2558501
+    },
+    "data/rasters/vietnam_rain_20130701_20130801.tif": {
+      "sha256": "dc09661e1c12f7755a9e2fc30e12d01143ef0b5bb53916b231a31b3ba2616627",
+      "bytes": 3036818
+    },
+    "data/rasters/vietnam_rain_20130801_20130901.tif": {
+      "sha256": "a6612890e014cf363771024c4b113d175c1d57c9da217b05987e6f0de09c6e22",
+      "bytes": 2741485
+    },
+    "data/rasters/vietnam_rain_20130901_20131001.tif": {
+      "sha256": "915cbdb24a8a06dc237dc04f842d66e7a64e44ebefea09780631a0b4fa3d7bd4",
+      "bytes": 2978845
+    },
+    "data/rasters/vietnam_rain_20131001_20131101.tif": {
+      "sha256": "473d417776c85effd27faee9ab6a776eda7c162cb370603f5dc2a8549691e47b",
+      "bytes": 1934519
+    },
+    "data/rasters/vietnam_rain_20131101_20131201.tif": {
+      "sha256": "fe81358a96839793d5f973ac00f40addf3fca8f4c7b18ba87489b509cdef247e",
+      "bytes": 1524535
+    },
+    "data/rasters/vietnam_rain_20131201_20140101.tif": {
+      "sha256": "4877e7b60511ca5cd7a7038681e7bdbaca30f1ca6a825a37f08d2d20aac70fa6",
+      "bytes": 995773
+    },
+    "data/rasters/vietnam_rain_20140101_20140201.tif": {
+      "sha256": "d0ac0f9e45d4c0c9a7c70461b9d087d64e4a3c5f852fdee2fca0ad354416145e",
+      "bytes": 580437
+    },
+    "data/rasters/vietnam_rain_20140201_20140301.tif": {
+      "sha256": "b8779bedddfe72a17aa5ae47eb487497c776e5ee5c44b41af7cdf5f9b7c5d13b",
+      "bytes": 462288
+    },
+    "data/rasters/vietnam_rain_20140301_20140401.tif": {
+      "sha256": "6207d1981da6932d7ea32ee37c225d400d7d7567a65c34cf92dcf60798793599",
+      "bytes": 795815
+    },
+    "data/rasters/vietnam_rain_20140401_20140501.tif": {
+      "sha256": "39513e21c6a1bbc760c7a57770406465d19010bddd7efe2b4af02234da5ee6fc",
+      "bytes": 1469257
+    },
+    "data/rasters/vietnam_rain_20140501_20140601.tif": {
+      "sha256": "cfc2ff6cfbbb1fe422ff0e626ce33ea9ac41f3b7c5de9f7f83baef8a9dab7471",
+      "bytes": 1836926
+    },
+    "data/rasters/vietnam_rain_20140601_20140701.tif": {
+      "sha256": "4cd69e0b0239e8eb73a7d0a4d96b130897a2bd3a2da321fb0cf09c9c638adef9",
+      "bytes": 2556352
+    },
+    "data/rasters/vietnam_rain_20140701_20140801.tif": {
+      "sha256": "346606ab79b53540f2e37b6064d118b6b707cdc3141535f367858fad82217f52",
+      "bytes": 2781967
+    },
+    "data/rasters/vietnam_rain_20140801_20140901.tif": {
+      "sha256": "d59c5feb7546b89a4c5575776e42b834dc866351e681c05c50b5b7898a43b827",
+      "bytes": 2541820
+    },
+    "data/rasters/vietnam_rain_20140901_20141001.tif": {
+      "sha256": "b91ab3339e7a02c0346c4d925b8119f18b05d10dcf83490a8bc033d762d0c323",
+      "bytes": 2285491
+    },
+    "data/rasters/vietnam_rain_20141001_20141101.tif": {
+      "sha256": "829817485619e4dc7487a1ce1326e1db07fca386653250f749a033e320c47827",
+      "bytes": 2036124
+    },
+    "data/rasters/vietnam_rain_20141101_20141201.tif": {
+      "sha256": "dd6b45d721a1339f7d58cc2dc6444a113deee72b57b8ceb867c7491dc292875e",
+      "bytes": 1443921
+    },
+    "data/rasters/vietnam_rain_20141201_20150101.tif": {
+      "sha256": "0be347a266b84dad2176e10af12011fd126d8634bfeae26bf2986765e84fd0fc",
+      "bytes": 1058147
+    },
+    "data/rasters/vietnam_rain_20150101_20150201.tif": {
+      "sha256": "c1fc7a2483a583b4b0627ab3c2517942ed4c470b7ecf06ffb7ad6f7b20b7f8c3",
+      "bytes": 851664
+    },
+    "data/rasters/vietnam_rain_20150201_20150301.tif": {
+      "sha256": "9235096a5dc3391da00bbce59e3ce2c018363bf6f6e56e9d3bdb86d2b0309a44",
+      "bytes": 805440
+    },
+    "data/rasters/vietnam_rain_20150301_20150401.tif": {
+      "sha256": "48bfa1e2c6772d907a452b7bd1a4aa07b5eebf08329552622b60399c7749751a",
+      "bytes": 857672
+    },
+    "data/rasters/vietnam_rain_20150401_20150501.tif": {
+      "sha256": "66d596cef7cd6f372e8920ac35fae83f3880634f709724bae5c1d4e0c327501b",
+      "bytes": 1107737
+    },
+    "data/rasters/vietnam_rain_20150501_20150601.tif": {
+      "sha256": "c38b9db0eb1e946b82619db269a42b642021b8b4fa3bdc5bd9e384ba8fcfe59d",
+      "bytes": 1589396
+    },
+    "data/rasters/vietnam_rain_20150601_20150701.tif": {
+      "sha256": "c11f4b488e8207e2b3181102dbb22ce1329bd89f1206633bb60ebe58a4a048df",
+      "bytes": 2044284
+    },
+    "data/rasters/vietnam_rain_20150701_20150801.tif": {
+      "sha256": "021590056934ec7ae459475c86cc650483882bccd8499eaa98c7e1dc3d32b6cf",
+      "bytes": 2784960
+    },
+    "data/rasters/vietnam_rain_20150801_20150901.tif": {
+      "sha256": "998f2b851191adf671a823c98b48f3bc8235e4649711fc6aba047d60a0e4d2b4",
+      "bytes": 2240237
+    },
+    "data/rasters/vietnam_rain_20150901_20151001.tif": {
+      "sha256": "c18b96f093d26273811f22c965de79d8abc47d9d285e71e2ab57f3da26d7bd5d",
+      "bytes": 2350228
+    },
+    "data/rasters/vietnam_rain_20151001_20151101.tif": {
+      "sha256": "1068e97fb1f878239e5037881f1adc98c1e9a06d317467a202e6e543194665aa",
+      "bytes": 1944973
+    },
+    "data/rasters/vietnam_rain_20151101_20151201.tif": {
+      "sha256": "2c392790fa836e7213f2843ab1f9b102a0b389d37f442cedd2341a03dc1d452c",
+      "bytes": 1768205
+    },
+    "data/rasters/vietnam_rain_20151201_20160101.tif": {
+      "sha256": "096b0080ea05b73633947b66fbd2daa2116a0f9414996520bf50ac62fd8a50f8",
+      "bytes": 1204181
+    },
+    "data/rasters/vietnam_rain_20160101_20160201.tif": {
+      "sha256": "d09dc9bc57874eff16c198e14fd0c287dc5d3e8adc0c07c471f13e28ae48c305",
+      "bytes": 990603
+    },
+    "data/rasters/vietnam_rain_20160201_20160301.tif": {
+      "sha256": "e02e86c841d68ca632e82017efb12c6c54fc9070c4a0130849231a98f117a3f0",
+      "bytes": 641916
+    },
+    "data/rasters/vietnam_rain_20160301_20160401.tif": {
+      "sha256": "9a21091f6f3e694f511d0627f3239750dcccbbbc4f6b9059bb12b9f11116229d",
+      "bytes": 698779
+    },
+    "data/rasters/vietnam_rain_20160401_20160501.tif": {
+      "sha256": "ac2b65eebce9a33700d86116755747c2b60c3c6e19ac4dbf1434da5bbfe746b2",
+      "bytes": 1150392
+    },
+    "data/rasters/vietnam_rain_20160501_20160601.tif": {
+      "sha256": "413cde361ec9f943a396df0095c9d37ceadd5a045ac9f0bf8ae10e3e28d4540c",
+      "bytes": 2124142
+    },
+    "data/rasters/vietnam_rain_20160601_20160701.tif": {
+      "sha256": "b43dc0a784626b21613797d9d5339ee1c023959697b797f7c5ee34a5ea88ca86",
+      "bytes": 2210146
+    },
+    "data/rasters/vietnam_rain_20160701_20160801.tif": {
+      "sha256": "fcfa711f6e3b7382b591c5198baf1815cd5ce241cb29e347ad106f7cf115ddf0",
+      "bytes": 2189705
+    },
+    "data/rasters/vietnam_rain_20160801_20160901.tif": {
+      "sha256": "34391a94856105c9546b621efcd7968c6c1d4664d9ba1884123d5778b7595546",
+      "bytes": 2541309
+    },
+    "data/rasters/vietnam_rain_20160901_20161001.tif": {
+      "sha256": "f7a8c1111756395cc7014bd07e72fefe261bf5b099dba35ee060b91b6bb330a5",
+      "bytes": 2601522
+    },
+    "data/rasters/vietnam_rain_20161001_20161101.tif": {
+      "sha256": "d979c1f8e1dbc5e98b10720e26fff97a43081caf00096ea84f308c7eac49f3bd",
+      "bytes": 2548596
+    },
+    "data/rasters/vietnam_rain_20161101_20161201.tif": {
+      "sha256": "ef08c5d8fe1d2659fd0feb7ae2c7ad3120b104c616368ecab9655c3b7a9110b1",
+      "bytes": 1730097
+    },
+    "data/rasters/vietnam_rain_20161201_20170101.tif": {
+      "sha256": "e8f926f83b4b4119e7c64da73e5b651f92603dccb06c6477e7426291122b9f15",
+      "bytes": 1814335
+    },
+    "data/rasters/vietnam_rain_20170101_20170201.tif": {
+      "sha256": "0e56fb2fd2b6b6b630ccd99c29a9a230b3ca837db037fb2a03328476ef3cd45c",
+      "bytes": 1388162
+    },
+    "data/rasters/vietnam_rain_20170201_20170301.tif": {
+      "sha256": "1c96d3a9f4699ba69cfa4e5654b0a4c8648cc0cd5df9540efba09e997a929105",
+      "bytes": 828835
+    },
+    "data/rasters/vietnam_rain_20170301_20170401.tif": {
+      "sha256": "5fa152a72e5353ddc86046130e431106921df36e2e68277769be57a16a438acc",
+      "bytes": 1268457
+    },
+    "data/rasters/vietnam_rain_20170401_20170501.tif": {
+      "sha256": "c917ac0446fcdbb99d42d8a6ff31af988026c5f5b1f6a2cbf32aa220181bd9b5",
+      "bytes": 1520658
+    },
+    "data/rasters/vietnam_rain_20170501_20170601.tif": {
+      "sha256": "2262ff82c116572104abbd5bd5338477e79eedc000ce49d96432f6dedec33411",
+      "bytes": 2442203
+    },
+    "data/rasters/vietnam_rain_20170601_20170701.tif": {
+      "sha256": "c71c5a8c43f17d56bea3dce43d677070492a387b1ea6fb7ac82143b1f9069fa8",
+      "bytes": 2230193
+    },
+    "data/rasters/vietnam_rain_20170701_20170801.tif": {
+      "sha256": "465178db84623af5e49c68a04277031210fe9df52ff78dc0aab430adf75b4dfc",
+      "bytes": 3071762
+    },
+    "data/rasters/vietnam_rain_20170801_20170901.tif": {
+      "sha256": "7ce160c52c196980041f032e0f96197dd85dd52c051d167b5ebad752db77d5a0",
+      "bytes": 2721794
+    },
+    "data/rasters/vietnam_rain_20170901_20171001.tif": {
+      "sha256": "c19fcb6d22d28703f5aa7022b575ae826c0ab17361786b4bef74804fea2cdcde",
+      "bytes": 2340612
+    },
+    "data/rasters/vietnam_rain_20171001_20171101.tif": {
+      "sha256": "49649c39c9f3377f1cb30c1dcdb2f537a07b47b9da87498a24cbefff304360fb",
+      "bytes": 2550505
+    },
+    "data/rasters/vietnam_rain_20171101_20171201.tif": {
+      "sha256": "eb0c1e23f3c0b99b1efcf10beb3595feee6d7d2cf1aa2301ad895eaa5bbd29c3",
+      "bytes": 1980058
+    },
+    "data/rasters/vietnam_rain_20171201_20180101.tif": {
+      "sha256": "777e696c798d7f3cbb895438cfd9111f7bce7b9039bdd9e3377e0b3eac229374",
+      "bytes": 1255183
+    },
+    "data/rasters/vietnam_rain_20180101_20180201.tif": {
+      "sha256": "989832a8ce6b5a765bf7f7c0bc1f547cee5c85efd0ee258145555c54313e3a98",
+      "bytes": 910766
+    },
+    "data/rasters/vietnam_rain_20180201_20180301.tif": {
+      "sha256": "d1b35adc752fb3ce92fadad6b42d678dbdb4dffdf1cf248f66da8bc387411835",
+      "bytes": 615589
+    },
+    "data/rasters/vietnam_rain_20180301_20180401.tif": {
+      "sha256": "3fd54ede4dd1d43e215a64481b90385372371a875d9fa878896333a0eed6d4fd",
+      "bytes": 938676
+    },
+    "data/rasters/vietnam_rain_20180401_20180501.tif": {
+      "sha256": "ae553904314278171079903361dd97ea8ea3d4cfd734d0cc0871bbeb5080b2b2",
+      "bytes": 1388096
+    },
+    "data/rasters/vietnam_rain_20180501_20180601.tif": {
+      "sha256": "aaf432a72a6ea3e5dc7597214b0558bf8dd18356f2692daf6ad4d82380acf044",
+      "bytes": 2089596
+    },
+    "data/rasters/vietnam_rain_20180601_20180701.tif": {
+      "sha256": "baf31743605f30d34db62547f0d1350f7892a1f750aed763f30d3f61759bc1a2",
+      "bytes": 2600738
+    },
+    "data/rasters/vietnam_rain_20180701_20180801.tif": {
+      "sha256": "df17a8dce9d39423b7cd289fc2b5fd7b06e7f72bc45604db018077cd24dd81db",
+      "bytes": 3054615
+    },
+    "data/rasters/vietnam_rain_20180801_20180901.tif": {
+      "sha256": "aefd74a9b31678691b6862d6509182f70386d336b60aca08937f2f7104b59805",
+      "bytes": 2913314
+    },
+    "data/rasters/vietnam_rain_20180901_20181001.tif": {
+      "sha256": "4a0d23b034ca048fc9929ea4c2bf6389e01bb8bd216fa512f22fffd1ac6bd7fa",
+      "bytes": 2351791
+    },
+    "data/rasters/vietnam_rain_20181001_20181101.tif": {
+      "sha256": "a80e5b1ed565a7fcffdb1e2171a15241aef5c76cd3597209ac085fa7131c97ab",
+      "bytes": 1839891
+    },
+    "data/rasters/vietnam_rain_20181101_20181201.tif": {
+      "sha256": "6fd9f74380921e782ef359e7c4ff2214dedea087d0c131db94b62a36eea700d1",
+      "bytes": 1567346
+    },
+    "data/rasters/vietnam_rain_20181201_20190101.tif": {
+      "sha256": "ad1ad0a8c94335c397d5263e16c1a9a25f5de3e83b7182ab4d2572fc2b2fa709",
+      "bytes": 1604341
+    },
+    "data/rasters/vietnam_rain_20190101_20190201.tif": {
+      "sha256": "a3042f4b7badb6bd110ed2025ebbf41b6fb7987f51b4ba1aedebd179e2a0db94",
+      "bytes": 1097105
+    },
+    "data/rasters/vietnam_rain_20190201_20190301.tif": {
+      "sha256": "65e09b828165048bfe95eff03c8e5f7e0d109f7889d81d9e61bb56145cc1e9e3",
+      "bytes": 685164
+    },
+    "data/rasters/vietnam_rain_20190301_20190401.tif": {
+      "sha256": "90a5af3270336bb042bf324005d6a1f7d2c029a1e34bf3a1c05a6a1cf2d965a5",
+      "bytes": 899810
+    },
+    "data/rasters/vietnam_rain_20190401_20190501.tif": {
+      "sha256": "a7fc7315d744f4eb62bcd147c02ca790aa9798cf89af6c82931ca34f82bd2087",
+      "bytes": 1186698
+    },
+    "data/rasters/vietnam_rain_20190501_20190601.tif": {
+      "sha256": "4f194669de9553325ea63d4c37189f607e2d5702d173d38b7e5641176ab54f98",
+      "bytes": 2085081
+    },
+    "data/rasters/vietnam_rain_20190601_20190701.tif": {
+      "sha256": "cc557d0abaad7f492b02b91e20ceaf2571607f799c1a49972509cd6545fa2e28",
+      "bytes": 2119861
+    },
+    "data/rasters/vietnam_rain_20190701_20190801.tif": {
+      "sha256": "8c43d0df29d0ae9f3d336f372ea06988f55f6bdd7a6044e81dc7bc5178622631",
+      "bytes": 2451286
+    },
+    "data/rasters/vietnam_rain_20190801_20190901.tif": {
+      "sha256": "7efe446a2be33206f07b8af62d9ab2fa91c17511f214caeb86b07b05a54fecde",
+      "bytes": 2686941
+    },
+    "data/rasters/vietnam_rain_20190901_20191001.tif": {
+      "sha256": "4163205f446e20a7a1e06886186dd8b4f8a0c0dbf4d80e32c6d3eff69ee68882",
+      "bytes": 2368768
+    },
+    "data/rasters/vietnam_rain_20191001_20191101.tif": {
+      "sha256": "1f066d203f0aba0ca94662758f16de78120d34edfd4cfde533f9c34e57fd1f2b",
+      "bytes": 1901574
+    },
+    "data/rasters/vietnam_rain_20191101_20191201.tif": {
+      "sha256": "320f50e19466a8d686818aa246b46975d3a5411c0227907400a597c796e269d5",
+      "bytes": 1316101
+    },
+    "data/rasters/vietnam_rain_20191201_20200101.tif": {
+      "sha256": "0c661a407c981570a9fcd6cddfba9c4520409e4f58f18314c266ea110b23343c",
+      "bytes": 677392
+    },
+    "data/rasters/vietnam_rain_20200101_20200201.tif": {
+      "sha256": "84d0400183ad1ecb922b50c0d7ca2bf5d167e725f949fa82761e4d7b5a9b0aee",
+      "bytes": 725764
+    },
+    "data/rasters/vietnam_rain_20200201_20200301.tif": {
+      "sha256": "fa4f4fba584a57ca8b42546a552bbf2539859bbc13708b3da6e9171e2328a6ab",
+      "bytes": 714090
+    },
+    "data/rasters/vietnam_rain_20200301_20200401.tif": {
+      "sha256": "e8c3a17e912a7844ee2f29e66afbedad83946ea88849a26c03513914b921666e",
+      "bytes": 932591
+    },
+    "data/rasters/vietnam_rain_20200401_20200501.tif": {
+      "sha256": "60ff818f243c8a42b75c52ca653579d369ba8d3a41c5f254196a4450f48c4b62",
+      "bytes": 1631785
+    },
+    "data/rasters/vietnam_rain_20200501_20200601.tif": {
+      "sha256": "df4b459381f23f36af38c0c7a04961d49810404b9bf31874b2c396018454f7b8",
+      "bytes": 1704532
+    },
+    "data/rasters/vietnam_rain_20200601_20200701.tif": {
+      "sha256": "1ef4be03ce25fdb2941816cf839255dc70b54d9b6e68bb2ef4c51b591dca4a29",
+      "bytes": 2053282
+    },
+    "data/rasters/vietnam_rain_20200701_20200801.tif": {
+      "sha256": "125a8edddd5ecae8775cfac2f9a48cb43f39bcb0e1fcbb48b8e16ed428b601f8",
+      "bytes": 2076006
+    },
+    "data/rasters/vietnam_rain_20200801_20200901.tif": {
+      "sha256": "4f4d31e96c60d38a56ae5dea7c0211085b46eef00bb8e9f02e2fa86dfa84928d",
+      "bytes": 2737696
+    },
+    "data/rasters/vietnam_rain_20200901_20201001.tif": {
+      "sha256": "9b9925f638244568c0b13058c5d41733fd39eb1a6b6a6184af480c75b83c2025",
+      "bytes": 2599059
+    },
+    "data/rasters/vietnam_rain_20201001_20201101.tif": {
+      "sha256": "3dff434df51c2581aad5862b588a5b01369a5482af89f1e7b0917773b99f20f2",
+      "bytes": 3146101
+    },
+    "data/rasters/vietnam_rain_20201101_20201201.tif": {
+      "sha256": "7bc94941ac9c6bf8040dea6c023c11de5897d65cf7f0f4a77102a4dc1f9033e8",
+      "bytes": 1498261
+    },
+    "data/rasters/vietnam_rain_20201201_20210101.tif": {
+      "sha256": "ffe3f030220a9c15d2179e5a0b914eaf19156e1feb71e5cb0f2ab1eaf26d8913",
+      "bytes": 1065024
+    },
+    "data/rasters/vietnam_rain_20210101_20210201.tif": {
+      "sha256": "c22e6bfd85b7037336c1b8a07d3c48380a1ec41ee5609e6c9671864cf6d3a684",
+      "bytes": 709335
+    },
+    "data/rasters/vietnam_rain_20210201_20210301.tif": {
+      "sha256": "45e97e52ceaf776fe0a5c0dfb9593d0cf515c404a51d7cb8b96b71f63b9d1e8f",
+      "bytes": 759523
+    },
+    "data/rasters/vietnam_rain_20210301_20210401.tif": {
+      "sha256": "9e858f5047c1de78383649627a782621439f23a1aa347a77d6d65cc675bb5a09",
+      "bytes": 780415
+    },
+    "data/rasters/vietnam_rain_20210401_20210501.tif": {
+      "sha256": "396ce0e914662181110d1abf5501591200a1c69a58a3855f75833079c2d1d8c4",
+      "bytes": 1599379
+    },
+    "data/rasters/vietnam_rain_20210501_20210601.tif": {
+      "sha256": "26d5ffaa0737f5d1d1b305023874e6fc3dae7edf6ca7a81ffcecb32329ebb189",
+      "bytes": 1897847
+    },
+    "data/rasters/vietnam_rain_20210601_20210701.tif": {
+      "sha256": "c3a7467303a2f6bb22a7725ead24cb9b1f70128db924ae82f7965aecc1f119d2",
+      "bytes": 2063107
+    },
+    "data/rasters/vietnam_rain_20210701_20210801.tif": {
+      "sha256": "6f2b118d5eb4abf863a7e1fa71cb3e3a476215ce2f3b5f5feec2d2088978c6ba",
+      "bytes": 2450857
+    },
+    "data/rasters/vietnam_rain_20210801_20210901.tif": {
+      "sha256": "d25b3dedf2013e642b629e1e9e4c2d8b4eda8bd66e97cf12c2baba42e8fcdefa",
+      "bytes": 2291231
+    },
+    "data/rasters/vietnam_rain_20210901_20211001.tif": {
+      "sha256": "7402b4eec5abc24b5413515f58b579dd889305824db98707f473d4be88b7eddb",
+      "bytes": 2788796
+    },
+    "data/rasters/vietnam_rain_20211001_20211101.tif": {
+      "sha256": "ab6c0d720f3120fa82834a943c6d55859f5924c4baa4081c702d0a3ad3ba6a01",
+      "bytes": 2953185
+    },
+    "data/rasters/vietnam_rain_20211101_20211201.tif": {
+      "sha256": "a41df4a138d52b8c2461655a8c456c5f02e8d0a0a6d30635268db14f56fb5756",
+      "bytes": 1950505
+    },
+    "data/rasters/vietnam_rain_20211201_20220101.tif": {
+      "sha256": "a4d6bb4c50387ff8e7b77b5835923c5b434193b15a5cb1a226181f9571a06f45",
+      "bytes": 1095527
+    },
+    "data/rasters/vietnam_rain_20220101_20220201.tif": {
+      "sha256": "c998a3be3cb72c1fbd66793598fa1d9d905af02dfca3a5377359922a94e9710f",
+      "bytes": 948549
+    },
+    "data/rasters/vietnam_rain_20220201_20220301.tif": {
+      "sha256": "602741836aa66a1c50e24e6f95ecdbbfea68118a9d338db4045a9e2a16622089",
+      "bytes": 1179707
+    },
+    "data/rasters/vietnam_rain_20220301_20220401.tif": {
+      "sha256": "8d1679c24460068c3aa95e375ed0c70427c546ee83430831aabb48fdb5a14469",
+      "bytes": 1588531
+    },
+    "data/rasters/vietnam_rain_20220401_20220501.tif": {
+      "sha256": "aaddaf6fd695ee4ea7f371662d2c8911d617f209be9842c4565ceb6cfea7249d",
+      "bytes": 1522361
+    },
+    "data/rasters/vietnam_rain_20220501_20220601.tif": {
+      "sha256": "a6051a3d1d305bb61ced138dae9c4509c2f1ebdde1253387fccf6cf65b20fb87",
+      "bytes": 2844318
+    },
+    "data/rasters/vietnam_rain_20220601_20220701.tif": {
+      "sha256": "a472dd9b06ee8fc019d067253952321cedce2c46528e0ad7f85c71c7fe018926",
+      "bytes": 2184837
+    },
+    "data/rasters/vietnam_rain_20220701_20220801.tif": {
+      "sha256": "09793fb095e06871cab297c84c8a9dfde328cd232cc6bda83dfcddfc4fc7f292",
+      "bytes": 2438371
+    },
+    "data/rasters/vietnam_rain_20220801_20220901.tif": {
+      "sha256": "5073e6d354d7635b793926e11d33930cfc6495c8071f3012e78b6914f21a1e45",
+      "bytes": 2680744
+    },
+    "data/rasters/vietnam_rain_20220901_20221001.tif": {
+      "sha256": "e12bb08fbfbe18635a36f23d018561cf22a3c7c727dd44bdbeb44259844f5595",
+      "bytes": 2888027
+    },
+    "data/rasters/vietnam_rain_20221001_20221101.tif": {
+      "sha256": "ac7113c6796101b744a3c05652901caa9178328f2e8057b9b13561ead6a6b843",
+      "bytes": 2284941
+    },
+    "data/rasters/vietnam_rain_20221101_20221201.tif": {
+      "sha256": "05a3526ed44f0e3118cb617a363e44ddf7b792dd3d43d45a9e24bfcce0d48983",
+      "bytes": 1718667
+    },
+    "data/rasters/vietnam_rain_20221201_20230101.tif": {
+      "sha256": "07d8260aa34fe4342bceb4b1d377c514780956f0c3464cd541bdc800925dc7f9",
+      "bytes": 1176039
+    },
+    "data/rasters/vietnam_rain_20230101_20230201.tif": {
+      "sha256": "195b8c7ac5a23b7b878308d24ecdbadf79ff4ad624144dec696dd7356c9ed460",
+      "bytes": 1134431
+    },
+    "data/rasters/vietnam_rain_20230201_20230301.tif": {
+      "sha256": "6504cbe70196a94a10cefb224e5230fa9cf84f774dc9a3686eca385375a788d8",
+      "bytes": 806242
+    },
+    "data/rasters/vietnam_rain_20230301_20230401.tif": {
+      "sha256": "c5c0416b8ac44485ef9f050cd63db2ad2258ba891cb3c0712abd642f147fee6c",
+      "bytes": 829876
+    },
+    "data/rasters/vietnam_rain_20230401_20230501.tif": {
+      "sha256": "4a7b2c9971ca8312dbc989d9ffcad6f3163e3a9aac5f439e51c5dbf4f771d2d3",
+      "bytes": 1037664
+    },
+    "data/rasters/vietnam_rain_20230501_20230601.tif": {
+      "sha256": "0e4d4eeea8e50dcc13e19c6807761a73ea7a4d43bd83c8d274a807f2bff9cbbe",
+      "bytes": 1879581
+    },
+    "data/rasters/vietnam_rain_20230601_20230701.tif": {
+      "sha256": "2b1a7b002d9fd0456b6e3ddd34e7cd15f1488512c719b59b7b8a2392576c90d2",
+      "bytes": 2434992
+    },
+    "data/rasters/vietnam_rain_20230701_20230801.tif": {
+      "sha256": "8bccc7d1085e151b3874823eafd179ab2d2afa1f7139fec081c65384d67e2c47",
+      "bytes": 2464063
+    },
+    "data/rasters/vietnam_rain_20230729_20230806.tif": {
+      "sha256": "f9919e922e1dd0ad457e332a635f76ef56a9bdca6320e872e2a2d1b0ed55768c",
+      "bytes": 999358
+    },
+    "data/rasters/vietnam_rain_20230801_20230901.tif": {
+      "sha256": "bc45c289d7155b11880a86789d3ebaa284d9b0f8b69252a0fe066d9d4762fc78",
+      "bytes": 2595348
+    },
+    "data/rasters/vietnam_rain_20230901_20231001.tif": {
+      "sha256": "76b27c93068f42d5f7f7ed3218b6168a6646a5f447634f18b64d336c85c70aff",
+      "bytes": 2948330
+    },
+    "data/rasters/vietnam_rain_20231001_20231101.tif": {
+      "sha256": "b901df744783dbee8a1fbef474c893945fdb8df5ab8c57e2876425195565de2b",
+      "bytes": 2343687
+    },
+    "data/rasters/vietnam_rain_20231101_20231201.tif": {
+      "sha256": "17179bafefc9d28d916c886d28402d42589d2c1c981f961832caed98e48eaa37",
+      "bytes": 1747048
+    },
+    "data/rasters/vietnam_rain_20231201_20240101.tif": {
+      "sha256": "759d1ed9b0d0f96fee1f458815729c10aa974a354572ebe68d2a74b70706a142",
+      "bytes": 1007152
+    },
+    "data/rasters/vietnam_rain_20240101_20240201.tif": {
+      "sha256": "eb93a8f420835f16d430160dfc9a2cc59601f773dc9789800596e66c1346824b",
+      "bytes": 825361
+    },
+    "data/rasters/vietnam_rain_20240201_20240301.tif": {
+      "sha256": "5f62d5ac7ae27c0796c8abc5da9f110072ccc6a11d40860c2f388c8b5a3b6b89",
+      "bytes": 548822
+    },
+    "data/rasters/vietnam_rain_20240301_20240401.tif": {
+      "sha256": "c40887ff2b609af318172ad348dc8e0c0f16968879b3cadb9912fce2b6adcd12",
+      "bytes": 883886
+    },
+    "data/rasters/vietnam_rain_20240401_20240501.tif": {
+      "sha256": "8bb4cc7833bb97a58596de3624892c684f6743afac34c4f0a60fffdc356758ba",
+      "bytes": 866591
+    },
+    "data/rasters/vietnam_rain_20240501_20240601.tif": {
+      "sha256": "5f75ed130d65eefcdbc049e12ee07704d38c317e1746b429cfcfae654e26908e",
+      "bytes": 2502056
+    },
+    "data/rasters/vietnam_rain_20240601_20240701.tif": {
+      "sha256": "e2a6e7649d818f71f1038b5cc2a4b5203680f3432eb417153e350388d10f661a",
+      "bytes": 2591246
+    },
+    "data/rasters/vietnam_rain_20240701_20240801.tif": {
+      "sha256": "484acb2b9dda755d96c8948fc054b6a5d7b90d3adfef979892f3bfa36d500e46",
+      "bytes": 3139418
+    },
+    "data/rasters/vietnam_rain_20240801_20240901.tif": {
+      "sha256": "ca984c104f1d810cf5794fec54eb3217587f6998af0f2ede36f0071ec01b3108",
+      "bytes": 2351923
+    },
+    "data/rasters/vietnam_rain_20240901_20241001.tif": {
+      "sha256": "a676884ed4b384f94bd8b428bff4181455761f7fc5cf8aaa54955444b72c3aa1",
+      "bytes": 3142278
+    },
+    "data/rasters/vietnam_rain_20241001_20241101.tif": {
+      "sha256": "7f895feb0def8016fd37e8ae991710aea8651d407e0f52f6801f907bc27d325e",
+      "bytes": 2350618
+    },
+    "data/rasters/vietnam_rain_20241101_20241201.tif": {
+      "sha256": "3d8b23d1bbf9360594239262942a8a8223f2dee7cc6681920cd359c3c13e4110",
+      "bytes": 1395331
+    },
+    "data/rasters/vietnam_rain_20241201_20250101.tif": {
+      "sha256": "7f0fbe568af7141eb74a68ca451610b73aff5023906f3c969afa78d23ccb3a68",
+      "bytes": 1380902
+    },
+    "data/rasters/vietnam_rain_20250101_20250201.tif": {
+      "sha256": "79d91d665efc28497b2de502f546fe89ba7786a5ba20a0c9546cf6c0b6fe0d76",
+      "bytes": 612239
+    },
+    "data/rasters/vietnam_rain_20250201_20250301.tif": {
+      "sha256": "36294e93611450b52d216245e2b207b1d32b58d9f38b35a9d55736fe92108632",
+      "bytes": 920620
+    },
+    "data/rasters/vietnam_rain_20250301_20250401.tif": {
+      "sha256": "d5e3b11831c23e695b2a6c3c4ec18b53c732812ace085947eb744d13da23ffa9",
+      "bytes": 910038
+    },
+    "data/rasters/vietnam_rain_20250401_20250501.tif": {
+      "sha256": "86483636b475a5f43362a0fafa6a40fd5406cb171f89ee4e473f53bc663fba6d",
+      "bytes": 1498805
+    },
+    "data/rasters/vietnam_rain_20250501_20250601.tif": {
+      "sha256": "e9429daed0f045fd587af31b68280f9cfc5c72711752f4e946d74499f4185a50",
+      "bytes": 2482170
+    },
+    "data/rasters/vietnam_rain_20250601_20250701.tif": {
+      "sha256": "43fe3fc1fba5faffd6e6a659fa58bc8883b3db695c3305c1d6575389a5d91382",
+      "bytes": 2747869
+    },
+    "data/rasters/vietnam_rain_20250701_20250801.tif": {
+      "sha256": "59011b9a9144ffbc4004776d4b9b1839c89f342e48d7c4a45627b55d91a83ee4",
+      "bytes": 2827695
+    },
+    "data/rasters/vietnam_rain_20250801_20250901.tif": {
+      "sha256": "7affbf77e8a71cf4223acab38a9b2c4f533b0b3664781d1e244a0e768b405f2f",
+      "bytes": 2826676
+    },
+    "data/rasters/vietnam_rain_20250901_20251001.tif": {
+      "sha256": "294d7e638f5abaff0ad0ecc6c43b5fb58e0d28502844339f37fd7a730c7291bb",
+      "bytes": 3066513
+    },
+    "data/rasters/vietnam_rain_20251001_20251101.tif": {
+      "sha256": "586d870046c1655473b0eea3038368b4aee0809c6b9427e3155bb7650b672c6d",
+      "bytes": 2669239
+    },
+    "data/rasters/vietnam_rain_20251101_20251201.tif": {
+      "sha256": "71f14f8a4e4ba45c38e145d3980df3a2cffda30c1dfcc65a358522d92008c7da",
+      "bytes": 2213214
+    },
+    "data/rasters/vietnam_rain_20251201_20260101.tif": {
+      "sha256": "aa46e38dd7b33bcd5d912fa3c5afa3d2cd595e5ad56e6e1dda809f7e523a645a",
+      "bytes": 1143516
+    },
+    "data/rasters/vietnam_rain_20260101_20260201.tif": {
+      "sha256": "fca1cc3e878acefa5d234731ecaf42a45521ea8b615100f8a164a983ce3a42f4",
+      "bytes": 621065
+    },
+    "data/rasters/vietnam_rain_20260201_20260301.tif": {
+      "sha256": "f1c2e7c07a1f441a11dbace741bb2c152abf0bac83f560146b76218fe7af232e",
+      "bytes": 930042
+    },
+    "data/rasters/vietnam_rain_20260301_20260401.tif": {
+      "sha256": "8a72fa492477fa566fc16e1729da3022ab4bb5ecbb967aa9ea22f9398ebf9d0e",
+      "bytes": 1061694
+    },
+    "data/rasters/vietnam_rain_20260401_20260501.tif": {
+      "sha256": "ee554fe56f67b1f6e273eb730bb0f94cbc9b07129c8502fec8e8a58b334debca",
+      "bytes": 1079478
+    },
+    "data/rasters/vietnam_rain_20260501_20260601.tif": {
+      "sha256": "525f7a13d223068ef3169710994746bdbff3818ac55f9640d2ffa6c83b7ef7df",
+      "bytes": 2165247
+    },
+    "data/rasters/vietnam_rain_20260601_20260701.tif": {
+      "sha256": "244c0c3f604eb159d0fd1f49472888b798c38f4955e5abf6a5153da45c2fb077",
+      "bytes": 2300437
+    },
+    "data/rasters/vietnam_rain_20260701_20260801.tif": {
+      "sha256": "e772cb8f753b44721d89e14d8beaa8f77b11d4f4da26ddef423e6abebd283b39",
+      "bytes": 3081525
+    },
+    "data/rasters/vietnam_rain_20260801_20260901.tif": {
+      "sha256": "c33e6b94bbdfcca74df23b414b7a92bb5b549bb3e995e8f201355951272521d3",
+      "bytes": 3178398
+    },
+    "data/rasters/vietnam_rain_20260901_20261001.tif": {
+      "sha256": "03e4d749b642175e2c562f2b0d8365caf8e5c933c71861360815febec49c42d6",
+      "bytes": 2908511
+    },
+    "data/rasters/vietnam_rain_20261001_20261028.tif": {
+      "sha256": "4e811a13e9fadbdf47a7024da9840696f590e50a60c0166aef4a034806cb9c64",
+      "bytes": 1613309
+    },
+    "data/rasters/vietnam_soil.tif": {
+      "sha256": "0b7bdb1ce2203d267356ba7d38f82fbecc3a0bd01e346666eab743b5bc1682f0",
+      "bytes": 43593780
+    },
+    "data/rasters/vietnam_terrain-0000000000-0000000000.tif": {
+      "sha256": "a76adf19b22963b1a963eeb206071fb421b965f7df8205c0ebedd3c6e610af60",
+      "bytes": 389230623
+    },
+    "data/rasters/vietnam_terrain-0000000000-0000008192.tif": {
+      "sha256": "4d53a08435c3806c2290829a6b933ac4f36c5e268d26e758a693c088e0413346",
+      "bytes": 652097368
+    },
+    "data/rasters/vietnam_terrain-0000000000-0000016384.tif": {
+      "sha256": "298b9e7b5690e81983737726a1a47c39baa07c83458285f568cc639a3a2a2e23",
+      "bytes": 94916870
+    },
+    "data/rasters/vietnam_terrain-0000008192-0000000000.tif": {
+      "sha256": "c8958d791e70fe11c072f05d962e4ebc0b39b34671ead2d34d00bc0b0e3145cb",
+      "bytes": 107870694
+    },
+    "data/rasters/vietnam_terrain-0000008192-0000008192.tif": {
+      "sha256": "c3dcea041bac15a0fafa7c9a0d8b97c72bfea31cf415faf5cc9207ba535ac4a6",
+      "bytes": 601928231
+    },
+    "data/rasters/vietnam_terrain-0000008192-0000016384.tif": {
+      "sha256": "712f73339af7bcc0d83eb7e8bbe723b68368b0ded50b5c1d02dfa405d69db23f",
+      "bytes": 45073155
+    },
+    "data/rasters/vietnam_terrain-0000016384-0000008192.tif": {
+      "sha256": "27fa2fda11a8e42c2c7cead2421cec770291f519a2d6f352c9e532a345663a0e",
+      "bytes": 240713590
+    },
+    "data/rasters/vietnam_terrain-0000016384-0000016384.tif": {
+      "sha256": "413c102d0bcceaaa9a00e866734fe5093a628d71af088df027e062bda3014682",
+      "bytes": 40405747
+    },
+    "data/rasters/vietnam_terrain-0000024576-0000008192.tif": {
+      "sha256": "4ab74bcea7e106adb15ffb5a0a88f63af25fedbc2ba38c1b9104f59d946aad6e",
+      "bytes": 6864279
+    },
+    "data/rasters/vietnam_terrain-0000024576-0000016384.tif": {
+      "sha256": "51d36b1a1a605a29c8d1a6377d575f398b9b10fc0f4d2a48af18547410e61005",
+      "bytes": 406586221
+    },
+    "data/rasters/vietnam_terrain-0000024576-0000024576.tif": {
+      "sha256": "9a42473ed7a1bdafd043571784d1f5c60266be86d718362be8d7618b63e5f2d2",
+      "bytes": 8536995
+    },
+    "data/rasters/vietnam_terrain-0000032768-0000016384.tif": {
+      "sha256": "a76730b6c09503df05f55db09a92c7276bba361d8ba54f5505d62f4abdee56d6",
+      "bytes": 493451415
+    },
+    "data/rasters/vietnam_terrain-0000032768-0000024576.tif": {
+      "sha256": "4b77ab278d484f407a82d33da906ba9bc4565018a98debe76be955f8834e079a",
+      "bytes": 131155911
+    },
+    "data/rasters/vietnam_terrain-0000040960-0000000000.tif": {
+      "sha256": "6d5c6a45452d2bf79d834173e4f3726d41a13bce52f313a8c90e0b3333a31b38",
+      "bytes": 10287191
+    },
+    "data/rasters/vietnam_terrain-0000040960-0000008192.tif": {
+      "sha256": "5a264b09ac904bb6a3b56aa32ff8c8fedb1f47b9966b0cf3b41391c9fa3cc90b",
+      "bytes": 327345878
+    },
+    "data/rasters/vietnam_terrain-0000040960-0000016384.tif": {
+      "sha256": "3378c1cb3f0111be539b45da66e2299905351e5ede5286cae636284151a82a63",
+      "bytes": 565314674
+    },
+    "data/rasters/vietnam_terrain-0000040960-0000024576.tif": {
+      "sha256": "5f423b603e0a4a2696cc006948e4c2b92203014192a32217c6de9baedde7653b",
+      "bytes": 46586499
+    },
+    "data/rasters/vietnam_terrain-0000049152-0000000000.tif": {
+      "sha256": "e733527dbb03699e19af576b71171092e48638b89de42a20227b2ad1b82de379",
+      "bytes": 3972932
+    },
+    "data/rasters/vietnam_terrain-0000049152-0000008192.tif": {
+      "sha256": "96adf344097051eeff13c0caf49e679fd5461fff80193229df55a35c00bdd98b",
+      "bytes": 264831975
+    },
+    "data/rasters/vietnam_terrain-0000049152-0000016384.tif": {
+      "sha256": "3e1b322f77e6051dff57bbd137132f825f0257cc1fafd0096ff239191feac4dd",
+      "bytes": 6500438
+    },
+    "data/raw/Landslides_LMR.zip": {
+      "sha256": "e20b3dcbda1807af766791e3b39e1b65034a1654c45537209c6b2ce13c1c70f2",
+      "bytes": 441516
+    },
+    "data/raw/final_gap_review_20261104/DI_export_vnm.zip": {
+      "sha256": "64834ad75c2cf1cd6092dfb3f98c261cade528ee25d8cda89aad60efecd89afe",
+      "bytes": 3123710
+    },
+    "data/raw/final_gap_review_20261104/desinventar_receipt.json": {
+      "sha256": "3f4d18a8338a17a655c6ac14fa1fe4f35952515eded8130fb253141ff698e0c7",
+      "bytes": 259
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20260601-S050000-E052959.0300.V07C.RT-H5": {
+      "sha256": "25632b73689f034084f24a628f56c27aee465bcd637b5bb5ebf784141a865063",
+      "bytes": 7652502
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20260601-S053000-E055959.0330.V07C.RT-H5": {
+      "sha256": "c496dd0b6bcb7d499edee842677135a55be4e9a281d762d0de33c5bd9c4ed50d",
+      "bytes": 7636395
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S050000-E052959.0300.V07C.RT-H5": {
+      "sha256": "17634a37d6fc00f3705a7e6e860e7ebefb51c1fb34608df401e91bbeffddaa7d",
+      "bytes": 7325725
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S053000-E055959.0330.V07C.RT-H5": {
+      "sha256": "a7b05333c59c0c3aab5c30c4a2acafe73c26688ab42d6439acc5fa07c373d180",
+      "bytes": 7411587
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S170000-E172959.1020.V07C.RT-H5": {
+      "sha256": "df4e533fa4c86e20a0a8ef20583ff8b6cac238bb921f95be405ebf57d849b7f4",
+      "bytes": 7475730
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S173000-E175959.1050.V07C.RT-H5": {
+      "sha256": "6d451c8d71250dff126e86d43871fd229e96824a4b62e7df55de6bbec519269d",
+      "bytes": 7471805
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S180000-E182959.1080.V07C.RT-H5": {
+      "sha256": "acac5653360861135cb6fd7442cfbce186dd878cd0420aa73c79634ae14c1dd2",
+      "bytes": 7516670
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S183000-E185959.1110.V07C.RT-H5": {
+      "sha256": "f13640fc348005f733bb9f2ecd45777e1ff5a226601351b55e78ac731e1dece3",
+      "bytes": 7453222
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S190000-E192959.1140.V07C.RT-H5": {
+      "sha256": "aa538847072505dddb15db5f8f131c9b461795e726304561b660749e379ce838",
+      "bytes": 7583115
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S193000-E195959.1170.V07C.RT-H5": {
+      "sha256": "d5bfea6a4c364869a967a93ce21481ca1cd2f1fb1109187ae88c43100fdac962",
+      "bytes": 7611882
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S200000-E202959.1200.V07C.RT-H5": {
+      "sha256": "fe86ddeec0bf8959e9abd56b4cbbbdc72500f31f54555b9a4397d89be9f79dc4",
+      "bytes": 7544206
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S203000-E205959.1230.V07C.RT-H5": {
+      "sha256": "fdddd41704ff0b43044d3e1065195a9228b48dc6bcb5e3771d4a782a7f3d7bb4",
+      "bytes": 7455104
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S210000-E212959.1260.V07C.RT-H5": {
+      "sha256": "70066303af0e304e349e5882366a76cf1c00386331f70a8c2f40a98010ff317f",
+      "bytes": 7318408
+    },
+    "data/raw/gap_granules_nrt_late/3B-HHR-L.MS.MRG.3IMERG.20261019-S213000-E215959.1290.V07C.RT-H5": {
+      "sha256": "eb797eea34b8d534bbb064ec1b5010cb07f12497f163e8781a4f782228d55019",
+      "bytes": 7401252
+    },
+    "data/raw/gru_temporal_audit/lim_2024_published.pdf": {
+      "sha256": "1025e70dedcbaee2c9bdc1aaba32c60f4f0ad7db8f16f3494ec1c3c197c76cbb",
+      "bytes": 10233689
+    },
+    "data/raw/vietnam.geojson": {
+      "sha256": "cdf76c9397faae060ec0d4ee06a3835fccfea5f464db900f979435b857149d5a",
+      "bytes": 186081
+    },
+    "data/raw/vietnam_boundary_metadata.json": {
+      "sha256": "13b66e05576bbacb744d3b2461f60b23e6071adc9e4245b0813755b2ef4dcd3e",
+      "bytes": 1736
+    },
+    "data/raw/vietnam_event_points.geojson": {
+      "sha256": "6595e0b42cadf6b1f44b204e1c177996cabb573e9351b32888c3b85599558b66",
+      "bytes": 14537678
+    },
+    "data/raw/vietnam_reports_points.geojson": {
+      "sha256": "1b96ebab15b3e0f884c660beeac12bf217e43119edcfa1cb8372a4b1a5e68fd5",
+      "bytes": 203417
+    },
+    "experiments/vietnam_gru_benchmark/DIAGNOSIS_VI.md": {
+      "sha256": "a33909484ee5ab0ce1fa04ae47c28c8f31f9b6d49ac9939a2b1d29016fdcee54",
+      "bytes": 5943
+    },
+    "experiments/vietnam_gru_benchmark/README_VI.md": {
+      "sha256": "e1be74c3ac4ed768343eae57d15120f24c11d61b4749c0b93e82078663a918ca",
+      "bytes": 6019
+    },
+    "experiments/vietnam_gru_benchmark/TEMPORAL_AUDIT_VI.md": {
+      "sha256": "4c98227b7e193a50270ebe8baaf714d875077ebe29cfd4acaaa0afc87ace4ec4",
+      "bytes": 6698
+    },
+    "experiments/vietnam_gru_benchmark/audit_temporal.py": {
+      "sha256": "b76b797f033cac9402f567a80ee8b7c92804054b96a0d82cd9f6f66197fea40d",
+      "bytes": 5740
+    },
+    "experiments/vietnam_gru_benchmark/diagnose.py": {
+      "sha256": "9ff92f07173c01f4d980ad16f8239e7783533bfa3f74aa0b9d282c500f9f6235",
+      "bytes": 11759
+    },
+    "experiments/vietnam_gru_benchmark/diagnostic_run.json": {
+      "sha256": "7ff0df87e5fea1922af77bd46a14d1df99fd810643dcf4e8adbc9fbbd932e174",
+      "bytes": 4893
+    },
+    "experiments/vietnam_gru_benchmark/observed_run.json": {
+      "sha256": "8bfbb14b75568550c650fe1732ac00ff714fb87910b8a4796b6ecf2f68e4509d",
+      "bytes": 3588
+    },
+    "experiments/vietnam_gru_benchmark/outputs/data_manifest.json": {
+      "sha256": "f01e3f31edd26f54dd57e7c8932117182a174a6d9defac4d794bd991d64999b6",
+      "bytes": 3482
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/diagnosis.json": {
+      "sha256": "8a94bdffa2c3c63d237e6e096e9f9eb33b6967052e90abbb5bcf7d12b5d75f30",
+      "bytes": 6721
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/diagnosis.png": {
+      "sha256": "99c2921ef5696611da6031b24a05d2e7521619be1b01ee02f8cbf953ccd6d4b7",
+      "bytes": 82266
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/fault_distance_sensitivity.csv": {
+      "sha256": "fdc907e650d59d727efe40b624265493dc0763c5e8499b8777bd8cce18ed604c",
+      "bytes": 239
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/feature_shift.csv": {
+      "sha256": "f6b0f0e7398f16b8b02aceb689dfd5b20db5fc643a1f32a2d08d19a9b4b9e989",
+      "bytes": 1262
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/inventory_diagnostics.csv": {
+      "sha256": "41b794b88efe15907619349f82aed7d44847bfc94dce3ee85a8e87b5e2e19700",
+      "bytes": 851
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/train_validation_scores.csv": {
+      "sha256": "0b6c2d7d4a6a3ed3dcd53f261483c0483c285376226fbb104ef45756d8ad6797",
+      "bytes": 62476
+    },
+    "experiments/vietnam_gru_benchmark/outputs/diagnostics/validation_tradeoffs.csv": {
+      "sha256": "614f6836db7860924e6c534768c9c43fa302c70c12a6d10414c143ef6e2f2c47",
+      "bytes": 413
+    },
+    "experiments/vietnam_gru_benchmark/outputs/gru_benchmark.pt": {
+      "sha256": "efc23c222d5a642b08f62f13cf99626be04540557f5e05305b850904f5f56ec0",
+      "bytes": 18341
+    },
+    "experiments/vietnam_gru_benchmark/outputs/history.json": {
+      "sha256": "ca5d093abd3e1faa23a5a13db6e4a838544e35ac83462a6445d520bcacee7a62",
+      "bytes": 2445
+    },
+    "experiments/vietnam_gru_benchmark/outputs/metrics.json": {
+      "sha256": "1f80b979a1960382ee4b3e530d59629742634cfd9a19b0471a379722117ba2b6",
+      "bytes": 1966
+    },
+    "experiments/vietnam_gru_benchmark/outputs/no_fault_validation/data_manifest.json": {
+      "sha256": "d8401f12400121d5177730f96b5b20a4aad824ff1e769fa043d3d544dd71c4b8",
+      "bytes": 3648
+    },
+    "experiments/vietnam_gru_benchmark/outputs/no_fault_validation/gru_benchmark.pt": {
+      "sha256": "6f36ec334ca9a027ab5ae5a78d57177d734faa20b61ac3bce0a43642d5961827",
+      "bytes": 18469
+    },
+    "experiments/vietnam_gru_benchmark/outputs/no_fault_validation/history.json": {
+      "sha256": "be734830ae9f410b86ba0c6b5fbb47e9fffe23228c3cdc7d7e72cd98bed5e0f8",
+      "bytes": 2563
+    },
+    "experiments/vietnam_gru_benchmark/outputs/no_fault_validation/metrics.json": {
+      "sha256": "82e5c36e37e520e0fdad08ed4b3e8bb11b9b83ca0c8a33d5e26485e1f179e3fb",
+      "bytes": 1632
+    },
+    "experiments/vietnam_gru_benchmark/outputs/no_fault_validation/split_manifest.csv": {
+      "sha256": "135c1c694b030b9e8b3605cf79111997ebb2ebc6da42d48784a503654dbac429",
+      "bytes": 93567
+    },
+    "experiments/vietnam_gru_benchmark/outputs/no_fault_validation/validation_predictions.csv": {
+      "sha256": "d004358709610c21bd059204fe535c39c8cb132adf63feffc6600a82b4ff3316",
+      "bytes": 46923
+    },
+    "experiments/vietnam_gru_benchmark/outputs/split_manifest.csv": {
+      "sha256": "135c1c694b030b9e8b3605cf79111997ebb2ebc6da42d48784a503654dbac429",
+      "bytes": 93567
+    },
+    "experiments/vietnam_gru_benchmark/outputs/test_predictions.csv": {
+      "sha256": "00ede82abb87c812175e053c13e80b46495e260efaccd3821c71bcc677a22360",
+      "bytes": 32386
+    },
+    "experiments/vietnam_gru_benchmark/requirements.txt": {
+      "sha256": "dff716ade84e1db61100be8b81d9a29408fc48db24e166730bc5bd8674104192",
+      "bytes": 165
+    },
+    "experiments/vietnam_gru_benchmark/temporal_source_review.json": {
+      "sha256": "1773a1dfa1a92ac69ac020d3847717c52e7c813c4dcfc74ef2bdf4273cbc87da",
+      "bytes": 2026
+    },
+    "experiments/vietnam_gru_benchmark/train.py": {
+      "sha256": "d20a9113bbdfac76e1749c80b41cfa223a11191bdbda1da66c4eeab4a953ada8",
+      "bytes": 14057
+    },
+    "fetch_local_day_gfs.py": {
+      "sha256": "9428b93b1ced120a86ab725f2d32482b4c30d9afb4054df77beb758c600f9034",
+      "bytes": 7203
+    },
+    "join_local_day_gfs.py": {
+      "sha256": "fe3b51d1e6016a40760be999f08b8028a32355e123f116f3cbb9e6d80189cf35",
+      "bytes": 7969
+    },
+    "package_current_research.py": {
+      "sha256": "e11a23ea7decc07d760500adaf3cd49a9548d451ed153c2242e84bb37c943ab5",
+      "bytes": 7268
+    },
+    "prepare_grid_rain.py": {
+      "sha256": "06d5e1ec08655838c35768940afa2ba4c7093e468ae59e794a33d7d48ab65bf9",
+      "bytes": 12748
+    },
+    "prepare_next24h_windows.py": {
+      "sha256": "31d3c4c961cdbb176f68e7a36f5ac2a08fc7863c4127309bde03e642c747f4a3",
+      "bytes": 11419
+    },
+    "requirements.txt": {
+      "sha256": "c84070a806f9686658b830dceb04638b3b2da629c2fc05b6d76b68b0ce48d957",
+      "bytes": 298
+    },
+    "train.py": {
+      "sha256": "54d833f1e859b04ca2cef4d3d106084dad40a0443731dba633bbadb081443cbf",
+      "bytes": 11123
+    },
+    "verify_late_rain_patch.py": {
+      "sha256": "4e4f8a00fd62c0b03058465aeb6dd5b3b2a9f28088134ba8265b9399b96ebb32",
+      "bytes": 3324
+    },
+    "verify_local_day_gfs.py": {
+      "sha256": "5c4f48255092b88e00ce5b5e48fcd58753a0b31044db95f7ae32e0031cf4a8b9",
+      "bytes": 6097
+    },
+    "effective_raster_catalog.json": {
+      "sha256": "766276104d35f4a40c5beff7ea0e28ce2e95bc318afb926fbba82fae5488c659",
+      "bytes": 130443
+    }
+  }
+}

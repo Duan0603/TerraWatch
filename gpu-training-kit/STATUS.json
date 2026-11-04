@@ -19,9 +19,9 @@
   ],
   "real_training_ready": false,
   "remaining": [
-    "Verify occurrence windows/timezones and monitored non-events; review queue is UNKNOWN, not negatives",
-    "Substantiate historical input and GFS forecast availability at issue time; 12 rows still lack GFS",
-    "Build real binary training CSV and leakage-safe splits after evidence passes"
+    "Source-supported spatial/day target labels and adequately observed non-event labels, or an explicitly documented research labeling protocol; no UNKNOWN-to-zero conversion",
+    "Substantiate historical input product versions and availability before the proposed issue time",
+    "Audit event/spatial/time splits after labeling; hold 15 old forecast-missing rows and true static NoData outside the first cohort"
   ],
   "warning": "Point count is not independent storm count. Never treat unreported locations as certain negatives or future observed rain as an archived forecast.",
   "earth_engine_project": "nhien-504619",
@@ -420,5 +420,69 @@
     "rain_context_local_days": 14,
     "subsequent_regional_rain_landslide_report_date": "2018-11-25",
     "report": "PUBLISHED_CLOCK_EVIDENCE_VI.md"
+  },
+  "last_status_update_local_date": "2026-11-04",
+  "current_status_page": "BAT_DAU_TAI_DAY_VI.md",
+  "published_label_benchmark": {
+    "trained": true,
+    "main_cpu_epochs": 21,
+    "controlled_validation_only_ablation_epochs": 22,
+    "cuda_tested": false,
+    "next24h_forecast_validated": false,
+    "directory": "experiments/vietnam_gru_benchmark"
+  },
+  "latest_aligned_context": {
+    "candidate_rows": 7486,
+    "exact_forecast_days_downloaded": 23,
+    "held_target_days": 15,
+    "candidate_rows_with_exact_forecast_interval": 7471,
+    "forecast_context_coverage_at_least_95pct_rows": 7471,
+    "all_research_context_coverage_complete_rows": 7211,
+    "candidate_rows_missing_exact_forecast": 15,
+    "labels_created": 0,
+    "training_ready_rows": 0,
+    "policy": "Exact temporal forecast context, not an as-issued backtest. Historical available_at and outcome labels remain unverified. No prorating, replacement with observed future rain, or silent negative clipping.",
+    "source_sha256": {
+      "data/forecast_archive/local_day_gfs/manifest.json": "bdc96c7593adb1a6494e257631933900c66d8daa305b210f4ccd08ef161a5744",
+      "data/forecast_archive/local_day_gfs/gfs_accumulation_terms.tif": "df94f06b016e2ca0a20ee943869d4bc31e34904e9c4848485550f8c2c990d335",
+      "data/processed/next24h_local_day_candidates/candidate_context.csv": "2a2ec3a61a6d26eaa93afb28da71c99ee9cf35cb385db1738c257ff05d70ffba",
+      "data/processed/next24h_local_day_candidates/summary.json": "9a58849aeae0570dac7212aa14d633514304ce19ede3f6cb987af0c2a590860c"
+    },
+    "output_sha256": {
+      "candidate_context_with_gfs.csv": "6933528c19f12f50541b3cf915bc03fe348475faf033514253bb323291aaf442",
+      "forecast_component_qa.csv": "145767e12ce0336af33f05614bf00d58b94dca5f0ad5b876af8e3c3582244760",
+      "gfs_local_day_totals.tif": "3ea5af4bc96e8153b822c22b1f4994dcbab70842653176daec87240c7a9e0811",
+      "held_forecast_days.csv": "c6e5f0db0a4cbd9506952c9c70010a69e168036eaba0e7e79cca20381b06566c"
+    }
+  },
+  "rain_late_research_patch": {
+    "variant": "IMERG_LATE_PATCH_V1",
+    "hours_patched": 7,
+    "granules_used": 14,
+    "canonical_rasters_changed": false,
+    "directory": "data/processed/rain_late_patch_v1",
+    "qa": "RAIN_LATE_PATCH_QA.json"
+  },
+  "desinventar_vietnam_audit": {
+    "source_url": "https://www.desinventar.net/DesInventar/download_base.jsp?countrycode=vnm",
+    "download_url": "https://www.desinventar.net/DesInventar/download/DI_export_vnm.zip",
+    "zip_sha256": "64834ad75c2cf1cd6092dfb3f98c261cade528ee25d8cda89aad60efecd89afe",
+    "xml_sha256": "cd135e0790a40dcdfe3e72cc1d2efb94f3b926f2e4dee4df44c21ea8f752f246",
+    "all_hazard_records": 1470,
+    "all_hazard_year_range": [
+      1989,
+      2019
+    ],
+    "landslide_records": 60,
+    "landslide_year_range": [
+      1991,
+      2008
+    ],
+    "all_landslide_coordinates_zero": true,
+    "all_landslide_district_village_fields_empty": true,
+    "observed_negative_labels_obtained": 0,
+    "training_ready_rows": 0,
+    "decision": "Full published Vietnam archive downloaded. These 60 province-level impact reports do not resolve 1 km/day targets. Do not geocode province centroids as failure locations or treat other hazards/absent rows as negatives. The admin shapefile is not landslide geometry. Approved code 0 is retained without inferred semantics.",
+    "csv_sha256": "b054a2022fcb531ea46a40f242ad03954bc82a496852507413fb2b7e5f5ff031"
   }
 }

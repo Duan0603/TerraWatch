@@ -1,0 +1,11 @@
+{
+  "bundle": "geosentry-research-current-20261104.zip",
+  "bytes": 5451093102,
+  "sha256": "8991e34639abbb59f0e8c95c81ea69a20c3139befd4748e5977284b08569f993",
+  "data_members_verified_crc": 470,
+  "all_source_files_stable_during_packaging": true,
+  "canonical_raster_files": 368,
+  "all_seven_hours_filled_in_separate_research_variant": true,
+  "verified_next24h_training_ready": false,
+  "manifest_sha256": "0612ea15976f1f5307ba461dfe126f0a856c1ce2947ab1c739e142471cec7778"
+}
