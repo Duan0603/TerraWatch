@@ -1,0 +1,42 @@
+To: Jana Lim <s.x.j.lim@utwente.nl>
+Subject: Request for slope-unit geometry and temporal metadata for your
+ Vietnam landslide dataset
+X-Unsent: 1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Dear Jana Lim,
+
+I am preparing a noncommercial research prototype for 24-hour rainfall-trigge=
+red landslide prediction in Vietnam. Thank you for sharing the data for your =
+2024 paper, =E2=80=9CAn ensemble neural network approach for space=E2=80=93ti=
+me landslide predictive modelling=E2=80=9D (DOI: 10.1016/j.jag.2024.104037), =
+at https://github.com/spacekatze/vietnam-gru.
+
+We have inspected the published 2,759-row matrix. Its four single-day invento=
+ry groups (IDs 5, 7, 8 and 9) contain 761 slope-unit records: 218 presences a=
+nd 543 author-defined absences. We are retaining these source labels separate=
+ly from independently verified daily outcomes.
+
+Could you please share, or point us to:
+
+1. The slope-unit polygons, CRS and `su_ID` crosswalk used for the matrix, id=
+eally for the full dataset, or at least inventory groups 5, 7, 8 and 9.
+2. The extraction script or metadata mapping `F1`=E2=80=93`F30` to calendar d=
+ates: ordering, whether the reference day is included, accumulation timezone,=
+ and CHIRPS version.
+3. The mapping coverage/observation periods and selection criteria supporting=
+ the absence labels, including any known detection or completeness limitation=
+s. We understand these need not be continuous field observations.
+4. Reuse and citation conditions for any additional files.
+
+No commercially restricted Planet imagery or personal information is requeste=
+d. If a field is unavailable, an explicit indication would help us document t=
+he limitation rather than infer it. We will not represent the published hindc=
+asting results as verified 24-hour forecast performance.
+
+Thank you for considering this request.
+
+Best regards,
+Vietnam landslide forecasting research project

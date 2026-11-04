@@ -1,0 +1,16 @@
+{
+  "author_rows_checked": 761,
+  "author_source_negatives": 543,
+  "author_source_positives": 218,
+  "all_89_source_columns_preserved": true,
+  "original_fixed_grid_decisions_unchanged": true,
+  "no_fixed_grid_negative_labels_created": true,
+  "no_verified_daily_labels_created": true,
+  "no_new_model_trained": true,
+  "source_zip_sha256": "69b29dbc66b02e3bfaf184adebae1510d1959cc0e199ce80577ab9153e1ebe88",
+  "output_sha256": {
+    "author_source_labels.csv": "bdfcd1ffbb9f6708d0e0c26275e623b69db2cb3e02744499094f98beea4bb9e3",
+    "author_source_negatives.csv": "b4c6d55c7ff9f89569e6297b9139deb92a2cd1430fa9ce916ee610f130149be7",
+    "cohort_day_comparison_not_crosswalk.csv": "d0256842574ab615885d3bb58cb9df39e291bc2149c64122126a8690eff169d8"
+  }
+}

@@ -539,5 +539,14 @@
       "source_positive_day_summary.csv": "844d195499c29427e4ce9cd895a38a8787572426282378bc85a8681017fc651b",
       "source_positive_evidence_links.csv": "0154a427a67cee88cdbde8fa04e052abc07e6aa5004dcc926a8eef69aa59276c"
     }
+  },
+  "author_source_labels_review": {
+    "source_rows": 761,
+    "source_negatives": 543,
+    "source_positives": 218,
+    "fixed_grid_transfer_verified": false,
+    "report": "AUTHOR_SOURCE_LABELS_VI.md",
+    "request_draft": "AUTHOR_DATA_REQUEST_DRAFT.md",
+    "external_contact_sent": false
   }
 }
