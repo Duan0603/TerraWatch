@@ -362,5 +362,27 @@
     "next_priority": "Nha Trang 2018-11-18 source event, not independently verified per-point occurrence day",
     "nha_trang_regional_day_evidence": "nha_trang_regional_evidence.json",
     "regional_daily_target_proposals": 1
+  },
+  "nha_trang_point_review": {
+    "points_visually_screened": 207,
+    "visual_status_counts": {
+      "HOLD_UNRESOLVED_AT_10M": 13,
+      "VISUAL_NEW_EXPOSURE_NEAR_PIN": 88,
+      "HOLD_CLOUD_HAZE_OR_DARK_REGION": 88,
+      "HOLD_PREEXISTING_OR_CONSTRUCTION_AMBIGUITY": 18
+    },
+    "candidate_point_cells": 27,
+    "all_point_cells": 56,
+    "selected_scene_point_core_checks_direct_from_source": 828,
+    "training_labels_created": 0,
+    "training_ready": false,
+    "scl_assets_downloaded": 18,
+    "point_scene_checks": 3726,
+    "rgb_crops": 4,
+    "report": "NHA_TRANG_POINT_REVIEW_VI.md",
+    "day_attribution_status": "Regional day supported; point-specific occurrence day not independently verified",
+    "verified_negative_labels_created": 0,
+    "regression_tests_passed": 98,
+    "original_unknown_review_queue_unchanged": true
   }
 }

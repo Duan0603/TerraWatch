@@ -133,3 +133,5 @@ Khoảng 69,4 ha ở Làng Nủ và 4,8 ha ở Đoàn 337; chưa xác minh ranh 
 Đã thử truy cập 116 URL và đọc đối chiếu 7 bản ghi; xem [SOURCE_VERIFICATION_VI.md](SOURCE_VERIFICATION_VI.md) để biết hai ngày sai đã sửa và các trường hợp sạt bờ sông cần kiểm tra cơ chế.
 
 Xem [kiểm tra vùng phủ ảnh Lower Mekong](LMR_FOOTPRINT_AUDIT_VI.md): liên hệ lưới 1 km và điểm ngoài vùng phủ, chưa tạo nhãn âm.
+
+Đã [rà ảnh tại 207 điểm Nha Trang](NHA_TRANG_POINT_REVIEW_VI.md): 88 ứng viên đất lộ mới trong 27 ô, còn 119 điểm chưa rõ; chưa tạo nhãn dự báo 24 giờ.
