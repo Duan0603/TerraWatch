@@ -1,0 +1,22 @@
+{
+  "bundle": "D:\\SECapstone\\vietnam-gru-benchmark-gpu.zip",
+  "bytes": 27225,
+  "sha256": "91c148443ff66163d8889bfe229e9374bccf2919ad25977fa4c917296f93d589",
+  "members": [
+    "train.py",
+    "README_VI.md",
+    "requirements.txt",
+    "observed_run.json",
+    "first_cpu_run/gru_benchmark.pt",
+    "first_cpu_run/metrics.json",
+    "first_cpu_run/history.json",
+    "first_cpu_run/data_manifest.json"
+  ],
+  "all_members_crc_and_sha256_verified": true,
+  "source_csv_included": false,
+  "third_party_source_code_included": false,
+  "source_download_hash_verified": true,
+  "first_training_run_completed": "CPU, 21 epochs, best epoch 13",
+  "cuda_execution_tested": false,
+  "next24h_forecast_validated": false
+}

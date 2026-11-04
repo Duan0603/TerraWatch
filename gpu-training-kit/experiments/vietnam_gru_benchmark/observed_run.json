@@ -1,0 +1,121 @@
+{
+  "source_repository": "https://github.com/spacekatze/vietnam-gru",
+  "source_commit": "18d3836e8d70b7d03449eab8f9874a01ddf4a424",
+  "source_zip_sha256": "69b29dbc66b02e3bfaf184adebae1510d1959cc0e199ce80577ab9153e1ebe88",
+  "source_counts": {
+    "train": {
+      "rows": 1179,
+      "positive": 494,
+      "source_zero": 685,
+      "inventory_ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    "val": {
+      "rows": 887,
+      "positive": 505,
+      "source_zero": 382,
+      "inventory_ids": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "test": {
+      "rows": 693,
+      "positive": 173,
+      "source_zero": 520,
+      "inventory_ids": [
+        8,
+        9
+      ]
+    }
+  },
+  "run": {
+    "mode": "PUBLISHED_LABEL_RETROSPECTIVE_BENCHMARK",
+    "caution": "Published author labels and retrospective rainfall windows; occurrence dates may represent multi-day inventories, zero labels are not independently monitored negatives. No coordinates/as-issued input times supplied in this matrix. Results do not establish NEXT24H forecast skill or nationwide Vietnam performance.",
+    "device": "cpu",
+    "torch_version": "2.15.0+cpu",
+    "seed": 42,
+    "best_epoch_by_validation_ap": 13,
+    "epochs_completed": 21,
+    "validation": {
+      "average_precision": 0.6213270836318998,
+      "roc_auc": 0.5572287595251671,
+      "prevalence": 0.569334864616394,
+      "threshold": 0.0009755395585671067,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          6,
+          376
+        ],
+        [
+          0,
+          505
+        ]
+      ],
+      "precision": 0.5732122587968218,
+      "recall": 1.0,
+      "predicted_positive_fraction": 0.9932356257046223,
+      "false_positive_rate": 0.9842931937172775
+    },
+    "test": {
+      "average_precision": 0.3544815742829862,
+      "roc_auc": 0.6767563361493998,
+      "prevalence": 0.24963924288749695,
+      "threshold": 0.0009755395585671067,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          0,
+          520
+        ],
+        [
+          0,
+          173
+        ]
+      ],
+      "precision": 0.24963924963924963,
+      "recall": 1.0,
+      "predicted_positive_fraction": 1.0,
+      "false_positive_rate": 1.0
+    },
+    "logistic_baseline_test": {
+      "average_precision": 0.303989572768091,
+      "roc_auc": 0.586805246776345,
+      "prevalence": 0.24963924288749695,
+      "threshold": 1.5932760666359513e-10,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          0,
+          520
+        ],
+        [
+          0,
+          173
+        ]
+      ],
+      "precision": 0.24963924963924963,
+      "recall": 1.0,
+      "predicted_positive_fraction": 1.0,
+      "false_positive_rate": 1.0
+    },
+    "verified_next24h_forecast_evaluation": false
+  },
+  "qa": {
+    "metrics_recomputed_from_saved_test_predictions": true,
+    "scaler_means_match_train_only_rows": true,
+    "checkpoint_round_trip_predictions_match": true,
+    "unknown_queue_preserved": true,
+    "cuda_tested": false
+  },
+  "sha256": {
+    "gru_benchmark.pt": "efc23c222d5a642b08f62f13cf99626be04540557f5e05305b850904f5f56ec0",
+    "data_manifest.json": "f01e3f31edd26f54dd57e7c8932117182a174a6d9defac4d794bd991d64999b6",
+    "test_predictions.csv": "00ede82abb87c812175e053c13e80b46495e260efaccd3821c71bcc677a22360",
+    "history.json": "ca5d093abd3e1faa23a5a13db6e4a838544e35ac83462a6445d520bcacee7a62",
+    "train.py": "3a8065c62b7e5ceaa56c6e595d38a751f6d867fb2d5879f9a6bd80a71e5dce6a"
+  }
+}

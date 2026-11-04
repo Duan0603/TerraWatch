@@ -11,6 +11,8 @@ Cập nhật 04/11/2026. Mục tiêu giữ nguyên: dự báo sạt lở trong 2
 
 **Hiện vẫn ở chặng 1/4**, không có phần trăm hoàn thành đáng tin cậy. Dữ liệu nền đã thu thập không đồng nghĩa đã đủ dữ liệu huấn luyện.
 
+**Đã có lượt train thử riêng:** tìm được bảng dữ liệu/mã GRU công bố cho Việt Nam, clone và kiểm tra đủ 2.759 mẫu; triển khai benchmark riêng, train CPU 21 epoch, lưu/nạp checkpoint thành công. Có lệnh chạy CUDA và gói chuyển máy thuê tại [thư mục thử nghiệm](experiments/vietnam_gru_benchmark/README_VI.md). Đây là benchmark hồi cứu, không phải đã hoàn thành chặng train NEXT24H được xác minh. Ngưỡng validation của lượt đầu báo dương toàn bộ test, nên chưa dùng cảnh báo.
+
 Mới nhất: tải được 48 đa giác tác động Nha Trang 2018; 20/207 điểm kho sạt lở nằm trong vùng tác động, gồm 9 điểm có bằng chứng ảnh thay đổi khả dĩ trong khoảng 15 ngày. Chưa xác minh ngày riêng từng điểm, chưa thêm nhãn NEXT24H hoặc âm tính. Xem [báo cáo đối chiếu](PGIS_NHA_TRANG_AUDIT_VI.md).
 
 Đã rà tiếp đủ 9 điểm giao nhau: thực tế thuộc 5 vùng tác động và 3 ô lưới; 2 vùng có thay đổi nhìn thấy dọc vùng tác động, 3 vùng chỉ thấy một phần/dải hẹp ở 10 m. Tất cả vẫn dùng cặp ảnh 14→29/11, chưa xác minh ngày riêng từng điểm. Xem [kết quả rà ưu tiên](PGIS_PRIORITY_REVIEW_VI.md).
