@@ -1,0 +1,14 @@
+{
+  "candidate_rows": 7486,
+  "exact_forecast_days": 23,
+  "all_24_target_hours_covered_once": true,
+  "native_forecast_pixel_totals_checked": 13639,
+  "independent_native_cell_checks": 45,
+  "source_rain_values_preserved": true,
+  "unknown_labels_and_availability_holds_preserved": true,
+  "old_tables_and_unknown_queue_preserved": true,
+  "all_manifest_source_and_output_hashes_verified": true,
+  "native_checks_sha256": "bd2638d40eedc5f6644b8c758962417ed810eddde474288ef69f29aa53cc2e55",
+  "producer_sha256": "fe3b51d1e6016a40760be999f08b8028a32355e123f116f3cbb9e6d80189cf35",
+  "verifier_sha256": "5c4f48255092b88e00ce5b5e48fcd58753a0b31044db95f7ae32e0031cf4a8b9"
+}

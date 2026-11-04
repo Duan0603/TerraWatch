@@ -2,6 +2,8 @@
 
 Đã dựng ngày 04/11/2026 từ raster IMERG và lưới 1 km hiện có. **Đây là bảng đầu vào nghiên cứu đã căn chỉnh mốc giờ; nhãn vẫn UNKNOWN và chưa có dòng đủ điều kiện train NEXT24H.** Không dùng bảng GRU 2.759 mẫu làm nguồn thời gian hoặc ghép theo `su_ID`.
 
+Cập nhật tiếp: đã [bổ sung GFS đúng cửa sổ cho 23 ngày](LOCAL_DAY_GFS_VI.md) vào một bảng mới, ghép được 7.471 ứng viên. Phần thiếu GFS mô tả dưới đây là trạng thái kho tổng ngày UTC ban đầu; bảng mới vẫn giữ riêng và không ghi đè bảng này.
+
 ## Kết quả đã tạo
 
 | Nội dung | Kết quả |
