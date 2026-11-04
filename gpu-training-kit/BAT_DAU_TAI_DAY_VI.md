@@ -2,6 +2,8 @@
 
 Cập nhật 04/11/2026. Đây là trang trạng thái chính, thay cho việc đọc lần lượt các báo cáo theo lịch sử tìm kiếm.
 
+Cập nhật nhãn 05/11/2026: đã [chốt giao thức và tách 449 ô/ngày có bằng chứng dương từ nguồn](LABEL_DECISIONS_VI.md), trong đó 425 đủ độ phủ đầu vào. 7.022 ô/ngày khác vẫn UNKNOWN. Chưa có nhãn âm đủ căn cứ; bảng này không tự trở thành bộ train NEXT24H. Gói dữ liệu 04/11 giữ nguyên, bản cập nhật nhãn bàn giao riêng.
+
 **Đã có mô hình GRU thử nghiệm chạy được. Chưa có bộ nhãn đủ căn cứ để xác nhận mô hình dự báo sạt lở 24 giờ toàn Việt Nam.** GPU không phải phần đang thiếu.
 
 ## Dữ liệu đã thu thập và xử lý

@@ -1,0 +1,10 @@
+{
+  "bundle": "geosentry-label-review-update-20261105.zip",
+  "bytes": 700886,
+  "sha256": "8fb6e87492ca3cef7bb839ab7b3a4450f97e087b42e72893195a57c4318819fc",
+  "files_verified_sha256": 17,
+  "apply_to_snapshot": "geosentry-research-current-20261104.zip",
+  "source_positive_claims_not_verified_labels": true,
+  "verified_negative_labels": 0,
+  "next24h_training_ready": false
+}

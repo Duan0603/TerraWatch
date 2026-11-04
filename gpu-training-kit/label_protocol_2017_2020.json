@@ -1,0 +1,20 @@
+{
+  "protocol_id": "SOURCE_EVIDENCE_LABEL_REVIEW_V1",
+  "review_date": "2026-11-05",
+  "scope_start": "2017-01-01",
+  "scope_end_exclusive": "2021-01-01",
+  "target_clock": "Proposed local Vietnam day 00:00 to next 00:00; issue UTC previous day 17:00",
+  "source_positive_rule": "Audited retrospective candidate inventory=mapped, no audit flags, exactly one source-associated day, linked point-coordinate cell and target date match, exact GFS interval present. The statement is source-attributed evidence, not a verified physical cell/day target.",
+  "source_label_meaning": "1 means a linked published automatic mapped point is attributed by its source inventory to this single day. Blank means no such accepted source-positive association under this rule; never means absence.",
+  "verified_positive_rule": "Accept a binary NEXT24H positive only after adjudicating occurrence day/local timezone, event mechanism and unit assignment/uncertainty. A precise minute or UAV is not mandatory if day and unit are adequately supported.",
+  "verified_negative_rule": "Accept 0 only with documented observation extent, period, method, detection limits and gaps sufficient for this unit/day. No report, no point, clear-looking imagery, a GIS code 0, or another hazard does not establish absence.",
+  "uncertain_day_rule": "Multiday inventory windows remain UNKNOWN for individual daily targets. Never assign their final day or every expanded day as a positive.",
+  "source_quality": "SOURCE_ATTRIBUTED_POSITIVE_UNVERIFIED_DAY_AND_UNIT",
+  "source_day_and_unit_verified": false,
+  "verified_labels_created_by_this_protocol": false,
+  "negative_labels_created_by_this_protocol": false,
+  "automatic_training_export": false,
+  "split_policy": "No train/val/test assignment yet. Keep 12 and 18 October 2020 together for a provisional dependence hold because their 168h histories overlap. Grouping is a constraint, not proof of a single named storm. Do not split individual mapped points randomly.",
+  "unlabeled_policy": "The current evidence-selected UNKNOWN cohort is not a representative background sample. Do not treat it as negatives or assume positive-unlabeled sampling assumptions hold.",
+  "availability_policy": "Coverage does not certify as-issued availability. Preserve missing available_at and all historical availability holds."
+}

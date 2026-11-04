@@ -1,0 +1,12 @@
+{
+  "rows_checked": 7471,
+  "source_positive_units": 449,
+  "source_positive_units_with_complete_coverage": 425,
+  "source_point_cell_day_links_checked": 1590,
+  "verified_labels_created": 0,
+  "negative_labels_created": 0,
+  "unknown_rows": 7022,
+  "october_history_overlap_hours": 24,
+  "all_source_and_output_hashes_match": true,
+  "original_unknown_queue_preserved": true
+}

@@ -421,7 +421,7 @@
     "subsequent_regional_rain_landslide_report_date": "2018-11-25",
     "report": "PUBLISHED_CLOCK_EVIDENCE_VI.md"
   },
-  "last_status_update_local_date": "2026-11-04",
+  "last_status_update_local_date": "2026-11-05",
   "current_status_page": "BAT_DAU_TAI_DAY_VI.md",
   "published_label_benchmark": {
     "trained": true,
@@ -484,5 +484,60 @@
     "training_ready_rows": 0,
     "decision": "Full published Vietnam archive downloaded. These 60 province-level impact reports do not resolve 1 km/day targets. Do not geocode province centroids as failure locations or treat other hazards/absent rows as negatives. The admin shapefile is not landslide geometry. Approved code 0 is retained without inferred semantics.",
     "csv_sha256": "b054a2022fcb531ea46a40f242ad03954bc82a496852507413fb2b7e5f5ff031"
+  },
+  "label_decisions_2017_2020": {
+    "protocol_id": "SOURCE_EVIDENCE_LABEL_REVIEW_V1",
+    "candidate_rows_reviewed_by_rule": 7471,
+    "source_positive_unit_days": 449,
+    "source_positive_with_complete_input_coverage": 425,
+    "source_mapped_point_records": 1590,
+    "source_positive_dates": 4,
+    "remaining_unknown_unit_days": 7022,
+    "verified_next24h_labels_created": 0,
+    "verified_negatives_created": 0,
+    "training_ready_rows": 0,
+    "train_val_test_split_created": false,
+    "day_summary": [
+      {
+        "target_local_date": "2018-08-03",
+        "source_positive_units": 42,
+        "complete_input_coverage": 41,
+        "source_points": 301
+      },
+      {
+        "target_local_date": "2018-11-18",
+        "source_positive_units": 55,
+        "complete_input_coverage": 38,
+        "source_points": 202
+      },
+      {
+        "target_local_date": "2020-10-12",
+        "source_positive_units": 48,
+        "complete_input_coverage": 48,
+        "source_points": 116
+      },
+      {
+        "target_local_date": "2020-10-18",
+        "source_positive_units": 304,
+        "complete_input_coverage": 298,
+        "source_points": 971
+      }
+    ],
+    "decision": "Source-positive evidence separated from UNKNOWN. No automatic binary forecast export. Verified negatives and availability remain missing; no further broad source search performed.",
+    "source_sha256": {
+      "label_protocol_2017_2020.json": "c63be601db4361426381d2719d805024b624cb192f812103b822d0f1950af98d",
+      "data/processed/next24h_local_day_gfs_context/candidate_context_with_gfs.csv": "6933528c19f12f50541b3cf915bc03fe348475faf033514253bb323291aaf442",
+      "data/processed/next24h_local_day_gfs_context/summary.json": "c72a67ae562c7667009693c7f0418890df201180404cbadeb4131acbe82c7b46",
+      "data/processed/next24h_local_day_candidates/parent_window_relations.csv": "624f0c9bf73208b9334831959edad41356beb706e2b8ecd60f89bad32f25eedb",
+      "data/processed/grid_rain_research/window_source_relations.csv": "2d87814559388581436ad89af1746efd9f25cddfc5a97f7e61bf89d736323f6a",
+      "data/processed/label_audit/retrospective_candidates.csv": "10d39c01385d82edb19685eb77f0bb9931802a019cb8d854bb73ffcf745e917b",
+      "data/processed/assessment_grid/point_coordinate_cell_relations.csv": "d844b9283018bd5f9a530ac67929009b1cbd0d3cfa6a5865a77ff5044ec9e24b"
+    },
+    "output_sha256": {
+      "all_label_decisions.csv": "c6bb34a1b1bbde9267b0045762d2d85a6232c4d6c1fa41bc2959a884ee3a0558",
+      "source_positive_cohort.csv": "344120c00e464d88f1653186d275ecf5fada1945c2523b0b87a7f8f6db97ce41",
+      "source_positive_day_summary.csv": "844d195499c29427e4ce9cd895a38a8787572426282378bc85a8681017fc651b",
+      "source_positive_evidence_links.csv": "0154a427a67cee88cdbde8fa04e052abc07e6aa5004dcc926a8eef69aa59276c"
+    }
   }
 }

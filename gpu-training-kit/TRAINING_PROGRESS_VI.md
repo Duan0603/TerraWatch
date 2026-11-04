@@ -2,6 +2,8 @@
 
 Cập nhật 04/11/2026. Mục tiêu giữ nguyên: dự báo sạt lở trong 24 giờ tới trên lãnh thổ Việt Nam.
 
+Cập nhật 05/11: đã [chốt giao thức nhãn 2017–2020](LABEL_DECISIONS_VI.md) trên dữ liệu có sẵn. 449 ô/ngày có bằng chứng mapped một ngày từ nguồn (425 đủ độ phủ đầu vào), 7.022 ô/ngày UNKNOWN; chưa có nhãn âm được quan sát đủ. Giữ nguồn dương chưa xác minh riêng với nhãn NEXT24H, chưa xuất train.csv hoặc chia tập.
+
 | Chặng | Trạng thái | Điều kiện hoàn tất |
 |---|---|---|
 | 1. Xác minh nhãn | **ĐANG LÀM** | Có ca dương xác minh phù hợp ngày/vị trí, ca âm có căn cứ giám sát, đủ sự kiện độc lập để chia tập |
