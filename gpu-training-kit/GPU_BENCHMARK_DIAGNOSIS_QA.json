@@ -1,0 +1,17 @@
+{
+  "bundle": "D:\\SECapstone\\vietnam-gru-benchmark-gpu-v2.zip",
+  "bytes": 219465,
+  "sha256": "1b6ad4d50db6eeb22bfdae5cb262be3816c79bb0dce8483a25a237e7475f55da",
+  "members_verified": 26,
+  "original_model_predictions_and_threshold_unchanged": true,
+  "candidate_evaluation_scope": "VALIDATION_ONLY_TEST_NOT_SCORED",
+  "qa": {
+    "validation_metrics_recomputed": true,
+    "validation_only_no_test_predictions_or_metrics": true,
+    "stale_test_output_guard_rejected_with_exit_2": true,
+    "original_unknown_queue_preserved": true,
+    "validation_csv_round_trip_decisions_match": true
+  },
+  "cuda_tested": false,
+  "next24h_forecast_validated": false
+}

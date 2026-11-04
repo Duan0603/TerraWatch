@@ -141,11 +141,23 @@ def main():
     parser.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto')
     parser.add_argument('--epochs', type=int, default=40)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--omit-fault-distance', action='store_true',
+                        help='Controlled ablation: zero the standardized fault-distance channel in all partitions.')
+    parser.add_argument('--validation-only', action='store_true',
+                        help='Development experiment: never predict or evaluate the test partition.')
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error('--epochs must be positive')
+    if args.validation_only and (args.out / 'test_predictions.csv').exists():
+        parser.error('Validation-only requires an output folder without old test predictions; choose a new --out.')
     args.out.mkdir(parents=True, exist_ok=True)
     arrays, parts, manifest = prepare(args.source_zip, args.out)
+    if args.omit_fault_distance:
+        for rain, static, y in arrays:
+            static[:, STATIC.index('fautltDiME')] = 0
+        manifest['inactive_static_features'] = ['fautltDiME']
+        manifest['ablation'] = 'Standardized fault-distance input set to zero in every partition; source values unchanged.'
+        (args.out / 'data_manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     print(json.dumps(manifest['counts']), flush=True)
     if args.prepare_only:
         return
@@ -190,32 +202,46 @@ def main():
         if epoch-best_epoch >= 8:
             break
     model.load_state_dict(best_state)
-    val, test = predict(tensors[1]), predict(tensors[2])
+    val = predict(tensors[1])
+    test = None if args.validation_only else predict(tensors[2])
     threshold = choose_threshold(arrays[1][2], val)
     # Identical holdout and preprocessing for a simple baseline; test is never used to select the model.
     flat = [np.concatenate((a.reshape(len(a), -1), b), axis=1) for a,b,y in arrays]
     baseline = LogisticRegression(max_iter=2000, class_weight='balanced', random_state=42)
     baseline.fit(flat[0], arrays[0][2])
     baseline_val = baseline.predict_proba(flat[1])[:, 1]
-    baseline_test = baseline.predict_proba(flat[2])[:, 1]
+    baseline_test = None if args.validation_only else baseline.predict_proba(flat[2])[:, 1]
     metrics = {'mode': 'PUBLISHED_LABEL_RETROSPECTIVE_BENCHMARK', 'caution': CAUTION,
         'device': device, 'torch_version': torch.__version__, 'seed': 42,
         'best_epoch_by_validation_ap': best_epoch, 'epochs_completed': len(history),
         'validation': evaluate(arrays[1][2], val, threshold),
-        'test': evaluate(arrays[2][2], test, threshold),
-        'logistic_baseline_test': evaluate(arrays[2][2], baseline_test,
+        'logistic_baseline_validation': evaluate(arrays[1][2], baseline_val,
                                choose_threshold(arrays[1][2], baseline_val)),
+        'evaluation_scope': 'VALIDATION_ONLY_TEST_NOT_SCORED' if args.validation_only else 'VALIDATION_AND_TEST',
+        'inactive_static_features': manifest.get('inactive_static_features', []),
         'verified_next24h_forecast_evaluation': False}
+    if not args.validation_only:
+        metrics['test'] = evaluate(arrays[2][2], test, threshold)
+        metrics['logistic_baseline_test'] = evaluate(arrays[2][2], baseline_test,
+                               choose_threshold(arrays[1][2], baseline_val))
     checkpoint = {'model_state': {k:v.cpu() for k,v in best_state.items()},
                   'data_manifest': manifest, 'threshold_from_validation': threshold,
                   'mode': metrics['mode']}
     torch.save(checkpoint, args.out / 'gru_benchmark.pt')
     model.load_state_dict(torch.load(args.out / 'gru_benchmark.pt', map_location=device, weights_only=True)['model_state'])
-    assert np.allclose(predict(tensors[2]), test), 'Checkpoint round-trip mismatch'
-    prediction = parts[2][['source_row', 'su_ID', 'inventory', 'eventDate', 'landslide']].copy()
-    prediction['gru_score'] = test
-    prediction['logistic_score'] = baseline_test
-    prediction.to_csv(args.out / 'test_predictions.csv', index=False)
+    assert np.allclose(predict(tensors[1]), val), 'Checkpoint round-trip mismatch'
+    prediction = parts[1][['source_row', 'su_ID', 'inventory', 'eventDate', 'landslide']].copy()
+    prediction['gru_score'] = val.astype(np.float64)
+    prediction['logistic_score'] = baseline_val
+    prediction['gru_predicted_label'] = (val >= threshold).astype(np.int8)
+    prediction.to_csv(args.out / 'validation_predictions.csv', index=False)
+    if not args.validation_only:
+        assert np.allclose(predict(tensors[2]), test), 'Test checkpoint round-trip mismatch'
+        prediction = parts[2][['source_row', 'su_ID', 'inventory', 'eventDate', 'landslide']].copy()
+        prediction['gru_score'] = test.astype(np.float64)
+        prediction['logistic_score'] = baseline_test
+        prediction['gru_predicted_label'] = (test >= threshold).astype(np.int8)
+        prediction.to_csv(args.out / 'test_predictions.csv', index=False)
     (args.out / 'history.json').write_text(json.dumps(history, indent=2), encoding='utf-8')
     (args.out / 'metrics.json').write_text(json.dumps(metrics, indent=2), encoding='utf-8')
     print(json.dumps(metrics, indent=2), flush=True)

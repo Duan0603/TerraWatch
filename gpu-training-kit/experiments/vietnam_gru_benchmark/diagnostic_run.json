@@ -1,0 +1,115 @@
+{
+  "original_run_frozen": true,
+  "original_run_sha256": {
+    "gru_benchmark.pt": "efc23c222d5a642b08f62f13cf99626be04540557f5e05305b850904f5f56ec0",
+    "metrics.json": "1f80b979a1960382ee4b3e530d59629742634cfd9a19b0471a379722117ba2b6",
+    "data_manifest.json": "f01e3f31edd26f54dd57e7c8932117182a174a6d9defac4d794bd991d64999b6",
+    "split_manifest.csv": "135c1c694b030b9e8b3605cf79111997ebb2ebc6da42d48784a503654dbac429",
+    "test_predictions.csv": "00ede82abb87c812175e053c13e80b46495e260efaccd3821c71bcc677a22360"
+  },
+  "original_validation_threshold": 0.0009755395585671067,
+  "original_validation_f1": 0.7287157287157288,
+  "always_positive_validation_f1": 0.7255747126436781,
+  "controlled_ablation_validation_metrics": {
+    "mode": "PUBLISHED_LABEL_RETROSPECTIVE_BENCHMARK",
+    "caution": "Published author labels and retrospective rainfall windows; occurrence dates may represent multi-day inventories, zero labels are not independently monitored negatives. No coordinates/as-issued input times supplied in this matrix. Results do not establish NEXT24H forecast skill or nationwide Vietnam performance.",
+    "device": "cpu",
+    "torch_version": "2.15.0+cpu",
+    "seed": 42,
+    "best_epoch_by_validation_ap": 14,
+    "epochs_completed": 22,
+    "validation": {
+      "average_precision": 0.6287482226308644,
+      "roc_auc": 0.5650562438442797,
+      "prevalence": 0.569334864616394,
+      "predicted_positive_fraction": 0.992108229988726,
+      "false_positive_rate": 0.981675392670157,
+      "threshold": 0.07727184146642685,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          7,
+          375
+        ],
+        [
+          0,
+          505
+        ]
+      ],
+      "precision": 0.5738636363636364,
+      "recall": 1.0
+    },
+    "logistic_baseline_validation": {
+      "average_precision": 0.55764957477483,
+      "roc_auc": 0.5060909232284485,
+      "prevalence": 0.569334864616394,
+      "predicted_positive_fraction": 1.0,
+      "false_positive_rate": 1.0,
+      "threshold": 1.1713159437931608e-05,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          0,
+          382
+        ],
+        [
+          0,
+          505
+        ]
+      ],
+      "precision": 0.5693348365276212,
+      "recall": 1.0
+    },
+    "evaluation_scope": "VALIDATION_ONLY_TEST_NOT_SCORED",
+    "inactive_static_features": [
+      "fautltDiME"
+    ],
+    "verified_next24h_forecast_evaluation": false
+  },
+  "controlled_ablation_sha256": {
+    "metrics.json": "82e5c36e37e520e0fdad08ed4b3e8bb11b9b83ca0c8a33d5e26485e1f179e3fb",
+    "data_manifest.json": "d8401f12400121d5177730f96b5b20a4aad824ff1e769fa043d3d544dd71c4b8",
+    "validation_predictions.csv": "d004358709610c21bd059204fe535c39c8cb132adf63feffc6600a82b4ff3316",
+    "gru_benchmark.pt": "6f36ec334ca9a027ab5ae5a78d57177d734faa20b61ac3bce0a43642d5961827"
+  },
+  "validation_tradeoffs": [
+    {
+      "validation_source_zero_alarm_limit": 0.1,
+      "candidate_threshold": 0.7561894655227661,
+      "source_zero_alarm_rate": 0.09947643979057591,
+      "recall_source_positives": 0.13465346534653466,
+      "overall_alarm_fraction": 0.11950394588500564,
+      "chosen_for_deployment": false
+    },
+    {
+      "validation_source_zero_alarm_limit": 0.2,
+      "candidate_threshold": 0.670934796333313,
+      "source_zero_alarm_rate": 0.193717277486911,
+      "recall_source_positives": 0.2851485148514851,
+      "overall_alarm_fraction": 0.24577226606538896,
+      "chosen_for_deployment": false
+    },
+    {
+      "validation_source_zero_alarm_limit": 0.3,
+      "candidate_threshold": 0.6010851860046387,
+      "source_zero_alarm_rate": 0.29581151832460734,
+      "recall_source_positives": 0.3900990099009901,
+      "overall_alarm_fraction": 0.34949267192784667,
+      "chosen_for_deployment": false
+    }
+  ],
+  "qa": {
+    "validation_metrics_recomputed": true,
+    "validation_only_no_test_predictions_or_metrics": true,
+    "stale_test_output_guard_rejected_with_exit_2": true,
+    "original_unknown_queue_preserved": true,
+    "validation_csv_round_trip_decisions_match": true
+  },
+  "diagnostic_output_sha256": {
+    "diagnosis.json": "8a94bdffa2c3c63d237e6e096e9f9eb33b6967052e90abbb5bcf7d12b5d75f30",
+    "diagnosis.png": "99c2921ef5696611da6031b24a05d2e7521619be1b01ee02f8cbf953ccd6d4b7",
+    "fault_distance_sensitivity.csv": "fdc907e650d59d727efe40b624265493dc0763c5e8499b8777bd8cce18ed604c",
+    "feature_shift.csv": "f6b0f0e7398f16b8b02aceb689dfd5b20db5fc643a1f32a2d08d19a9b4b9e989",
+    "inventory_diagnostics.csv": "41b794b88efe15907619349f82aed7d44847bfc94dce3ee85a8e87b5e2e19700",
+    "train_validation_scores.csv": "0b6c2d7d4a6a3ed3dcd53f261483c0483c285376226fbb104ef45756d8ad6797",
+    "validation_tradeoffs.csv": "614f6836db7860924e6c534768c9c43fa302c70c12a6d10414c143ef6e2f2c47"
+  }
+}

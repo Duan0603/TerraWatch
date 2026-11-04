@@ -1,5 +1,7 @@
 # GRU thử nghiệm trên dữ liệu công bố tại Việt Nam
 
+Cập nhật: đã [chẩn đoán ngưỡng và thử bỏ một đặc trưng trên validation](DIAGNOSIS_VI.md). Kết quả cho thấy chưa thể khắc phục báo động tràn lan chỉ bằng thao tác đó.
+
 Đã chạy được lượt train đầu tiên. Đây là **benchmark hồi cứu theo nhãn tác giả**, chưa phải mô hình dự báo trước 24 giờ hay mô hình phủ toàn Việt Nam. Mục tiêu NEXT24H của dự án chính được giữ nguyên.
 
 ## Nguồn và những gì đã có
