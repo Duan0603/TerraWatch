@@ -13,4 +13,6 @@ Cập nhật 04/11/2026. Mục tiêu giữ nguyên: dự báo sạt lở trong 2
 
 Mới nhất: tải được 48 đa giác tác động Nha Trang 2018; 20/207 điểm kho sạt lở nằm trong vùng tác động, gồm 9 điểm có bằng chứng ảnh thay đổi khả dĩ trong khoảng 15 ngày. Chưa xác minh ngày riêng từng điểm, chưa thêm nhãn NEXT24H hoặc âm tính. Xem [báo cáo đối chiếu](PGIS_NHA_TRANG_AUDIT_VI.md).
 
-Bước tiếp theo cụ thể: ưu tiên rà 9 điểm giao nhau bằng ảnh trước/sau gần sự kiện và nguồn thời gian; tiếp tục bổ sung các sự kiện độc lập cùng ca âm có giám sát. Chỉ chuyển sang chặng 2 khi có bộ nhãn đủ căn cứ và thiết kế chia tập khả thi; chưa hẹn ngày train khi cổng này chưa đạt.
+Đã rà tiếp đủ 9 điểm giao nhau: thực tế thuộc 5 vùng tác động và 3 ô lưới; 2 vùng có thay đổi nhìn thấy dọc vùng tác động, 3 vùng chỉ thấy một phần/dải hẹp ở 10 m. Tất cả vẫn dùng cặp ảnh 14→29/11, chưa xác minh ngày riêng từng điểm. Xem [kết quả rà ưu tiên](PGIS_PRIORITY_REVIEW_VI.md).
+
+Bước tiếp theo cụ thể: tìm ảnh gần 18–21/11 hoặc tài liệu định vị/ngày riêng từng vùng, tiếp tục bổ sung sự kiện độc lập và ca âm có giám sát. Chỉ chuyển sang chặng 2 khi có bộ nhãn đủ căn cứ và thiết kế chia tập khả thi; chưa hẹn ngày train khi cổng này chưa đạt.

@@ -1,0 +1,37 @@
+{
+  "review_date_local": "2026-11-04",
+  "review_method": "Assistant visual screening of all five generated native-10m Sentinel-2 panels, before/after unannotated and after with public source boundaries. Screening is not expert field validation.",
+  "before_day": "2018-11-14",
+  "after_day": "2018-11-29",
+  "assessments": {
+    "16": {
+      "panel_sha256": "539b1dfa272e3c2eff70967001812859a392b3471b00bb5696a7036900708c6f",
+      "status": "VISIBLE_CHANGE_ALONG_SOURCE_IMPACT",
+      "note": "New light-brown exposure is visible along portions of the mapped corridor and near pin 81. The narrower branch near 175 is less distinct. The bright northern background and dark southern area limit interpretation of the entire polygon. Neither full polygon nor initiation boundary is verified."
+    },
+    "19": {
+      "panel_sha256": "91352df07a9e1d7ff6e8e4ba322666f067b7b2607529e101a9adf1455ff5242a",
+      "status": "VISIBLE_CHANGE_ALONG_SOURCE_IMPACT",
+      "note": "Several new brown corridors and patches follow portions of the public impact polygon, including the vicinity of pin 72 and the corridor toward 67. Visual agreement supports correspondence at impact-corridor scale, not a unique initiation point or failure time."
+    },
+    "20": {
+      "panel_sha256": "332e33d43f99d4f3ced9bf9d0a6da36fd4dfc73c047d67e3990c46b0b24658a1",
+      "status": "PARTIAL_OR_NARROW_CHANGE_AT_10M",
+      "note": "A subdued brown area after the event partly overlaps the mapped impact and nearby pins. Its exact outline and separate failures at pins 80, 159 and 176 cannot be resolved reliably at 10 m. The three pins must not be counted as three verified independent failures."
+    },
+    "21": {
+      "panel_sha256": "77c30e6aacd71300e8db7263e7015b408e6917dcc4798ad00ea728ad72f472b8",
+      "status": "PARTIAL_OR_NARROW_CHANGE_AT_10M",
+      "note": "The narrow mapped strip near pin 71 has weak brown change in the after image. Stronger exposed areas elsewhere in the panel are outside this source polygon and cannot establish this particular strip's cause, full extent or day."
+    },
+    "22": {
+      "panel_sha256": "c9c6b1f9ca7c28b133eba471c5b4d3069688bceef42543010bb91637d462bc30",
+      "status": "PARTIAL_OR_NARROW_CHANGE_AT_10M",
+      "note": "A narrow brown corridor is partly apparent after the event within the source boundary near pin 65. Few pixels define its width; initiation, impact extent and exact correspondence remain unresolved at native resolution."
+    }
+  },
+  "individual_occurrence_day_verified": false,
+  "binary_label": null,
+  "training_ready": false,
+  "verified_negative": false
+}
