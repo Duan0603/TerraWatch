@@ -1,0 +1,10 @@
+{
+  "data/raw/nha_trang_mapping_leads/pgis_nha_trang_20181121.html": "1dd81da410c78536702f2f64673b2d82845665d5e38dada995b0cd984e4eb37c",
+  "data/raw/nha_trang_mapping_leads/giscloud_map.json": "c5bf10d2cfb4f34617df9abc20159a28feba4e5871bf72a13c3e0264d84fe08c",
+  "data/raw/nha_trang_mapping_leads/giscloud_layers.json": "b1ca0ab8ae73429b9b670a9b18253c35528c1fe64737191aaf1dbfe24425bb05",
+  "data/raw/nha_trang_mapping_leads/damages_features_wgs84.json": "9d22d4059ca9bf3f44c629f82eebde04170741e1633b7f656bfabc343f6c0090",
+  "data/raw/nha_trang_mapping_leads/damages_features_receipt.json": "b9786556a08ba4e3dadfae2b85d3a22aaee33b61287f9d56b7f13c51fc9c4a47",
+  "data/processed/nha_trang_point_review/screened_points.geojson": "375b78e77c83e5f0cbe740cdd653bb45bee93a29eb28b27e67bc1c43318db26c",
+  "data/processed/nha_trang_temporal_review/reviewed_temporal_candidates.csv": "a4631e002f1b0f296d30680b400fa9f1eb00d2f7c0056ce3ea8a8365a30073bc",
+  "data/processed/non_event_review/review_queue.csv": "7d72827ef01a0e94646fd9f1da74755dcc3502ccf22925af1769f2b9e5e00af1"
+}
