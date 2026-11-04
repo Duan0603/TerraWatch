@@ -384,5 +384,24 @@
     "verified_negative_labels_created": 0,
     "regression_tests_passed": 98,
     "original_unknown_review_queue_unchanged": true
+  },
+  "nha_trang_temporal_review": {
+    "reviewed_candidates": 88,
+    "temporal_status_counts": {
+      "RETAIN_BROAD_IMAGE_INTERVAL": 19,
+      "HOLD_NEARER_IMAGE_INTERPRETATION": 12,
+      "POSSIBLE_APPEARANCE_INTERVAL_15D": 54,
+      "HOLD_NEARER_PAIR_SCL": 3
+    },
+    "possible_15day_transition_cells": 16,
+    "nearest_eligible_side_selections_independently_checked": 173,
+    "exact_24h_occurrence_windows_verified": 0,
+    "verified_negative_labels_created": 0,
+    "training_labels_created": 0,
+    "training_ready": false,
+    "new_rgb_crops": 2,
+    "report": "NHA_TRANG_TEMPORAL_REVIEW_VI.md",
+    "supplemental_ait_product_type": "FLOOD_POLYGONS_NOT_LANDSLIDE_ABSENCE",
+    "jaxa_jpegs_downloaded": 2
   }
 }
