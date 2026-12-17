@@ -4,7 +4,7 @@ baseline_commit: c4c0171
 
 # Story 4.47: Forecast jobs that run, retry and notify correctly
 
-Status: review
+Status: done
 
 <!-- Follow-up to Story 4.1: its AC1–AC3 are not met in practice. Source: _bmad-output/planning-artifacts/members/thuan-backend/epics.md#Story 4.47 -->
 
@@ -60,6 +60,16 @@ so that forecasts arrive in seconds rather than after the 5-minute recovery poll
 
 - [x] **T7. (User decision 2026-12-18, folded in) An unavailable AI answer is not announced** (AC: 3)
   - [x] `executeJob` returns before `HAZARD_FORECAST_READY` unless the run is `COMPLETED`; `ForecastJobLifecycleApiTest.anUnavailableAiAnswerDoesNotAnnounceAReadyForecast` is no longer `@Disabled`, and the unit test asserts no event either.
+
+### Review Findings
+
+- [x] [Review][Patch] An AI answer `{"availability":"unavailable"}` without `unavailability_reason` stays `COMPLETED` and is still announced as `HAZARD_FORECAST_READY`; guard the publish on availability too (T7 intent) [services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java:168]
+- [x] [Review][Patch] Javadoc does not warn callers that both methods must not run inside a caller's transaction (spec T1); a future transactional caller would silently bring back the AC3 bug [services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java:46,102]
+- [x] [Review][Patch] Ponytail: the two near-identical `doAnswer` stubs can be one `publishEvent(anyString(), anyMap())` stub prefixed with the event type [services/core-api/src/test/java/vn/terrawatch/core/controller/ForecastJobCommitApiTest.java:68]
+- [x] [Review][Patch] Ponytail: `ConcurrentHashMap.newKeySet()` is not needed, `unit()` only runs on the test thread; use `new HashSet<>()` [services/core-api/src/test/java/vn/terrawatch/core/controller/ForecastJobCommitApiTest.java:41]
+- [x] [Review][Defer] The try/catch around both `events.publishEvent` calls is dead: `EventPublisher.publishEvent` already catches every exception [services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java:81,172] — deferred, pre-existing
+- [x] [Review][Defer] The result `repo.save(run)` merges the whole detached entity, so a change made to the row during the AI call (e.g. deactivation) would be overwritten; no `@Version` [services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java:165] — deferred, pre-existing
+- [x] [Review][Defer] The log line says `COMPLETED` for runs that ended `UNAVAILABLE` [services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java:166] — deferred, pre-existing
 
 ## Dev Notes
 
@@ -156,3 +166,4 @@ Claude Opus 5.5 (claude-opus-5-5)
 
 - 2026-12-18: Story created (ready-for-dev).
 - 2026-12-18: Implemented T1–T7; forecast jobs commit per step, start at once, retry bounded, announce only committed completed runs. Status → review.
+- 2026-12-18: Code review (BMAD + Ponytail): 4 patches applied (unavailable-without-reason not announced + unit test, caller-transaction Javadoc, one publish stub, plain HashSet), 3 deferred to deferred-work.md, 3 dismissed. Status → done.

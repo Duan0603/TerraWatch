@@ -14,3 +14,9 @@
 - [x] [Review][Defer] Trailing-slash-less prefix locations (`monitoring-areas`, `community-reports`, `notifications`, `diagnostic`, `landslides`) match by raw string prefix, not path segment — e.g. a hypothetical `/api/v1/notificationsFoo` would be wrongly captured. Pre-existing pattern (already true of `/api/v1/landslides`); no real route collides with this today.
 - [x] [Review][Defer] New `location ~ ^/api/v1/core/(.*)$` regex alias [`gateway/nginx.conf`]: doesn't match bare `/api/v1/core` (no trailing slash, falls to SPA fallback); matches against nginx's decoded `$uri` so an encoded `%2F` could reshape `$1` unexpectedly; doesn't normalize a double slash before `proxy_pass`. Low-practical-risk nginx-mechanics edge cases against a Spring Boot backend, not reachable by any real client path today.
 - [x] [Review][Defer] `/api/v1/tiles/0/0/0.pbf` has no matching GIS handler (gis-service only implements `/api/v1/gis/mvt/{z}/{x}/{y}.pbf`) — pre-existing backend gap, already observed and documented by Story 1.3's own dev agent as explicitly out of that story's scope.
+
+## Deferred from: code review of 4-47-forecast-job-execution-correctness (2026-12-18)
+
+- The try/catch around both `events.publishEvent` calls in `ForecastJobService` is dead code: `EventPublisher.publishEvent` already catches every exception. Removing it also means dropping the unit tests that mock a throwing publisher.
+- `ForecastJobService.executeJob` saves the result by merging the whole detached entity; a change made to the row during the AI call (e.g. deactivation) is overwritten. There is no `@Version` on `ForecastRun`.
+- `ForecastJobService.executeJob` logs `Job … COMPLETED` even when the run ended `UNAVAILABLE`.
