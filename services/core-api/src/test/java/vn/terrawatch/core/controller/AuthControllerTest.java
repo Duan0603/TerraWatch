@@ -341,8 +341,8 @@ class AuthControllerTest {
 
     @Test
     void broadcastIsRestrictedToAdminRole() throws Exception {
-        Map<String, String> alert = Map.of("eventId", "auth-regression", "riskLevel", "high",
-            "message", "test", "targetArea", "test");
+        Map<String, Object> alert = Map.of("eventId", "auth-regression", "riskLevel", "high",
+            "message", "test", "areaId", -1); // no such area: an admin gets past authorization and is answered 404
 
         postJson("/notifications/broadcast", alert).andExpect(status().isUnauthorized());
 
@@ -359,7 +359,7 @@ class AuthControllerTest {
         mvc.perform(post("/api/v1/notifications/broadcast").contentType(MediaType.APPLICATION_JSON)
             .content(json.writeValueAsString(alert))
             .header("Authorization", "Bearer " + tokens.generateToken(admin)))
-            .andExpect(status().isOk());
+            .andExpect(status().isNotFound());
     }
 
     @Test
