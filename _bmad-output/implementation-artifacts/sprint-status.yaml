@@ -78,7 +78,7 @@ development_status:
   4-42-webgis-citizen-alert-subscriptions: review
   4-43-citizen-today-status-and-profile: review
   4-44-phone-otp-via-own-sms: review
-  4-45-sms-honest-content-and-demo-phone: ready-for-dev
+  4-45-sms-honest-content-and-demo-phone: review
   epic-4-retrospective: optional
 
   epic-5: backlog

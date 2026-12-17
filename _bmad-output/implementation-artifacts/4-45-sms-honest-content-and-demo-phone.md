@@ -1,6 +1,10 @@
+---
+baseline_commit: d94310c
+---
+
 # Story 4.45: Honest SMS content and demo-data privacy
 
-Status: ready-for-dev
+Status: review
 
 **Owner:** Thuận · **Priority:** P0, blocks closing Story 4.39 · **Branch:** `fix/thuan/sms-real-content-and-demo-phone`
 
@@ -13,7 +17,7 @@ so that I understand the danger and know whom to call. No real person's phone nu
 ## Acceptance Criteria
 
 1. **AC1 — No disguised SMS:** a live eSMS send carries the alert text itself. The "Xe … den nhan xe" carrier-template rewrite (`EsmsSender.toCarrierTemplate`) never reaches a live send. The default eSMS brandname is empty, everywhere a default is declared (eSMS fixed number, `SmsType 8`, free text). The test brandname `Baotrixemay` is documented as sandbox-only.
-2. **AC2 — No personal phone in shared data:** a new migration `V19` (byte-identical in both migration folders) sets the demo citizen `33333333-3333-3333-3333-333333333333` to a fictitious number. `database/seed.sql`, `SmsBroadcastApiTest`, `docs/test-cases/test-conditions.csv` and the 4.39 story file no longer contain `0854346968` in any form. `V15` is the only exception: an applied Flyway migration cannot be edited without a checksum failure. A real test number comes only from `.env` or manual entry.
+2. **AC2 — No personal phone in shared data:** a new migration `V19` (byte-identical in both migration folders) sets the demo citizen `33333333-3333-3333-3333-333333333333` to a fictitious number. `database/seed.sql`, `SmsBroadcastApiTest`, `docs/test-cases/test-conditions.csv` and the 4.39 story file no longer contain the personal number set by `V15` (line 18), in any form. `V15` is the only exception: an applied Flyway migration cannot be edited without a checksum failure. A real test number comes only from `.env` or manual entry.
 3. **AC3 — Hotline always survives:** when an SMS body would exceed 160 characters, the area name is shortened, never the hotline. `SMS_HOTLINE` reaches the recipient unchanged with every provider (eSMS, Twilio, SMS Gateway).
 4. **AC4 — Tests:** unit tests cover SMS body building, the 160-character fit keeping the hotline, `normalizeE164`, `normalizeLocal`, and the fact that no provider rewrites the body (any brandname, sandbox or live).
 5. **AC5 — Honest record for 4.39:** the 4.39 completion notes state what actually happened on 2026-11-11, instead of "live-tested with real SMS delivery":
@@ -24,29 +28,29 @@ so that I understand the danger and know whom to call. No real person's phone nu
 
 ## Tasks / Subtasks
 
-- [ ] **T1 — Delete the carrier template (AC1)**
-  - [ ] `EsmsSender.send`: send `body` unchanged. Delete `toCarrierTemplate`, `PATTERN_AREA`, `PATTERN_RISK`, the stale Javadoc above `fixedNumber`, and the now-unused `Pattern`/`Matcher` imports.
-  - [ ] Empty default brandname in all three places: `SmsConfig` (`${esms.brandname:}`), `application.yml` (`${ESMS_BRANDNAME:}`), `docker-compose.yml:63` (`${ESMS_BRANDNAME-${SMS_BRANDNAME:-}}`; keep `-`, not `:-`, so a value that is set but empty still means fixed number).
-  - [ ] `.env.example:42`: rewrite the comment so `Baotrixemay` is described as sandbox-only. Live sends with it are rejected by carriers (error 146).
-- [ ] **T2 — Fit the area, keep the hotline (AC3)**
-  - [ ] `TwilioSmsSender.smsBody`: build the text; if it is longer than 160, shorten `area` by the overflow and rebuild. Keep the existing `Math`/`String` style; no new class.
-  - [ ] Keep a final hard cap at 160 only as a guard for an absurd hotline (`shortcut:` comment).
-- [ ] **T3 — V19 migration (AC2)**
-  - [ ] Add `V19__anonymize_demo_citizen_phone.sql` to `services/core-api/src/main/resources/db/migration/` **and** `database/migrations/` (identical bytes, LF):
+- [x] **T1 — Delete the carrier template (AC1)**
+  - [x] `EsmsSender.send`: send `body` unchanged. Delete `toCarrierTemplate`, `PATTERN_AREA`, `PATTERN_RISK`, the stale Javadoc above `fixedNumber`, and the now-unused `Pattern`/`Matcher` imports.
+  - [x] Empty default brandname in all three places: `SmsConfig` (`${esms.brandname:}`), `application.yml` (`${ESMS_BRANDNAME:}`), `docker-compose.yml:63` (`${ESMS_BRANDNAME-${SMS_BRANDNAME:-}}`; keep `-`, not `:-`, so a value that is set but empty still means fixed number).
+  - [x] `.env.example:42`: rewrite the comment so `Baotrixemay` is described as sandbox-only. Live sends with it are rejected by carriers (error 146).
+- [x] **T2 — Fit the area, keep the hotline (AC3)**
+  - [x] `TwilioSmsSender.smsBody`: build the text; if it is longer than 160, shorten `area` by the overflow and rebuild. Keep the existing `Math`/`String` style; no new class.
+  - [x] Keep a final hard cap at 160 only as a guard for an absurd hotline (`shortcut:` comment).
+- [x] **T3 — V19 migration (AC2)**
+  - [x] Add `V19__anonymize_demo_citizen_phone.sql` to `services/core-api/src/main/resources/db/migration/` **and** `database/migrations/` (identical bytes, LF):
     `UPDATE core_schema.users SET phone_number = '0900000000' WHERE user_id = '33333333-3333-3333-3333-333333333333';`
-  - [ ] Do not add a `WHERE phone_number = '<old>'` clause, because it would put the personal number back into the repo.
-- [ ] **T4 — Scrub the number (AC2)**: replace it with `0900000000` (or `+84900000000` where the text shows E.164) in:
-  - [ ] `database/seed.sql:14`
-  - [ ] `services/core-api/src/test/java/vn/terrawatch/core/controller/SmsBroadcastApiTest.java:91`
-  - [ ] `docs/test-cases/test-conditions.csv:2957` (AC-BRD-011 quotes 4.39 AC8)
-  - [ ] `_bmad-output/implementation-artifacts/4-39-core-multi-phase-sms-alert-system.md` lines 20, 28, 83, 96, 143, 218, 221
-  - [ ] Verify: `git grep -nE "0?854346968"` lists only `V15__multi_phase_sms_broadcast.sql`.
-- [ ] **T5 — Tests (AC4)**
-  - [ ] `EsmsSenderTest`: replace `liveBaotrixemayBrandnameRewritesTheBodyIntoTheCarrierTemplate` with one test asserting `Content == body` for `{"Baotrixemay", "RealBrand", ""}` × `{sandbox, live}`. Delete the `toCarrierTemplate` assertions (around lines 200-212).
-  - [ ] `TwilioSmsSenderTest.templatesAreAsciiAtMost160CharsAndPerPhase`: the long-area case currently asserts `endsWith("...")`. Change it to: length ≤ 160 **and** ends with the hotline for every phase. Add one case with a long hotline such as `"1900 1234 5678"`.
-  - [ ] `normalizeE164` (`TwilioSmsSenderTest.e164Normalisation`) and `normalizeLocal` (`EsmsSenderTest`) are already covered. Do not duplicate them; only extend them if T2 changes their callers.
-- [ ] **T6 — 4.39 record (AC5)**: rewrite completion notes lines 218 and 221 with the delivery table above. Remove the "CSKH brandname `Baotrixemay`" claim on line 220, or mark it as test-only.
-- [ ] **T7 — Verify**: `mvn -B test` (the whole core-api suite, including `MigrationDirectoriesInSyncTest`, `BroadcastBoundaryApiTest`, `SmsGateSenderTest`). Start core-api against the local DB and confirm Flyway applies V19 and nothing else.
+  - [x] Do not add a `WHERE phone_number = '<old>'` clause, because it would put the personal number back into the repo.
+- [x] **T4 — Scrub the number (AC2)**: replace it with `0900000000` (or `+84900000000` where the text shows E.164) in:
+  - [x] `database/seed.sql:14`
+  - [x] `services/core-api/src/test/java/vn/terrawatch/core/controller/SmsBroadcastApiTest.java:91`
+  - [x] `docs/test-cases/test-conditions.csv:2957` (AC-BRD-011 quotes 4.39 AC8)
+  - [x] `_bmad-output/implementation-artifacts/4-39-core-multi-phase-sms-alert-system.md` lines 20, 28, 83, 96, 143, 218, 221
+  - [x] Verify: a repo-wide search for the number in `V15` line 18 lists only `V15__multi_phase_sms_broadcast.sql`.
+- [x] **T5 — Tests (AC4)**
+  - [x] `EsmsSenderTest`: replace `liveBaotrixemayBrandnameRewritesTheBodyIntoTheCarrierTemplate` with one test asserting `Content == body` for `{"Baotrixemay", "RealBrand", ""}` × `{sandbox, live}`. Delete the `toCarrierTemplate` assertions (around lines 200-212).
+  - [x] `TwilioSmsSenderTest.templatesAreAsciiAtMost160CharsAndPerPhase`: the long-area case currently asserts `endsWith("...")`. Change it to: length ≤ 160 **and** ends with the hotline for every phase. Add one case with a long hotline such as `"1900 1234 5678"`.
+  - [x] `normalizeE164` (`TwilioSmsSenderTest.e164Normalisation`) and `normalizeLocal` (`EsmsSenderTest`) are already covered. Do not duplicate them; only extend them if T2 changes their callers.
+- [x] **T6 — 4.39 record (AC5)**: rewrite completion notes lines 218 and 221 with the delivery table above. Remove the "CSKH brandname `Baotrixemay`" claim on line 220, or mark it as test-only.
+- [x] **T7 — Verify**: `mvn -B test` (the whole core-api suite, including `MigrationDirectoriesInSyncTest`, `BroadcastBoundaryApiTest`, `SmsGateSenderTest`). Start core-api against the local DB and confirm Flyway applies V19 and nothing else.
 
 ## Dev Notes
 
@@ -95,10 +99,43 @@ so that I understand the danger and know whom to call. No real person's phone nu
 
 ### Agent Model Used
 
+Claude Opus 5.5 (Claude Code); the T4 number scrub was delegated to Antigravity CLI (`agy`) with write access limited to the 4 listed files and no shell commands, then verified by hand.
+
 ### Debug Log References
+
+- RED: `EsmsSenderTest.theAlertTextIsNeverRewrittenWhateverTheBrandnameOrMode` failed with the "Xe … den nhan xe" body; `TwilioSmsSenderTest.templatesAreAsciiAtMost160CharsAndPerPhase` failed because the hotline was cut. Both are GREEN after T1/T2.
+- Full suite (Maven in Docker, test DB `auth_story_1_1_test`): 2001 tests, 0 failures. 3 errors were environmental: `MigrationDirectoriesInSyncTest` could not see `../../database` because only `core-api` was mounted, and `AuthorizationMatrixTest` hit "too many clients" in Postgres. Rerun with the whole repo mounted: both pass (266 + 4 tests, the 2 pre-existing `@Disabled` cases skipped).
+- Local DB: `docker compose up -d --build core-api` applied V16–V19. The demo citizen now holds `0900000000`, and Flyway is at v19.
 
 ### Completion Notes List
 
 - Story context created 2026-12-17 from a code review of `main` @ `6a3feab` and the local DB.
+- AC1: `EsmsSender` sends the body as written. `toCarrierTemplate`, its regexes and its imports are deleted (≈45 lines). The default brandname is empty in `SmsConfig`, `application.yml` and `docker-compose.yml`; `.env.example` marks `Baotrixemay` as sandbox-only.
+- AC2: `V19__anonymize_demo_citizen_phone.sql` is identical in both migration folders. The number is gone from the repo except in `V15` (immutable) and git history.
+- AC3: `smsBody` shortens the area by the overflow and rebuilds the text. A hard 160 cap remains only for an absurd hotline (`shortcut:` comment).
+- AC4: one matrix test (4 brandnames × sandbox/live) replaces the two rewrite tests and the template-edge test. The long-area case now checks every phase × 2 hotlines. `normalizeE164` and `normalizeLocal` were already covered and are unchanged.
+- AC5: the 4.39 completion notes now show the real delivery table from `alert_deliveries`.
 
 ### File List
+
+- `services/core-api/src/main/java/vn/terrawatch/core/client/EsmsSender.java` (modified)
+- `services/core-api/src/main/java/vn/terrawatch/core/client/TwilioSmsSender.java` (modified)
+- `services/core-api/src/main/java/vn/terrawatch/core/config/SmsConfig.java` (modified)
+- `services/core-api/src/main/resources/application.yml` (modified)
+- `services/core-api/src/main/resources/db/migration/V19__anonymize_demo_citizen_phone.sql` (new)
+- `database/migrations/V19__anonymize_demo_citizen_phone.sql` (new)
+- `database/seed.sql` (modified)
+- `docker-compose.yml` (modified)
+- `.env.example` (modified)
+- `services/core-api/src/test/java/vn/terrawatch/core/client/EsmsSenderTest.java` (modified)
+- `services/core-api/src/test/java/vn/terrawatch/core/client/TwilioSmsSenderTest.java` (modified)
+- `services/core-api/src/test/java/vn/terrawatch/core/controller/SmsBroadcastApiTest.java` (modified)
+- `docs/test-cases/test-conditions.csv` (modified)
+- `_bmad-output/implementation-artifacts/4-39-core-multi-phase-sms-alert-system.md` (modified)
+- `_bmad-output/implementation-artifacts/4-45-sms-honest-content-and-demo-phone.md` (modified)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` (modified)
+
+### Change Log
+
+- 2026-12-17: Implemented AC1–AC5; status → review.
+- 2026-12-17: AC2 text and the T4 verify step no longer quote the personal number. This is an exception to the dev-story rule of not editing ACs, because the spec itself must not leak what the story removes.
