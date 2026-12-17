@@ -1,6 +1,10 @@
+---
+baseline_commit: 08fd164
+---
+
 # Story 4.49: Exact broadcast targeting
 
-Status: ready-for-dev
+Status: review
 
 <!-- Follow-up to Story 4.4 (review 2026-12-17). Source: epics.md#Story 4.49 on branch fix/thuan/sms-real-content-and-demo-phone (not yet on main). -->
 
@@ -18,23 +22,23 @@ so that no resident of a neighbouring area with a similar name is sent an evacua
 
 ## Tasks / Subtasks
 
-- [ ] **T1. Resolve one active area by id** (AC: 1, 2, 3)
-  - [ ] `NotificationService`: delete `matchAreas`. Add a private `Area activeArea(Integer areaId)`:
+- [x] **T1. Resolve one active area by id** (AC: 1, 2, 3)
+  - [x] `NotificationService`: delete `matchAreas`. Add a private `Area activeArea(Integer areaId)`:
     - `null` → `ResponseStatusException(BAD_REQUEST, "areaId is required")`
     - otherwise the existing `preview` lookup: `broadcasts.activeAreas()` filtered by id, `.orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "No active monitoring area with that id"))`
-  - [ ] `preview(int areaId)` reuses the same method instead of its own copy.
-  - [ ] In `broadcastAlert`, resolve `Area area = activeArea(req.areaId())` **before** `broadcasts.insert` and any send. Place it right after the risk/phase/run validation so that a bad request fails before any I/O.
+  - [x] `preview(int areaId)` reuses the same method instead of its own copy.
+  - [x] In `broadcastAlert`, resolve `Area area = activeArea(req.areaId())` **before** `broadcasts.insert` and any send. Place it right after the risk/phase/run validation so that a bad request fails before any I/O.
     - Then use `List.of(area.id())` for `recipients`, `smsRecipients` and `audience`.
     - Drop the three `areas.isEmpty() ? … :` guards and the later `Area area = areas.get(0)`.
     - The stored `area.id()` is then by construction the area the recipients came from (AC3).
-  - [ ] Keep `NO_RECIPIENTS` (200, nothing stored) for a valid area that simply has no subscribers. `NotificationAuditApiTest` and `BroadcastPairwiseApiTest` rely on it.
-  - [ ] Log line: log `req.areaId()` instead of `req.targetArea()`.
-- [ ] **T2. Drop `targetArea` from the request** (AC: 1)
-  - [ ] `BroadcastAlertRequest`: remove the `targetArea` component and update the Javadoc to say `areaId` is required.
-  - [ ] Spring Boot's default ObjectMapper ignores unknown JSON properties (no `FAIL_ON_UNKNOWN_PROPERTIES` override in `application.yml`), so an old client that still sends `targetArea` gets the 400 from T1, not a parse error.
-  - [ ] The web form already sends `areaId` (`apps/webgis/src/api/broadcastApi.js` `sendBroadcast`). Mobile has no broadcast call. No client change is needed.
-- [ ] **T3. Update the tests that targeted by name** (AC: 1, 2)
-  - [ ] `NotificationServiceTest`:
+  - [x] Keep `NO_RECIPIENTS` (200, nothing stored) for a valid area that simply has no subscribers. `NotificationAuditApiTest` and `BroadcastPairwiseApiTest` rely on it.
+  - [x] Log line: log `req.areaId()` instead of `req.targetArea()`.
+- [x] **T2. Drop `targetArea` from the request** (AC: 1)
+  - [x] `BroadcastAlertRequest`: remove the `targetArea` component and update the Javadoc to say `areaId` is required.
+  - [x] Spring Boot's default ObjectMapper ignores unknown JSON properties (no `FAIL_ON_UNKNOWN_PROPERTIES` override in `application.yml`), so an old client that still sends `targetArea` gets the 400 from T1, not a parse error.
+  - [x] The web form already sends `areaId` (`apps/webgis/src/api/broadcastApi.js` `sendBroadcast`). Mobile has no broadcast call. No client change is needed.
+- [x] **T3. Update the tests that targeted by name** (AC: 1, 2)
+  - [x] `NotificationServiceTest`:
     - The `req(...)` helper drops its `area` name parameter. Callers that passed `"Sa Pa"` / `"Mu Cang Chai"` pass `areaId` `2` / `1` (the ids `activeAreas()` returns in `setUp`).
     - Delete `areaIdWinsOverTargetAreaName` and `exactNameBeatsSubstringAndSubstringMatchesBothDirections`.
     - Rewrite `noMatchingAreaOrNoRecipientsStoresAndSendsNothing`:
@@ -42,13 +46,13 @@ so that no resident of a neighbouring area with a similar name is sent an evacua
       - unknown id `99` → 404
       - in both cases `insert` is never called and fcm/sms get no interaction
       - the valid-area-without-subscribers part stays `NO_RECIPIENTS`
-  - [ ] `AuthControllerTest.broadcastIsRestrictedToAdminRole` sends only `targetArea` and expects the admin to get 200. Send `"areaId", -1` and expect **404**: the admin passes authorization and reaches the service. citizen and officer still get 403 and anonymous 401.
-- [ ] **T4. Real-DB proof that look-alike names are not reached** (AC: 1, 3)
-  - [ ] Add one test to `BroadcastBoundaryApiTest` (FlowTestBase, test transaction):
+  - [x] `AuthControllerTest.broadcastIsRestrictedToAdminRole` sends only `targetArea` and expects the admin to get 200. Send `"areaId", -1` and expect **404**: the admin passes authorization and reaches the service. citizen and officer still get 403 and anonymous 401.
+- [x] **T4. Real-DB proof that look-alike names are not reached** (AC: 1, 3)
+  - [x] Add one test to `BroadcastBoundaryApiTest` (FlowTestBase, test transaction):
     - Setup: `seedArea("Sa Pa", true)` and `seedArea("Sa Pa Town", true)`, each with one subscriber via `subscribe(...)` with push on.
     - POST with the first `areaId`.
     - Expect: `fcm.send` called once, with only the first subscriber's token; the stored `alert_broadcasts.area_id` equals the first area id.
-  - [ ] Add one case: an inactive area (`seedArea(name, false)`) → 404, and no `alert_broadcasts` row for it.
+  - [x] Add one case: an inactive area (`seedArea(name, false)`) → 404, and no `alert_broadcasts` row for it.
 
 ## Dev Notes
 
@@ -108,14 +112,35 @@ so that no resident of a neighbouring area with a similar name is sent an evacua
 
 ### Agent Model Used
 
+Claude Opus 5.5 (claude-opus-5-5)
+
 ### Debug Log References
+
+- Full suite (fresh reports): 2005 run, 1 failure, 1 error, 7 skipped. Failure = `StaffValidationMatrixTest` row "areaId unknown 99999 … NO_RECIPIENTS 200", which asserted the old AC2-violating behaviour: changed to 404, plus a new "areaId missing → 400" row. Error = `AuthorizationMatrixTest` context load ("too many clients", known flake). Rerun of both alone: 229/229 and 266/266 pass.
+- Two more tests asserted the old behaviour and were not listed in T3: `AlertSubscriptionLifecycleApiTest` (inactive area → now 404) and `PushAlertsApiTest.noRecipientsDoesNotCreateBroadcastRow` (unknown id 99999 → now 404; area 1 with no subscribers stays NO_RECIPIENTS).
 
 ### Completion Notes List
 
 - Ultimate context engine analysis completed - comprehensive developer guide created
+- `NotificationService`: `matchAreas` (exact + two-way substring name match) replaced by `activeArea(Integer)`: null → 400 "areaId is required", unknown/inactive → 404; `preview` reuses it. Recipients, audience and the stored `area_id` all come from that one area (AC1–AC3). `NO_RECIPIENTS` 200 kept for an active area with nobody to reach.
+- `BroadcastAlertRequest`: `targetArea` removed (Jackson ignores it if an old client still sends it, then T1 answers 400).
+- Tests: unit tests target by id; new unit tests for 400/404/nothing sent and "Sa Pa Town not pulled in"; two new real-DB tests in `BroadcastBoundaryApiTest` (look-alike area not reached + stored area_id; inactive area 404, no row).
+- runId → area resolution not built (user decision 2026-12-18).
 
 ### File List
+
+- services/core-api/src/main/java/vn/terrawatch/core/service/NotificationService.java
+- services/core-api/src/main/java/vn/terrawatch/core/dto/BroadcastAlertRequest.java
+- services/core-api/src/test/java/vn/terrawatch/core/service/NotificationServiceTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AuthControllerTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastBoundaryApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AlertSubscriptionLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/PushAlertsApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/validation/StaffValidationMatrixTest.java
+- _bmad-output/implementation-artifacts/4-49-broadcast-exact-area-targeting.md
+- _bmad-output/implementation-artifacts/sprint-status.yaml
 
 ## Change Log
 
 - 2026-12-18: Story created (ready-for-dev).
+- 2026-12-18: Implemented T1–T4; a broadcast targets exactly one active area by id. Status → review.
