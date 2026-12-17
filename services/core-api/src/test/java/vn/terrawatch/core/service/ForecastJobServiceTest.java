@@ -2,13 +2,16 @@ package vn.terrawatch.core.service;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DataIntegrityViolationException;
 import vn.terrawatch.core.client.AiServiceClient;
 import vn.terrawatch.core.entity.ForecastRun;
 import vn.terrawatch.core.entity.ForecastRun.JobStatus;
 import vn.terrawatch.core.event.EventPublisher;
 import vn.terrawatch.core.repository.ForecastRunJpaRepository;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,7 +34,8 @@ class ForecastJobServiceTest {
     private final ForecastRunJpaRepository repo = mock(ForecastRunJpaRepository.class);
     private final AiServiceClient ai = mock(AiServiceClient.class);
     private final EventPublisher events = mock(EventPublisher.class);
-    private final ForecastJobService service = new ForecastJobService(repo, ai, events);
+    private final List<Runnable> tasks = new ArrayList<>(); // runs submitted by createJob, kept so each test stays isolated
+    private final ForecastJobService service = new ForecastJobService(repo, ai, events, tasks::add, mock(LiveUpdateHub.class));
 
     private static ForecastRun withId(ForecastRun run, UUID id) {
         try {
@@ -74,6 +78,19 @@ class ForecastJobServiceTest {
         assertThat(run.getValidUntil()).isEqualTo(run.getIssuedAt().plusHours(24));
         assertThat(run.getIdempotencyKey()).startsWith("U1|v2|m1|").endsWith("|" + snapshot);
         verify(events).publishEvent("RAINFALL_INPUTS_UPDATED", Map.of("run_id", id.toString(), "unit_id", "U1"));
+        assertThat(tasks).hasSize(1); // Story 4.47: the run starts now, not at the next poll
+    }
+
+    @Test
+    void createJobThatLosesAConcurrentInsertReturnsTheWinnerWithoutStartingOrPublishing() {
+        ForecastRun winner = withId(new ForecastRun(), UUID.randomUUID());
+        when(repo.findByIdempotencyKey(anyString())).thenReturn(Optional.empty(), Optional.of(winner));
+        when(repo.saveAndFlush(any(ForecastRun.class))).thenThrow(new DataIntegrityViolationException("idx_forecast_runs_idempotency"));
+
+        assertThat(service.createJob("U1", "v1", null, "m1", "t1")).isSameAs(winner);
+
+        verifyNoInteractions(events);
+        assertThat(tasks).isEmpty();
     }
 
     @Test
@@ -85,6 +102,7 @@ class ForecastJobServiceTest {
 
         verify(repo, never()).saveAndFlush(any());
         verifyNoInteractions(events);
+        assertThat(tasks).isEmpty();
     }
 
     @Test
@@ -204,6 +222,7 @@ class ForecastJobServiceTest {
         ForecastRun out = service.executeJob(id);
         assertThat(out.getJobStatus()).isEqualTo(JobStatus.UNAVAILABLE);
         assertThat(out.getUnavailabilityReason()).isEqualTo("no rainfall data");
+        verifyNoInteractions(events); // an unavailable answer is not announced as a ready forecast
 
         UUID id2 = UUID.randomUUID();
         pending(id2);

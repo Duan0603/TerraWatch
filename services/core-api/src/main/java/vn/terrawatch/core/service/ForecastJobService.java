@@ -2,8 +2,10 @@ package vn.terrawatch.core.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import vn.terrawatch.core.client.AiServiceClient;
 import vn.terrawatch.core.entity.ForecastRun;
 import vn.terrawatch.core.entity.ForecastRun.JobStatus;
@@ -27,18 +29,23 @@ public class ForecastJobService {
     private final ForecastRunJpaRepository repo;
     private final AiServiceClient aiClient;
     private final EventPublisher events;
+    private final TaskExecutor executor;
+    private final LiveUpdateHub live;
 
-    public ForecastJobService(ForecastRunJpaRepository repo, AiServiceClient aiClient, EventPublisher events) {
+    public ForecastJobService(ForecastRunJpaRepository repo, AiServiceClient aiClient, EventPublisher events,
+                              @Qualifier("applicationTaskExecutor") TaskExecutor executor, LiveUpdateHub live) {
         this.repo = repo;
         this.aiClient = aiClient;
         this.events = events;
+        this.executor = executor;
+        this.live = live;
     }
 
     /**
      * Create a forecast job. Idempotent: same key returns existing run.
+     * Not transactional (Story 4.47): saveAndFlush commits on its own, so the event and the run start see a committed row.
      * @return the persisted ForecastRun (PENDING or existing)
      */
-    @Transactional
     public ForecastRun createJob(String unitId, String unitVersion, UUID snapshotId,
                                  String modelVersion, String thresholdVersion) {
         var run = new ForecastRun();
@@ -61,7 +68,12 @@ public class ForecastJobService {
         }
 
         run.setJobStatus(JobStatus.PENDING);
-        ForecastRun saved = repo.saveAndFlush(run);
+        ForecastRun saved;
+        try {
+            saved = repo.saveAndFlush(run);
+        } catch (DataIntegrityViolationException e) { // a concurrent create with the same key won the unique index
+            return repo.findByIdempotencyKey(run.getIdempotencyKey()).orElseThrow(() -> e);
+        }
         log.info("Created forecast job {} for unit {} (PENDING)", saved.getRunId(), unitId);
 
         // Optional Redis wakeup — non-fatal
@@ -71,14 +83,24 @@ public class ForecastJobService {
             log.warn("Redis notification failed (non-fatal): {}", e.getMessage());
         }
 
+        // Start now instead of waiting for the recovery poller; the poller stays the safety net.
+        UUID runId = saved.getRunId();
+        executor.execute(() -> {
+            try {
+                executeJob(runId);
+                live.publish("queue");
+            } catch (Exception e) {
+                log.error("Immediate run of job {} failed: {}", runId, e.getMessage());
+            }
+        });
         return saved;
     }
 
     /**
      * Execute a pending/failed forecast job: call AI, persist result, then notify.
      * DB-first, event-second. Never fabricate.
+     * Not transactional (Story 4.47): each save commits, so the claim survives an AI failure and no transaction spans the AI call.
      */
-    @Transactional
     public ForecastRun executeJob(UUID runId) {
         ForecastRun run = repo.findById(runId).orElseThrow(() ->
                 new IllegalArgumentException("Forecast run not found: " + runId));
@@ -95,7 +117,9 @@ public class ForecastJobService {
             return repo.save(run);
         }
 
-        // Mark RUNNING
+        // Mark RUNNING (committed before the AI call: the retry count survives any later failure)
+        // shortcut: no row lock on the claim; the immediate task and the poller both run one job only if an AI call outlives
+        // the 5-min stuck timeout (read timeout is 30 s). Add a conditional UPDATE ... WHERE job_status claim if that changes.
         run.setJobStatus(JobStatus.RUNNING);
         run.setStartedAt(OffsetDateTime.now());
         run.setRetryCount(run.getRetryCount() + 1);
@@ -140,6 +164,8 @@ public class ForecastJobService {
         }
         ForecastRun saved = repo.save(run);
         log.info("Job {} COMPLETED: hazard={}, prob={}", runId, run.getHazardLevel(), run.getProbability());
+
+        if (saved.getJobStatus() != JobStatus.COMPLETED) return saved; // an unavailable answer is not a ready forecast
 
         // AFTER persist → notify
         try {
