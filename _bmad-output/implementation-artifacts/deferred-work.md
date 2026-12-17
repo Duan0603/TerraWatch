@@ -14,3 +14,10 @@
 - [x] [Review][Defer] Trailing-slash-less prefix locations (`monitoring-areas`, `community-reports`, `notifications`, `diagnostic`, `landslides`) match by raw string prefix, not path segment — e.g. a hypothetical `/api/v1/notificationsFoo` would be wrongly captured. Pre-existing pattern (already true of `/api/v1/landslides`); no real route collides with this today.
 - [x] [Review][Defer] New `location ~ ^/api/v1/core/(.*)$` regex alias [`gateway/nginx.conf`]: doesn't match bare `/api/v1/core` (no trailing slash, falls to SPA fallback); matches against nginx's decoded `$uri` so an encoded `%2F` could reshape `$1` unexpectedly; doesn't normalize a double slash before `proxy_pass`. Low-practical-risk nginx-mechanics edge cases against a Spring Boot backend, not reachable by any real client path today.
 - [x] [Review][Defer] `/api/v1/tiles/0/0/0.pbf` has no matching GIS handler (gis-service only implements `/api/v1/gis/mvt/{z}/{x}/{y}.pbf`) — pre-existing backend gap, already observed and documented by Story 1.3's own dev agent as explicitly out of that story's scope.
+
+## Deferred from: code review of 4-45-sms-honest-content-and-demo-phone (2026-12-17)
+
+- `smsBody`, `stripDiacritics` and `normalizeE164` live in `TwilioSmsSender` but are used for every provider (`NotificationService`, `SmsGateSender`). Move them when Story 4.46 reworks the SMS wording.
+- `TwilioSmsSender.smsBody` upper-cases the risk level without `Locale.ROOT`. Story 4.46 replaces the risk wording anyway.
+- `ESMS_SANDBOX` defaults to `0` (live) in `application.yml` but `1` in `docker-compose.yml`, so running the jar outside Docker with eSMS keys sends real, charged SMS.
+- The demo citizen's former personal number is still in `V15__multi_phase_sms_broadcast.sql` (an applied migration, immutable) and in git history. Removing it needs a history rewrite, which is a team decision.

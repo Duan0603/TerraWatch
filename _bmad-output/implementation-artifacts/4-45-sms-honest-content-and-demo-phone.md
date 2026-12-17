@@ -4,7 +4,7 @@ baseline_commit: d94310c
 
 # Story 4.45: Honest SMS content and demo-data privacy
 
-Status: review
+Status: done
 
 **Owner:** Thuận · **Priority:** P0, blocks closing Story 4.39 · **Branch:** `fix/thuan/sms-real-content-and-demo-phone`
 
@@ -17,7 +17,7 @@ so that I understand the danger and know whom to call. No real person's phone nu
 ## Acceptance Criteria
 
 1. **AC1 — No disguised SMS:** a live eSMS send carries the alert text itself. The "Xe … den nhan xe" carrier-template rewrite (`EsmsSender.toCarrierTemplate`) never reaches a live send. The default eSMS brandname is empty, everywhere a default is declared (eSMS fixed number, `SmsType 8`, free text). The test brandname `Baotrixemay` is documented as sandbox-only.
-2. **AC2 — No personal phone in shared data:** a new migration `V19` (byte-identical in both migration folders) sets the demo citizen `33333333-3333-3333-3333-333333333333` to a fictitious number. `database/seed.sql`, `SmsBroadcastApiTest`, `docs/test-cases/test-conditions.csv` and the 4.39 story file no longer contain the personal number set by `V15` (line 18), in any form. `V15` is the only exception: an applied Flyway migration cannot be edited without a checksum failure. A real test number comes only from `.env` or manual entry.
+2. **AC2 — No personal phone in shared data:** a new migration `V19` (byte-identical in both migration folders) sets the demo citizen `33333333-3333-3333-3333-333333333333` to no phone (`NULL`), because any dialable number could belong to a stranger (review decision 2026-12-17). `database/seed.sql`, `SmsBroadcastApiTest`, `docs/test-cases/test-conditions.csv` and the 4.39 story file no longer contain the personal number set by `V15` (line 18), in any form. `V15` is the only exception: an applied Flyway migration cannot be edited without a checksum failure. A real test number comes only from `.env` or manual entry.
 3. **AC3 — Hotline always survives:** when an SMS body would exceed 160 characters, the area name is shortened, never the hotline. `SMS_HOTLINE` reaches the recipient unchanged with every provider (eSMS, Twilio, SMS Gateway).
 4. **AC4 — Tests:** unit tests cover SMS body building, the 160-character fit keeping the hotline, `normalizeE164`, `normalizeLocal`, and the fact that no provider rewrites the body (any brandname, sandbox or live).
 5. **AC5 — Honest record for 4.39:** the 4.39 completion notes state what actually happened on 2026-11-11, instead of "live-tested with real SMS delivery":
@@ -37,9 +37,9 @@ so that I understand the danger and know whom to call. No real person's phone nu
   - [x] Keep a final hard cap at 160 only as a guard for an absurd hotline (`shortcut:` comment).
 - [x] **T3 — V19 migration (AC2)**
   - [x] Add `V19__anonymize_demo_citizen_phone.sql` to `services/core-api/src/main/resources/db/migration/` **and** `database/migrations/` (identical bytes, LF):
-    `UPDATE core_schema.users SET phone_number = '0900000000' WHERE user_id = '33333333-3333-3333-3333-333333333333';`
+    `UPDATE core_schema.users SET phone_number = NULL WHERE user_id = '33333333-3333-3333-3333-333333333333';`
   - [x] Do not add a `WHERE phone_number = '<old>'` clause, because it would put the personal number back into the repo.
-- [x] **T4 — Scrub the number (AC2)**: replace it with `0900000000` (or `+84900000000` where the text shows E.164) in:
+- [x] **T4 — Scrub the number (AC2)**: replace it with `0900000000` (seed: `NULL`) (or `+84900000000` where the text shows E.164) in:
   - [x] `database/seed.sql:14`
   - [x] `services/core-api/src/test/java/vn/terrawatch/core/controller/SmsBroadcastApiTest.java:91`
   - [x] `docs/test-cases/test-conditions.csv:2957` (AC-BRD-011 quotes 4.39 AC8)
@@ -51,6 +51,18 @@ so that I understand the danger and know whom to call. No real person's phone nu
   - [x] `normalizeE164` (`TwilioSmsSenderTest.e164Normalisation`) and `normalizeLocal` (`EsmsSenderTest`) are already covered. Do not duplicate them; only extend them if T2 changes their callers.
 - [x] **T6 — 4.39 record (AC5)**: rewrite completion notes lines 218 and 221 with the delivery table above. Remove the "CSKH brandname `Baotrixemay`" claim on line 220, or mark it as test-only.
 - [x] **T7 — Verify**: `mvn -B test` (the whole core-api suite, including `MigrationDirectoriesInSyncTest`, `BroadcastBoundaryApiTest`, `SmsGateSenderTest`). Start core-api against the local DB and confirm Flyway applies V19 and nothing else.
+
+### Review Findings
+
+Code review 2026-12-17 (Blind Hunter, Edge Case Hunter, Acceptance Auditor and Ponytail layers, run inline), range `d94310c..6b65ef9`.
+
+- [x] [Review][Decision] Demo citizen's fictitious number may reach a real stranger — `0900000000` is a dialable Mobifone-format number, `database/seed.sql:138` subscribes the demo citizen to area 1 with `channel_sms = TRUE`, and `application.yml:107` defaults `ESMS_SANDBOX` to `0`. With eSMS credentials in live mode, any broadcast to area 1 now texts this number (charged) instead of the developer's own phone. Options: set the demo phone to NULL; keep the number but turn the demo SMS subscription off; or make sandbox the safe default. **Resolved: option 1, demo phone set to NULL in V19 and seed.**
+- [x] [Review][Patch] Long-area test does not pin the length, so over-shortening would pass [services/core-api/src/test/java/vn/terrawatch/core/client/TwilioSmsSenderTest.java:175]
+- [x] [Review][Patch] Ponytail: unused `log` field and its two slf4j imports in `EsmsSender` (3 lines to delete) [services/core-api/src/main/java/vn/terrawatch/core/client/EsmsSender.java:21]
+- [x] [Review][Defer] `smsBody`, `stripDiacritics` and `normalizeE164` live in `TwilioSmsSender` but serve every provider [services/core-api/src/main/java/vn/terrawatch/core/client/TwilioSmsSender.java:94] — deferred, pre-existing; move with Story 4.46's wording rework
+- [x] [Review][Defer] `riskLevel.toUpperCase()` without `Locale.ROOT` [services/core-api/src/main/java/vn/terrawatch/core/client/TwilioSmsSender.java:96] — deferred, pre-existing; 4.46 rewrites risk wording
+- [x] [Review][Defer] `ESMS_SANDBOX` defaults differ: `application.yml` `0` (live) vs `docker-compose.yml` `1` [services/core-api/src/main/resources/application.yml:107] — deferred, pre-existing (part of the decision above if that option is chosen)
+- [x] [Review][Defer] The personal number remains in `V15` and in git history [services/core-api/src/main/resources/db/migration/V15__multi_phase_sms_broadcast.sql:18] — deferred, pre-existing; removing it needs a history rewrite, a team decision
 
 ## Dev Notes
 
@@ -105,7 +117,7 @@ Claude Opus 5.5 (Claude Code); the T4 number scrub was delegated to Antigravity 
 
 - RED: `EsmsSenderTest.theAlertTextIsNeverRewrittenWhateverTheBrandnameOrMode` failed with the "Xe … den nhan xe" body; `TwilioSmsSenderTest.templatesAreAsciiAtMost160CharsAndPerPhase` failed because the hotline was cut. Both are GREEN after T1/T2.
 - Full suite (Maven in Docker, test DB `auth_story_1_1_test`): 2001 tests, 0 failures. 3 errors were environmental: `MigrationDirectoriesInSyncTest` could not see `../../database` because only `core-api` was mounted, and `AuthorizationMatrixTest` hit "too many clients" in Postgres. Rerun with the whole repo mounted: both pass (266 + 4 tests, the 2 pre-existing `@Disabled` cases skipped).
-- Local DB: `docker compose up -d --build core-api` applied V16–V19. The demo citizen now holds `0900000000`, and Flyway is at v19.
+- Local DB: `docker compose up -d --build core-api` applied V16–V19. After the review patch, V19 sets the demo citizen phone to NULL (local V19 history row re-run, see Change Log).
 
 ### Completion Notes List
 
@@ -139,3 +151,4 @@ Claude Opus 5.5 (Claude Code); the T4 number scrub was delegated to Antigravity 
 
 - 2026-12-17: Implemented AC1–AC5; status → review.
 - 2026-12-17: AC2 text and the T4 verify step no longer quote the personal number. This is an exception to the dev-story rule of not editing ACs, because the spec itself must not leak what the story removes.
+- 2026-12-17: Code review. 1 decision, 2 patches, 4 deferred, 3 dismissed. Decision resolved as option 1: V19 and `seed.sql` set the demo citizen phone to `NULL`, not a dialable fictitious number (AC2 reworded accordingly). V19 was edited in place because it had not been pushed. The local DB's v19 row in `flyway_schema_history` was deleted so Flyway re-runs it. Patches: long-area test pins length 160; unused `log` removed from `EsmsSender`.
