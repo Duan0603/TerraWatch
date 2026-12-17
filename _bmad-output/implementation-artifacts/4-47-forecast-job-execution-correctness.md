@@ -1,6 +1,10 @@
+---
+baseline_commit: c4c0171
+---
+
 # Story 4.47: Forecast jobs that run, retry and notify correctly
 
-Status: ready-for-dev
+Status: review
 
 <!-- Follow-up to Story 4.1: its AC1–AC3 are not met in practice. Source: _bmad-output/planning-artifacts/members/thuan-backend/epics.md#Story 4.47 -->
 
@@ -24,35 +28,38 @@ so that forecasts arrive in seconds rather than after the 5-minute recovery poll
 
 ## Tasks / Subtasks
 
-- [ ] **T1. Commit each step on its own; drop the long transaction** (AC: 2, 3, 4)
-  - [ ] Remove `@Transactional` from `ForecastJobService.createJob` and `ForecastJobService.executeJob`. Every `repo.save` / `repo.saveAndFlush` then commits in its own transaction: Spring Data's `SimpleJpaRepository` is `@Transactional`.
-  - [ ] Keep the current order in `executeJob`: claim (RUNNING + `startedAt` + `retryCount+1`) → `repo.save` (committed) → AI call (no transaction) → `repo.save` of the result (committed) → `HAZARD_FORECAST_READY`.
-  - [ ] Do not catch the AI exception. It still reaches the caller, as `ForecastJobLifecycleApiTest.anExceptionFromTheAiClientIsNotTurnedIntoAResult` expects. The committed claim is what makes the retry bounded.
-  - [ ] Javadoc, one line: both methods must not be called inside a caller's transaction. Their only callers are `ForecastController.createJob` and `ForecastRecoveryPoller`, and neither is transactional.
-- [ ] **T2. Run the job straight after create** (AC: 1, 3)
-  - [ ] Inject Spring Boot's auto-configured executor with `@Qualifier("applicationTaskExecutor") TaskExecutor`. `@EnableScheduling` also registers `taskScheduler`, which is a `TaskExecutor` too, so the qualifier is needed.
-  - [ ] In `createJob`, after `saveAndFlush` returns (the row is committed), keep the `RAINFALL_INPUTS_UPDATED` publish. Then submit `executeJob(id)` followed by `live.publish("queue")`, the same pair `ForecastRecoveryPoller` runs. Catch and log any exception inside the task, as the poller does.
-  - [ ] An idempotent hit returns the existing run and submits nothing (unchanged).
-  - [ ] Inject `LiveUpdateHub` into `ForecastJobService`. It only holds SSE emitters, so there is no cycle.
-- [ ] **T3. Concurrent create returns the same run** (AC: 6)
-  - [ ] Wrap `repo.saveAndFlush(run)` in `try { … } catch (DataIntegrityViolationException e) { return repo.findByIdempotencyKey(key).orElseThrow(() -> e); }`. The partial unique index `idx_forecast_runs_idempotency` (V8) already rejects the second insert. No new migration.
-  - [ ] The loser of the race submits nothing and publishes nothing.
-- [ ] **T4. Stuck detection by start time** (AC: 5)
-  - [ ] `ForecastRunJpaRepository.findStuckJobs`: change `f.createdAt < :cutoff` to `COALESCE(f.startedAt, f.createdAt) < :cutoff`. JPQL supports `COALESCE`. Update the log text in `ForecastRecoveryPoller` ("older than" → "started more than").
-- [ ] **T5. Keep the existing tests green** (AC: all)
-  - [ ] `ForecastJobServiceTest`: the constructor gains `TaskExecutor` and `LiveUpdateHub`.
+- [x] **T1. Commit each step on its own; drop the long transaction** (AC: 2, 3, 4)
+  - [x] Remove `@Transactional` from `ForecastJobService.createJob` and `ForecastJobService.executeJob`. Every `repo.save` / `repo.saveAndFlush` then commits in its own transaction: Spring Data's `SimpleJpaRepository` is `@Transactional`.
+  - [x] Keep the current order in `executeJob`: claim (RUNNING + `startedAt` + `retryCount+1`) → `repo.save` (committed) → AI call (no transaction) → `repo.save` of the result (committed) → `HAZARD_FORECAST_READY`.
+  - [x] Do not catch the AI exception. It still reaches the caller, as `ForecastJobLifecycleApiTest.anExceptionFromTheAiClientIsNotTurnedIntoAResult` expects. The committed claim is what makes the retry bounded.
+  - [x] Javadoc, one line: both methods must not be called inside a caller's transaction. Their only callers are `ForecastController.createJob` and `ForecastRecoveryPoller`, and neither is transactional.
+- [x] **T2. Run the job straight after create** (AC: 1, 3)
+  - [x] Inject Spring Boot's auto-configured executor with `@Qualifier("applicationTaskExecutor") TaskExecutor`. `@EnableScheduling` also registers `taskScheduler`, which is a `TaskExecutor` too, so the qualifier is needed.
+  - [x] In `createJob`, after `saveAndFlush` returns (the row is committed), keep the `RAINFALL_INPUTS_UPDATED` publish. Then submit `executeJob(id)` followed by `live.publish("queue")`, the same pair `ForecastRecoveryPoller` runs. Catch and log any exception inside the task, as the poller does.
+  - [x] An idempotent hit returns the existing run and submits nothing (unchanged).
+  - [x] Inject `LiveUpdateHub` into `ForecastJobService`. It only holds SSE emitters, so there is no cycle.
+- [x] **T3. Concurrent create returns the same run** (AC: 6)
+  - [x] Wrap `repo.saveAndFlush(run)` in `try { … } catch (DataIntegrityViolationException e) { return repo.findByIdempotencyKey(key).orElseThrow(() -> e); }`. The partial unique index `idx_forecast_runs_idempotency` (V8) already rejects the second insert. No new migration.
+  - [x] The loser of the race submits nothing and publishes nothing.
+- [x] **T4. Stuck detection by start time** (AC: 5)
+  - [x] `ForecastRunJpaRepository.findStuckJobs`: change `f.createdAt < :cutoff` to `COALESCE(f.startedAt, f.createdAt) < :cutoff`. JPQL supports `COALESCE`. Update the log text in `ForecastRecoveryPoller` ("older than" → "started more than").
+- [x] **T5. Keep the existing tests green** (AC: all)
+  - [x] `ForecastJobServiceTest`: the constructor gains `TaskExecutor` and `LiveUpdateHub`.
     - Pass a capturing executor (`List<Runnable> tasks; tasks::add`) so the `createJob` tests stay isolated.
     - Assert one task is submitted on a new create and none on an idempotent hit.
-  - [ ] Add a unit test: `findByIdempotencyKey` is empty → `saveAndFlush` throws `DataIntegrityViolationException` → the second `findByIdempotencyKey` returns the winner, and nothing is submitted or published.
-  - [ ] `ForecastRunJpaRepositoryDbTest`: add one case for a `running` row created 10 min ago but started 1 min ago. It is **not** stuck.
-  - [ ] Leave the `@Transactional` `FlowTestBase` tests unchanged. Their writes join the test transaction and are never committed, so a task submitted from `createJob` sees no row and calls no AI. `verifyNoInteractions(ai)` in `repeatedCreateReturnsTheSameRunInItsCurrentState` stays true.
-- [ ] **T6. Real-DB commit test** (AC: 1, 2, 3, 6, 7)
-  - [ ] New `controller/ForecastJobCommitApiTest extends FlowTestBase` annotated `@Transactional(propagation = Propagation.NOT_SUPPORTED)`. It reuses the base's mocks (`ai`, `events`) and Spring context, and gives the test no transaction, so every write is really committed.
-  - [ ] `@AfterEach` deletes the test's `forecast_runs` rows, then its `gis_schema.spatial_assessment_units` row. Copy the `unit()` insert from `ForecastJobLifecycleApiTest`.
-  - [ ] **Prompt start:** `POST /api/v1/forecasts` as officer with the AI stubbed valid. Check `verify(ai, timeout(5_000)).requestForecast(anyMap())` and that the row ends `completed`. Use Mockito's `timeout`; no Awaitility.
-  - [ ] **Publish after commit:** a `doAnswer` on `events.publishEvent(eq("HAZARD_FORECAST_READY"), anyMap())` reads `job_status` with `jdbc`, a separate connection that only sees committed data. It must already be `completed`.
-  - [ ] **Rollback then retry:** the AI throws. Call `jobs.executeJob(id)` 3 times, then a 4th time. Expect `retry_count` to be 1, 2 and 3 in the DB after each call, then `job_status = failed`.
-  - [ ] **Concurrent create:** 2 threads start on a `CountDownLatch` and call `jobs.createJob(...)` with the same arguments. They get the same `runId`, and exactly 1 row exists. This is best effort for the race; T3's unit test proves the catch branch deterministically.
+  - [x] Add a unit test: `findByIdempotencyKey` is empty → `saveAndFlush` throws `DataIntegrityViolationException` → the second `findByIdempotencyKey` returns the winner, and nothing is submitted or published.
+  - [x] `ForecastRunJpaRepositoryDbTest`: add one case for a `running` row created 10 min ago but started 1 min ago. It is **not** stuck.
+  - [x] Leave the `@Transactional` `FlowTestBase` tests unchanged. Their writes join the test transaction and are never committed, so a task submitted from `createJob` sees no row and calls no AI. `verifyNoInteractions(ai)` in `repeatedCreateReturnsTheSameRunInItsCurrentState` stays true.
+- [x] **T6. Real-DB commit test** (AC: 1, 2, 3, 6, 7)
+  - [x] New `controller/ForecastJobCommitApiTest extends FlowTestBase` annotated `@Transactional(propagation = Propagation.NOT_SUPPORTED)`. It reuses the base's mocks (`ai`, `events`) and Spring context, and gives the test no transaction, so every write is really committed.
+  - [x] `@AfterEach` deletes the test's `forecast_runs` rows, then its `gis_schema.spatial_assessment_units` row. Copy the `unit()` insert from `ForecastJobLifecycleApiTest`.
+  - [x] **Prompt start:** `POST /api/v1/forecasts` as officer with the AI stubbed valid. Check `verify(ai, timeout(5_000)).requestForecast(anyMap())` and that the row ends `completed`. Use Mockito's `timeout`; no Awaitility.
+  - [x] **Publish after commit:** a `doAnswer` on `events.publishEvent(eq("HAZARD_FORECAST_READY"), anyMap())` reads `job_status` with `jdbc`, a separate connection that only sees committed data. It must already be `completed`.
+  - [x] **Rollback then retry:** the AI throws. Call `jobs.executeJob(id)` 3 times, then a 4th time. Expect `retry_count` to be 1, 2 and 3 in the DB after each call, then `job_status = failed`.
+  - [x] **Concurrent create:** 2 threads start on a `CountDownLatch` and call `jobs.createJob(...)` with the same arguments. They get the same `runId`, and exactly 1 row exists. This is best effort for the race; T3's unit test proves the catch branch deterministically.
+
+- [x] **T7. (User decision 2026-12-18, folded in) An unavailable AI answer is not announced** (AC: 3)
+  - [x] `executeJob` returns before `HAZARD_FORECAST_READY` unless the run is `COMPLETED`; `ForecastJobLifecycleApiTest.anUnavailableAiAnswerDoesNotAnnounceAReadyForecast` is no longer `@Disabled`, and the unit test asserts no event either.
 
 ## Dev Notes
 
@@ -116,14 +123,36 @@ so that forecasts arrive in seconds rather than after the 5-minute recovery poll
 
 ### Agent Model Used
 
+Claude Opus 5.5 (claude-opus-5-5)
+
 ### Debug Log References
+
+- First run of the forecast tests: 2 failures in `IntegrationFailureApiTest`. They polled again at once after a failed attempt; with AC5 a job that has just started is not stuck yet. Fixed in the test by moving `started_at` 10 min back between polls (`timeoutPasses`), which is what the poller sees once the timeout passes.
+- Full suite: 2008 run, 0 failures, 6 skipped, 1 error = `AuthorizationMatrixTest` context load ("too many clients", 19 occurrences, known flake); rerun alone: 266/266 pass.
 
 ### Completion Notes List
 
 - Ultimate context engine analysis completed - comprehensive developer guide created
+- `ForecastJobService`: `@Transactional` removed from `createJob` and `executeJob`, so each save commits on its own: the RUNNING claim and `retry_count` survive an AI failure, no transaction spans the AI call, and both events go out after the row is committed (AC2–AC4).
+- `createJob` submits `executeJob` + `live.publish("queue")` to Spring Boot's `applicationTaskExecutor` straight after the row commits (AC1); a `DataIntegrityViolationException` from the idempotency index returns the winning run, with no event and no run started (AC6).
+- `findStuckJobs` uses `COALESCE(startedAt, createdAt)` (AC5). User-requested extra (T7): an unavailable answer no longer publishes `HAZARD_FORECAST_READY`.
+- New `ForecastJobCommitApiTest` (no test transaction, real commits) covers immediate start + publish-after-commit, AI failure → retry 1/2/3 → failed, and two concurrent creates → one row (AC7).
+- Deviations: the immediate-start test calls `jobs.createJob` instead of `POST /api/v1/forecasts`, because `FlowTestBase.call` flushes the EntityManager, which needs a transaction (the controller only delegates). Tests were written with the code, not run red first.
 
 ### File List
+
+- services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java
+- services/core-api/src/main/java/vn/terrawatch/core/service/ForecastRecoveryPoller.java
+- services/core-api/src/main/java/vn/terrawatch/core/repository/ForecastRunJpaRepository.java
+- services/core-api/src/test/java/vn/terrawatch/core/service/ForecastJobServiceTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/repository/ForecastRunJpaRepositoryDbTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/ForecastJobLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/IntegrationFailureApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/ForecastJobCommitApiTest.java (new)
+- _bmad-output/implementation-artifacts/4-47-forecast-job-execution-correctness.md
+- _bmad-output/implementation-artifacts/sprint-status.yaml
 
 ## Change Log
 
 - 2026-12-18: Story created (ready-for-dev).
+- 2026-12-18: Implemented T1–T7; forecast jobs commit per step, start at once, retry bounded, announce only committed completed runs. Status → review.
