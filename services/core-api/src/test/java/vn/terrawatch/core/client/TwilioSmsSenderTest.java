@@ -172,7 +172,7 @@ class TwilioSmsSenderTest {
         for (String phase : new String[]{"pre_incident", "post_incident", "during_incident"}) {
             for (String hotline : new String[]{"112", "1900 1234 5678"}) {
                 String longText = TwilioSmsSender.smsBody(phase, "Z".repeat(300), "CAO", hotline);
-                assertThat(longText).as("%s / %s", phase, hotline).hasSizeLessThanOrEqualTo(160).contains(hotline).contains("ZZZ");
+                assertThat(longText).as("%s / %s", phase, hotline).hasSize(160).contains(hotline).contains("ZZZ");
             }
         }
         for (String phase : new String[]{"pre_incident", "post_incident", "during_incident"}) {
