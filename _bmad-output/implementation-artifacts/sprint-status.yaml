@@ -1,5 +1,5 @@
 # generated: 2026-10-02
-# last_updated: 2026-11-10
+# last_updated: 2026-12-18
 # project: SECapstone
 # project_key: TERRA
 # tracking_system: file-system
@@ -78,6 +78,7 @@ development_status:
   4-42-webgis-citizen-alert-subscriptions: review
   4-43-citizen-today-status-and-profile: review
   4-44-phone-otp-via-own-sms: review
+  4-49-broadcast-exact-area-targeting: ready-for-dev
   epic-4-retrospective: optional
 
   epic-5: backlog
