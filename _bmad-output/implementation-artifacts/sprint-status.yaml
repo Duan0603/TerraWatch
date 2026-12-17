@@ -78,7 +78,7 @@ development_status:
   4-42-webgis-citizen-alert-subscriptions: review
   4-43-citizen-today-status-and-profile: review
   4-44-phone-otp-via-own-sms: review
-  4-49-broadcast-exact-area-targeting: review
+  4-49-broadcast-exact-area-targeting: done
   epic-4-retrospective: optional
 
   epic-5: backlog

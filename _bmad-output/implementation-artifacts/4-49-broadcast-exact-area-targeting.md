@@ -4,7 +4,7 @@ baseline_commit: 08fd164
 
 # Story 4.49: Exact broadcast targeting
 
-Status: review
+Status: done
 
 <!-- Follow-up to Story 4.4 (review 2026-12-17). Source: epics.md#Story 4.49 on branch fix/thuan/sms-real-content-and-demo-phone (not yet on main). -->
 
@@ -53,6 +53,11 @@ so that no resident of a neighbouring area with a similar name is sent an evacua
     - POST with the first `areaId`.
     - Expect: `fcm.send` called once, with only the first subscriber's token; the stored `alert_broadcasts.area_id` equals the first area id.
   - [x] Add one case: an inactive area (`seedArea(name, false)`) → 404, and no `alert_broadcasts` row for it.
+
+### Review Findings
+
+- [x] [Review][Patch] The API spec still documents the removed name match ("`areaId`, else `targetArea` name match") for the broadcast endpoint [docs/API_SPECIFICATION.md:17]
+- [x] [Review][Defer] Test-condition rows IV-BRD-015/016/017 describe input checks on `BroadcastAlertRequest.targetArea`, a field that no longer exists [docs/test-cases/test-conditions.csv:804-806] — deferred, QA catalogue owned outside this story
 
 ## Dev Notes
 
@@ -144,3 +149,4 @@ Claude Opus 5.5 (claude-opus-5-5)
 
 - 2026-12-18: Story created (ready-for-dev).
 - 2026-12-18: Implemented T1–T4; a broadcast targets exactly one active area by id. Status → review.
+- 2026-12-18: Code review (BMAD + Ponytail): 1 patch applied (API spec no longer documents the targetArea name match), 1 deferred (QA test-condition rows), 3 dismissed. Status → done.
