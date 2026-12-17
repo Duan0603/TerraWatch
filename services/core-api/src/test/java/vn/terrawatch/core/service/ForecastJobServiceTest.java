@@ -233,6 +233,16 @@ class ForecastJobServiceTest {
     }
 
     @Test
+    void anUnavailableAnswerWithoutAReasonIsNotAnnouncedEither() { // Story 4.47 review
+        UUID id = UUID.randomUUID();
+        pending(id);
+        when(ai.requestForecast(anyMap())).thenReturn(Map.of("availability", "unavailable"));
+
+        assertThat(service.executeJob(id).getAvailability()).isEqualTo("unavailable");
+        verifyNoInteractions(events);
+    }
+
+    @Test
     void nonNumericProbabilityAndNonStringHazardAreIgnored() {
         UUID id = UUID.randomUUID();
         pending(id);

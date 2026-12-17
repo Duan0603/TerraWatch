@@ -44,6 +44,7 @@ public class ForecastJobService {
     /**
      * Create a forecast job. Idempotent: same key returns existing run.
      * Not transactional (Story 4.47): saveAndFlush commits on its own, so the event and the run start see a committed row.
+     * Do not call it inside a caller's transaction: the event and the run would then go out before that transaction commits.
      * @return the persisted ForecastRun (PENDING or existing)
      */
     public ForecastRun createJob(String unitId, String unitVersion, UUID snapshotId,
@@ -100,6 +101,7 @@ public class ForecastJobService {
      * Execute a pending/failed forecast job: call AI, persist result, then notify.
      * DB-first, event-second. Never fabricate.
      * Not transactional (Story 4.47): each save commits, so the claim survives an AI failure and no transaction spans the AI call.
+     * Do not call it inside a caller's transaction: the claim would roll back with it and the AI call would hold it open.
      */
     public ForecastRun executeJob(UUID runId) {
         ForecastRun run = repo.findById(runId).orElseThrow(() ->
@@ -165,7 +167,8 @@ public class ForecastJobService {
         ForecastRun saved = repo.save(run);
         log.info("Job {} COMPLETED: hazard={}, prob={}", runId, run.getHazardLevel(), run.getProbability());
 
-        if (saved.getJobStatus() != JobStatus.COMPLETED) return saved; // an unavailable answer is not a ready forecast
+        // an unavailable answer is not a ready forecast, with or without a reason
+        if (saved.getJobStatus() != JobStatus.COMPLETED || !"available".equals(saved.getAvailability())) return saved;
 
         // AFTER persist → notify
         try {

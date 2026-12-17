@@ -9,11 +9,11 @@ import vn.terrawatch.core.entity.ForecastRun;
 import vn.terrawatch.core.service.ForecastJobService;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -22,6 +22,7 @@ import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.timeout;
@@ -38,7 +39,7 @@ class ForecastJobCommitApiTest extends FlowTestBase {
     @Autowired ForecastJobService jobs;
 
     private static final Map<String, Object> AI_VALID = Map.of("availability", "available", "probability", 0.42, "hazard_level", "high");
-    private final Set<String> units = ConcurrentHashMap.newKeySet();
+    private final Set<String> units = new HashSet<>();
 
     private String unit() {
         String id = "FJOB_" + UUID.randomUUID().toString().substring(0, 8);
@@ -65,10 +66,8 @@ class ForecastJobCommitApiTest extends FlowTestBase {
     @Test
     void aCreatedJobRunsAtOnceAndEveryEventSeesACommittedRow() {
         List<String> seenAtPublish = new java.util.concurrent.CopyOnWriteArrayList<>(); // written from the run thread
-        doAnswer(c -> seenAtPublish.add("wakeup:" + committedStatus(UUID.fromString((String) c.<Map<String, Object>>getArgument(1).get("run_id")))))
-            .when(events).publishEvent(eq("RAINFALL_INPUTS_UPDATED"), anyMap());
-        doAnswer(c -> seenAtPublish.add("ready:" + committedStatus(UUID.fromString((String) c.<Map<String, Object>>getArgument(1).get("run_id")))))
-            .when(events).publishEvent(eq("HAZARD_FORECAST_READY"), anyMap());
+        doAnswer(c -> seenAtPublish.add(c.getArgument(0) + ":" + committedStatus(UUID.fromString((String) c.<Map<String, Object>>getArgument(1).get("run_id")))))
+            .when(events).publishEvent(anyString(), anyMap());
         when(ai.requestForecast(anyMap())).thenReturn(AI_VALID);
 
         ForecastRun run = jobs.createJob(unit(), "v1", null, "m", "t");
@@ -76,7 +75,7 @@ class ForecastJobCommitApiTest extends FlowTestBase {
         // no poller involved: the run is executed straight after its row commits
         verify(events, timeout(5_000)).publishEvent(eq("HAZARD_FORECAST_READY"), anyMap());
         assertThat(committedStatus(run.getRunId())).isEqualTo("completed");
-        assertThat(seenAtPublish).containsExactly("wakeup:pending", "ready:completed");
+        assertThat(seenAtPublish).containsExactly("RAINFALL_INPUTS_UPDATED:pending", "HAZARD_FORECAST_READY:completed");
     }
 
     @Test
