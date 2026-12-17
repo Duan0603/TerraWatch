@@ -22,7 +22,7 @@ public class SmsConfig {
                                @Value("${twilio.from-number:}") String twilioFrom,
                                @Value("${esms.api-key:}") String esmsApiKey,
                                @Value("${esms.secret-key:}") String esmsSecretKey,
-                               @Value("${esms.brandname:Baotrixemay}") String esmsBrandname,
+                               @Value("${esms.brandname:}") String esmsBrandname,
                                @Value("${esms.sandbox:0}") String esmsSandbox,
                                @Value("${smsgate.username:}") String smsgateUser,
                                @Value("${smsgate.password:}") String smsgatePassword,

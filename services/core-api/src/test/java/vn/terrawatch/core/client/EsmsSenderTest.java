@@ -58,27 +58,18 @@ class EsmsSenderTest {
     }
 
     @Test
-    void liveModeSendsTheBodyUntouchedForANormalBrandname() throws Exception {
-        EsmsSender s = sender(false, "RealBrand");
-        FakeHttpClient http = ok(s);
-        s.send("0912345678", "original text");
-        JsonNode body = json.readTree(http.sent.get(0).body());
-        assertThat(body.get("Content").asText()).isEqualTo("original text");
-        assertThat(body.get("Sandbox").asText()).isEqualTo("0");
-    }
-
-    @Test
-    void liveBaotrixemayBrandnameRewritesTheBodyIntoTheCarrierTemplate() throws Exception {
-        EsmsSender s = sender(false, "baotrixemay");
-        FakeHttpClient http = ok(s);
-        s.send("0912345678", "SO TAN KHAN CAP tai Xa Lung Phin, muc CAO.");
-        String content = json.readTree(http.sent.get(0).body()).get("Content").asText();
-        assertThat(content).startsWith("Xe [TERRAWATCH] So tan khan cap Xa Lung Phin (CAO) da hoan thanh.");
-        // sandbox never rewrites
-        EsmsSender sb = sender(true, "Baotrixemay");
-        FakeHttpClient http2 = ok(sb);
-        sb.send("0912345678", "raw");
-        assertThat(json.readTree(http2.sent.get(0).body()).get("Content").asText()).isEqualTo("raw");
+    void theAlertTextIsNeverRewrittenWhateverTheBrandnameOrMode() throws Exception {
+        String alert = "[TERRAWATCH-KHAN CAP] SO TAN NGAY! Sat lo tai Xa Lung Phin. Cuu ho: 112!";
+        for (String brand : new String[]{"Baotrixemay", "baotrixemay", "RealBrand", ""}) {
+            for (boolean sandbox : new boolean[]{true, false}) {
+                EsmsSender s = sender(sandbox, brand);
+                FakeHttpClient http = ok(s);
+                s.send("0912345678", alert);
+                JsonNode body = json.readTree(http.sent.get(0).body());
+                assertThat(body.get("Content").asText()).as("brand <%s> sandbox %s", brand, sandbox).isEqualTo(alert);
+                assertThat(body.get("Sandbox").asText()).isEqualTo(sandbox ? "1" : "0");
+            }
+        }
     }
 
     @Test
@@ -197,19 +188,6 @@ class EsmsSenderTest {
         assertThat(EsmsSender.normalizeLocal(" (091) 234-5678 ")).isEqualTo("0912345678");
         assertThat(EsmsSender.normalizeLocal(null)).isEmpty();
         assertThat(EsmsSender.normalizeLocal("  ")).isEmpty();
-    }
-
-    @Test
-    void carrierTemplateEdgeCases() {
-        assertThat(EsmsSender.toCarrierTemplate(null)).startsWith("Xe [TERRAWATCH] Canh bao sat lo");
-        assertThat(EsmsSender.toCarrierTemplate("  ")).contains("112");
-        assertThat(EsmsSender.toCarrierTemplate("nothing useful")).startsWith("Xe [TERRAWATCH] Canh bao som Khu vuc da hoan thanh.");
-        assertThat(EsmsSender.toCarrierTemplate("AN TOAN tai X")).contains("Bao an sat lo X");
-        assertThat(EsmsSender.toCarrierTemplate("BAO AN tai X")).contains("Bao an sat lo");
-        String longArea = EsmsSender.toCarrierTemplate("KHAN CAP tai Vung trong diem 3: " + "A".repeat(80) + " muc CAO");
-        String param = longArea.substring("Xe ".length(), longArea.indexOf(" da hoan thanh"));
-        assertThat(param.length()).isLessThanOrEqualTo(60);
-        assertThat(param).doesNotContain("...");
     }
 
     @Test

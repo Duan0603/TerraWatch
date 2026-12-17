@@ -60,7 +60,7 @@ services:
       SMS_HOTLINE: ${SMS_HOTLINE:-112}
       ESMS_API_KEY: ${ESMS_API_KEY:-${SMS_API_KEY:-}}
       ESMS_SECRET_KEY: ${ESMS_SECRET_KEY:-${SMS_SECRET_KEY:-}}
-      ESMS_BRANDNAME: ${ESMS_BRANDNAME-${SMS_BRANDNAME:-Baotrixemay}}  # set but empty = eSMS fixed number
+      ESMS_BRANDNAME: ${ESMS_BRANDNAME-${SMS_BRANDNAME:-}}  # set but empty = eSMS fixed number
       ESMS_SANDBOX: ${ESMS_SANDBOX:-1}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
