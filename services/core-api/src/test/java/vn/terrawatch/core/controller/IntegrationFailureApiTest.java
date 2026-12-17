@@ -66,6 +66,13 @@ class IntegrationFailureApiTest extends FlowTestBase {
         return id;
     }
 
+    /** Story 4.47: stuck is measured from the start, so let the stuck timeout pass after an attempt before the next poll. */
+    private void timeoutPasses(UUID id) {
+        em.flush();
+        jdbc.update("UPDATE core_schema.forecast_runs SET started_at = now() - interval '10 minutes' WHERE run_id = ?", id);
+        em.clear();
+    }
+
     private Map<String, Object> job(UUID id) {
         em.flush();
         return jdbc.queryForMap("SELECT job_status, retry_count, last_error, CAST(probability AS float8) AS probability, hazard_level::text AS hazard FROM core_schema.forecast_runs WHERE run_id = ?", id);
@@ -87,6 +94,7 @@ class IntegrationFailureApiTest extends FlowTestBase {
 
         // the AI is back: the same job is picked up by the next poll and finished
         doReturn(Map.of("availability", "available", "probability", 0.5, "hazard_level", "medium")).when(ai).requestForecast(anyMap());
+        timeoutPasses(id);
         poller.pollStuckJobs();
 
         assertThat(job(id)).containsEntry("job_status", "completed").containsEntry("retry_count", 2).containsEntry("hazard", "medium");
@@ -99,7 +107,7 @@ class IntegrationFailureApiTest extends FlowTestBase {
         UUID id = stuckJob();
         when(ai.requestForecast(anyMap())).thenThrow(new IllegalStateException("AI read timed out"));
 
-        for (int poll = 1; poll <= 5; poll++) poller.pollStuckJobs();
+        for (int poll = 1; poll <= 5; poll++) { poller.pollStuckJobs(); timeoutPasses(id); }
 
         verify(ai, times(3)).requestForecast(anyMap());
         assertThat(job(id)).containsEntry("job_status", "failed").containsEntry("retry_count", 3).containsEntry("last_error", "Max retries exceeded");
