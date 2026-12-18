@@ -42,7 +42,10 @@ All through the gateway at `/api/v1/...`. "Public" needs no token; roles are che
 | Admin | POST /monitoring-areas, PUT /monitoring-areas/{id} | Monitoring areas (AOI); `GET /monitoring-areas` is public. |
 | Admin | GET /notifications/broadcasts, GET /notifications/broadcast/preview?areaId=, GET /notifications/broadcast/{id}/deliveries | Broadcast history, recipient preview, per-recipient results (no FCM tokens). |
 | Officer/admin | GET /forecasts/review-queue, GET /forecasts/reviews/audit, PATCH /forecasts/{id}/review | Review queue, audit log, decision. |
-| Officer/admin | GET /community-reports, GET /community-reports/photos/{id}, PATCH /community-reports/{id}/status | Field reports with phones and GPS (staff only); status `submitted`/`processed`/`archived`. |
+| Signed-in | POST /community-reports | Send a field report: `clientReportId` (UUID from the app), `longitude`, `latitude`, `observedAt`, optional `observedUntil`, `accuracyM`, `description`, `photoId`; needs a photo or a description. 201 when new, 200 with the same report when the caller already sent this `clientReportId`. |
+| Signed-in | POST /community-reports/photos | `{imageBase64}`, JPEG or PNG up to 700 KB; returns `{photoId, imageUrl}`. Only the uploader can attach the photo to a report. |
+| Signed-in | GET /community-reports/mine | The caller's own reports, newest first. |
+| Officer/admin | GET /community-reports, GET /community-reports/photos/{id}, PATCH /community-reports/{id}/status | Field reports with phones, GPS, `location_accuracy_m`, `observed_at`/`observed_until` and `source` (staff only); status `submitted`/`processed`/`archived`. |
 | Officer/admin | GET /landslides/queue, PATCH /landslides/{id}/verify | Legacy incident review; the reviewer is the signed-in user. |
 | Admin | /diagnostic/** | Circuit-breaker and event-bus demos. |
 
