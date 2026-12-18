@@ -1,7 +1,7 @@
 # CẨM NANG PHÁT TRIỂN, KIỂM THỬ & TƯƠNG THÍCH HỆ THỐNG
 **Dành riêng cho Role: Thuận (Backend Engineer / System Architect)**  
 **Dự án:** TerraWatch (GeoSentry) — Hệ thống Cảnh báo Sớm Sạt lở Đất  
-**Phạm vi phụ trách:** `services/core-api`, `gateway`, `docker-compose.yml`, `services/core-api/src/main/resources/db/migration`
+**Phạm vi phụ trách:** `services/core-api`, `gateway`, `docker-compose.yml`
 
 ---
 

@@ -4,7 +4,7 @@ baseline_commit: b83c2f251776721706cbf05d11436f78a5ce4d32
 
 # Story 4.51: Gateway and migration hygiene
 
-Status: review
+Status: done
 
 <!-- Source: epics.md#Story 4.51 on branch fix/thuan/sms-real-content-and-demo-phone. AC1 was changed by the owner on 2026-12-18, see "Decision". -->
 
@@ -72,6 +72,15 @@ The number stays in V15 and in git history. Story 4.45's V19 clears it from the 
   - [x] `test-aoi-csv-kpi.mjs`: one expired entry is still counted as sent but not as in force.
   - [x] `gateway/check-routes.sh`: add one check that an `OPTIONS` request answers 204 and that a direct `GET /__preflight` does not.
   - [x] Verify live, recorded in the Debug Log: a burst of `OPTIONS` gets some 503 answers, a single one gets 204 with the CORS headers, and a 933,400-character photo body is not answered 413.
+
+### Review Findings
+
+- [x] [Review][Patch] Preflight burst (20) is lower than the GIS/tiles burst (30): from port 5173 a burst of 21–30 GIS calls that the gateway accepts now loses some preflights, so the browser blocks them. Use `burst=30` [gateway/nginx.conf:78]
+- [x] [Review][Patch] After revoking an expired order the badge "HẾT HẠN" stays beside "ĐÃ THU HỒI" until reload; T4 asks to hide it for revoked orders [apps/webgis/src/components/BroadcastHistoryModal.jsx:378]
+- [x] [Review][Patch] The admin history row does not document the `status` values active/expired/revoked [docs/API_SPECIFICATION.md:43]
+- [x] [Review][Patch] The preflight item from Story 1.3 is fixed here but still listed as open [_bmad-output/implementation-artifacts/deferred-work.md:12]
+- [x] [Review][Patch] Lean: let `check` accept any exact status code and replace the three copied curl blocks with one line each [gateway/check-routes.sh:6]
+- [x] [Review][Patch] Lean: the Flyway path is already inside `services/core-api`, listed beside it [scripts/create_github_issues.py:74, docs/BACKEND_DEVELOPMENT_AND_TESTING_GUIDE.md:4]
 
 ## Dev Notes
 
@@ -149,6 +158,7 @@ Claude Opus 5.5 (claude-opus-5-5)
 - `test_script_migrate.py`: 18 passed (run with `--noconftest`; `psycopg2` is not installed on the host).
 - WebGIS: `npm test` passed; `vite build` passed in a scratch copy.
 - Core-api full suite: 1999 run, 0 failures, 5 skipped, 1 error: `AuthorizationMatrixTest` could not open a connection ("too many clients", known flake); run alone it passes 266/266.
+- After the review patches: 30 quick `OPTIONS` → 30 × 204; 200 more straight after → 8 × 204 and 192 × 503; all `check-routes.sh` lines ok, and it exits 1 when the gateway is down; WebGIS `npm test` and `vite build` passed. No Java file changed, so the core-api suite was not rerun.
 
 ### Completion Notes List
 
@@ -162,12 +172,14 @@ Claude Opus 5.5 (claude-opus-5-5)
 - README.md (modified)
 - _bmad-output/implementation-artifacts/4-51-gateway-and-migration-hygiene.md (modified)
 - _bmad-output/implementation-artifacts/sprint-status.yaml (modified)
+- _bmad-output/implementation-artifacts/deferred-work.md (modified)
 - apps/webgis/src/api/broadcastHistory.js (modified)
 - apps/webgis/src/components/BroadcastHistoryModal.jsx (modified)
 - apps/webgis/src/utils/kpis.js (modified)
 - apps/webgis/tests/test-aoi-csv-kpi.mjs (modified)
 - apps/webgis/tests/test-broadcast-history.mjs (modified)
 - database/migrations/ (deleted, 17 files)
+- docs/API_SPECIFICATION.md (modified)
 - docs/BACKEND_DEVELOPMENT_AND_TESTING_GUIDE.md (modified)
 - docs/TEST_PLAN_VI.md (modified)
 - gateway/check-routes.sh (modified)
@@ -185,3 +197,4 @@ Claude Opus 5.5 (claude-opus-5-5)
 
 - 2026-12-18: Story created. The owner chose a single migration folder and AC1 was reworded to match.
 - 2026-12-18: Implemented; status set to review.
+- 2026-12-18: Code review: 6 patches applied, none deferred; status set to done.

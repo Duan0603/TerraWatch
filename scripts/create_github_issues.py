@@ -71,7 +71,7 @@ STORIES = [
         "title": "[Tú - GIS & Thuận - Backend] Story 1.2: PostGIS Schema-per-Service Migration & Spatial Indexes",
         "labels": ["member:tu", "member:thuan", "role:gis", "role:backend", "sprint-1"],
         "body": """### 👤 Người phụ trách: **Tú (GIS Pipeline)** & **Thuận (Backend)**
-- **Phân hệ code:** `services/core-api/src/main/resources/db/migration/`, `services/core-api/`
+- **Phân hệ code:** `services/core-api/`
 - **Thời gian thực hiện:** Sprint 1 (Tuần 1)
 - **Epic:** Epic 1: Authentication, RBAC & Landslide Database Foundation
 
