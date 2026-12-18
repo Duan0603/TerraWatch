@@ -75,6 +75,17 @@ Equivalent startup: docker compose up -d --build. Startup launches the current p
 | Direct WebGIS / Core | localhost:5173 / localhost:3000 |
 | PostgreSQL / Redis | localhost:5432 / localhost:6379 |
 
+If a local PostgreSQL already uses port 5432, create a `docker-compose.override.yml` next to `docker-compose.yml`. Compose loads it automatically:
+
+```yaml
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5433:5432"
+```
+
+Containers still reach the database at `postgres:5432`; tools on your machine use `localhost:5433`. `!override` needs Docker Compose 2.24 or newer. The file is personal: do not commit it.
+
 Stop with .\run.ps1 down. Rebuild one service with .\run.ps1 rebuild-core (or rebuild-ai, rebuild-gis, rebuild-web, rebuild-gateway). Python containers mount source for reload; Java/WebGIS changes require rebuilding.
 
 Compose currently embeds connection defaults. A root .env or subservice .env file is not automatically consumed by every application: inspect docker-compose.yml and each service's actual environment reads. AI source configuration and model artifacts for the new predictor remain future work. Core currently receives REDIS_URL while its YAML reads REDIS_HOST/REDIS_PORT; align these in Story 4.1.
@@ -87,9 +98,9 @@ With the stack running, `.\run.ps1 demo-seed` prepares a reproducible demo on na
 
 ## Database and development
 
-Core Flyway manages schema migrations; Hibernate ddl-auto is none. Existing migration copies live in database/migrations and services/core-api/src/main/resources/db/migration. Add a new version when implementing the pivot; do not rewrite applied V1/V2.
+Core Flyway manages schema migrations; Hibernate ddl-auto is none. Migrations live only in services/core-api/src/main/resources/db/migration. Add a new version when implementing the pivot; do not rewrite applied V1/V2.
 
-.\run.ps1 migrate and .\run.ps1 db-status wrap the separate Python migration helper. It tracks public.schema_migrations, separately from Flyway; do not assume both histories are interchangeable. Keep schema copies synchronized and choose one migration path for a given environment.
+.\run.ps1 migrate and .\run.ps1 db-status wrap the separate Python migration helper. It tracks public.schema_migrations, separately from Flyway; do not assume both histories are interchangeable. Both read the same folder; choose one migration path for a given environment.
 
 The existing clean command removes database volumes; use it only for an intentional reset. CI currently compiles Core/builds WebGIS and installs AI dependencies; this is not evidence of end-to-end or model testing.
 
