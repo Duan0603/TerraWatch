@@ -1,6 +1,10 @@
+---
+baseline_commit: b83c2f251776721706cbf05d11436f78a5ce4d32
+---
+
 # Story 4.51: Gateway and migration hygiene
 
-Status: ready-for-dev
+Status: review
 
 <!-- Source: epics.md#Story 4.51 on branch fix/thuan/sms-real-content-and-demo-phone. AC1 was changed by the owner on 2026-12-18, see "Decision". -->
 
@@ -26,18 +30,18 @@ The number stays in V15 and in git history. Story 4.45's V19 clears it from the 
 
 ## Tasks / Subtasks
 
-- [ ] **T1. One migration folder** (AC: 1)
-  - [ ] `scripts/migrate.py`: point `MIGRATIONS_DIR` at `services/core-api/src/main/resources/db/migration`. Update the path assertion in `services/gis-service/tests/test_script_migrate.py:65`.
-  - [ ] `.github/workflows/ci-gis-service.yml`: same change in both `paths` lists (V1–V3) and in the three `psql -f` lines.
-  - [ ] Delete `database/migrations/` and `MigrationDirectoriesInSyncTest.java`. Keep `database/init.sql`, `seed.sql` and `seed_v3_fixtures.sql`.
-  - [ ] Do not edit any file in the Flyway folder: checksums are recorded in existing databases.
-  - [ ] Update the current docs: `README.md:90`, `docs/BACKEND_DEVELOPMENT_AND_TESTING_GUIDE.md` (lines 4, 82, 146), `docs/TEST_PLAN_VI.md:597` (DATA-03), `scripts/create_github_issues.py:74`. Leave finished story files and `docs/test-cases/test-conditions.csv` alone: they record past work.
-- [ ] **T2. Explicit body limit** (AC: 2)
-  - [ ] `gateway/nginx.conf`, `server` block: `client_max_body_size 2m;`. A 700,000-byte photo is about 933,400 base64 characters, which only just fits nginx's implicit 1 MB. With 2 MB, a slightly oversized photo reaches core-api and gets its own 400 instead of nginx's 413.
-  - [ ] `ReportPhotoRequest` Javadoc: replace "under the gateway's 1 MB body limit" with the new value.
-- [ ] **T3. Rate-limit preflight** (AC: 3)
-  - [ ] Add a zone beside `api_limit`: `limit_req_zone $binary_remote_addr zone=preflight_limit:10m rate=50r/s;`. A separate zone keeps preflights from using up the budget of real requests.
-  - [ ] Replace `return 204;` in the server-level `if` with `rewrite ^ /__preflight last;` and add:
+- [x] **T1. One migration folder** (AC: 1)
+  - [x] `scripts/migrate.py`: point `MIGRATIONS_DIR` at `services/core-api/src/main/resources/db/migration`. Update the path assertion in `services/gis-service/tests/test_script_migrate.py:65`.
+  - [x] `.github/workflows/ci-gis-service.yml`: same change in both `paths` lists (V1–V3) and in the three `psql -f` lines.
+  - [x] Delete `database/migrations/` and `MigrationDirectoriesInSyncTest.java`. Keep `database/init.sql`, `seed.sql` and `seed_v3_fixtures.sql`.
+  - [x] Do not edit any file in the Flyway folder: checksums are recorded in existing databases.
+  - [x] Update the current docs: `README.md:90`, `docs/BACKEND_DEVELOPMENT_AND_TESTING_GUIDE.md` (lines 4, 82, 146), `docs/TEST_PLAN_VI.md:597` (DATA-03), `scripts/create_github_issues.py:74`. Leave finished story files and `docs/test-cases/test-conditions.csv` alone: they record past work.
+- [x] **T2. Explicit body limit** (AC: 2)
+  - [x] `gateway/nginx.conf`, `server` block: `client_max_body_size 2m;`. A 700,000-byte photo is about 933,400 base64 characters, which only just fits nginx's implicit 1 MB. With 2 MB, a slightly oversized photo reaches core-api and gets its own 400 instead of nginx's 413.
+  - [x] `ReportPhotoRequest` Javadoc: replace "under the gateway's 1 MB body limit" with the new value.
+- [x] **T3. Rate-limit preflight** (AC: 3)
+  - [x] Add a zone beside `api_limit`: `limit_req_zone $binary_remote_addr zone=preflight_limit:10m rate=50r/s;`. A separate zone keeps preflights from using up the budget of real requests.
+  - [x] Replace `return 204;` in the server-level `if` with `rewrite ^ /__preflight last;` and add:
     ```nginx
     # "return" runs before limit_req, so the 204 has to come from try_files, which runs after it.
     location = /__preflight {
@@ -46,28 +50,28 @@ The number stays in V15 and in git history. Story 4.45's V19 clears it from the 
         try_files /nonexistent =204;
     }
     ```
-  - [ ] Do not just move `if (...) { return 204; }` into the locations: it would still answer before `limit_req`.
-- [ ] **T4. Expired broadcasts read as expired** (AC: 4)
-  - [ ] `BroadcastRepository.history`: select `CASE WHEN b.status = 'active' AND b.valid_until <= now() THEN 'expired' ELSE b.status END AS status`. A revoked order stays `revoked`; a NULL `valid_until` stays `active`. Update the `BroadcastHistoryItem` Javadoc (active, expired or revoked).
-  - [ ] `apps/webgis/src/api/broadcastHistory.js`: add `expired: b.status === 'expired'`. Keep the delivery label (`GỬI THẤT BẠI`, `GỬI MỘT PHẦN`, `ĐÃ GỬI`): whether it was delivered and whether it is still valid are different facts.
-  - [ ] `BroadcastHistoryModal.jsx`: show `HẾT HẠN` beside the delivery badge when `selectedEntry.expired` and the entry is not revoked.
-  - [ ] `kpis.js`: the card "Cảnh báo đã phát 24h" keeps counting everything sent. Append the number in force to its sub-label: `… thiết bị đã nhận · N còn hiệu lực`, where N excludes expired entries.
-- [ ] **T5. README** (AC: 5)
-  - [ ] After the service table, add a short note with this `docker-compose.override.yml`:
+  - [x] Do not just move `if (...) { return 204; }` into the locations: it would still answer before `limit_req`.
+- [x] **T4. Expired broadcasts read as expired** (AC: 4)
+  - [x] `BroadcastRepository.history`: select `CASE WHEN b.status = 'active' AND b.valid_until <= now() THEN 'expired' ELSE b.status END AS status`. A revoked order stays `revoked`; a NULL `valid_until` stays `active`. Update the `BroadcastHistoryItem` Javadoc (active, expired or revoked).
+  - [x] `apps/webgis/src/api/broadcastHistory.js`: add `expired: b.status === 'expired'`. Keep the delivery label (`GỬI THẤT BẠI`, `GỬI MỘT PHẦN`, `ĐÃ GỬI`): whether it was delivered and whether it is still valid are different facts.
+  - [x] `BroadcastHistoryModal.jsx`: show `HẾT HẠN` beside the delivery badge when `selectedEntry.expired` and the entry is not revoked.
+  - [x] `kpis.js`: the card "Cảnh báo đã phát 24h" keeps counting everything sent. Append the number in force to its sub-label: `… thiết bị đã nhận · N còn hiệu lực`, where N excludes expired entries.
+- [x] **T5. README** (AC: 5)
+  - [x] After the service table, add a short note with this `docker-compose.override.yml`:
     ```yaml
     services:
       postgres:
         ports: !override
           - "127.0.0.1:5433:5432"
     ```
-  - [ ] Say that containers keep using `postgres:5432`, that tools on the host use `localhost:5433`, that `!override` needs Docker Compose 2.24 or newer, and that the file is personal and must not be committed.
-- [ ] **T6. Tests** (AC: 1–4)
-  - [ ] Run `scripts/migrate.py` and the GIS CI's V1–V3 `psql` steps against an empty throwaway database, never the shared development one.
-  - [ ] `BroadcastLifecycleApiTest.adminSeesTheOrderAndItsDeliveriesInEveryState`: the `expired` row now expects `expired`; correct the comment "expiry is not a stored status" to say that it is derived when read.
-  - [ ] `test-broadcast-history.mjs`: an expired row keeps its delivery label and has `expired: true`.
-  - [ ] `test-aoi-csv-kpi.mjs`: one expired entry is still counted as sent but not as in force.
-  - [ ] `gateway/check-routes.sh`: add one check that an `OPTIONS` request answers 204 and that a direct `GET /__preflight` does not.
-  - [ ] Verify live, recorded in the Debug Log: a burst of `OPTIONS` gets some 503 answers, a single one gets 204 with the CORS headers, and a 933,400-character photo body is not answered 413.
+  - [x] Say that containers keep using `postgres:5432`, that tools on the host use `localhost:5433`, that `!override` needs Docker Compose 2.24 or newer, and that the file is personal and must not be committed.
+- [x] **T6. Tests** (AC: 1–4)
+  - [x] Run `scripts/migrate.py` and the GIS CI's V1–V3 `psql` steps against an empty throwaway database, never the shared development one.
+  - [x] `BroadcastLifecycleApiTest.adminSeesTheOrderAndItsDeliveriesInEveryState`: the `expired` row now expects `expired`; correct the comment "expiry is not a stored status" to say that it is derived when read.
+  - [x] `test-broadcast-history.mjs`: an expired row keeps its delivery label and has `expired: true`.
+  - [x] `test-aoi-csv-kpi.mjs`: one expired entry is still counted as sent but not as in force.
+  - [x] `gateway/check-routes.sh`: add one check that an `OPTIONS` request answers 204 and that a direct `GET /__preflight` does not.
+  - [x] Verify live, recorded in the Debug Log: a burst of `OPTIONS` gets some 503 answers, a single one gets 204 with the CORS headers, and a 933,400-character photo body is not answered 413.
 
 ## Dev Notes
 
@@ -135,12 +139,49 @@ Tests go in the commit of the behaviour they cover.
 
 ### Agent Model Used
 
+Claude Opus 5.5 (claude-opus-5-5)
+
 ### Debug Log References
+
+- Red first: the `expired` history row in core-api and the web history test failed before the change.
+- Gateway, `nginx:1.25-alpine` in a temporary container in front of the running core-api: `nginx -t` ok; one `OPTIONS` → 204 with the CORS headers; 200 quick `OPTIONS` → 26 × 204 and 174 × 503; a real request right after the burst → 401 from core-api, not 503; bodies of 933,400 and 1,200,000 characters → 401 from core-api (no token sent), 2,200,000 → 413. All `check-routes.sh` lines ok; GIS answered 502 because it was not running.
+- Migrations, throwaway PostGIS container: `migrate.py` applied V1–V18 from the Flyway folder; the GIS CI's `psql` steps ran without error in a second empty database.
+- `test_script_migrate.py`: 18 passed (run with `--noconftest`; `psycopg2` is not installed on the host).
+- WebGIS: `npm test` passed; `vite build` passed in a scratch copy.
+- Core-api full suite: 1999 run, 0 failures, 5 skipped, 1 error: `AuthorizationMatrixTest` could not open a connection ("too many clients", known flake); run alone it passes 266/266.
 
 ### Completion Notes List
 
+- `database/migrations/` and its sync test are gone; the script, the GIS CI and the docs use the Flyway folder. No file in that folder was changed.
+- Expiry is derived in `BroadcastRepository.history`. The stored status, `revoke` and the citizen endpoint are unchanged.
+- Not run: the rest of the GIS suite (no service code changed) and the Playwright e2e tests (the badge is covered only by the build and the mapping test).
+
 ### File List
+
+- .github/workflows/ci-gis-service.yml (modified)
+- README.md (modified)
+- _bmad-output/implementation-artifacts/4-51-gateway-and-migration-hygiene.md (modified)
+- _bmad-output/implementation-artifacts/sprint-status.yaml (modified)
+- apps/webgis/src/api/broadcastHistory.js (modified)
+- apps/webgis/src/components/BroadcastHistoryModal.jsx (modified)
+- apps/webgis/src/utils/kpis.js (modified)
+- apps/webgis/tests/test-aoi-csv-kpi.mjs (modified)
+- apps/webgis/tests/test-broadcast-history.mjs (modified)
+- database/migrations/ (deleted, 17 files)
+- docs/BACKEND_DEVELOPMENT_AND_TESTING_GUIDE.md (modified)
+- docs/TEST_PLAN_VI.md (modified)
+- gateway/check-routes.sh (modified)
+- gateway/nginx.conf (modified)
+- scripts/create_github_issues.py (modified)
+- scripts/migrate.py (modified)
+- services/core-api/src/main/java/vn/terrawatch/core/dto/BroadcastHistoryItem.java (modified)
+- services/core-api/src/main/java/vn/terrawatch/core/dto/ReportPhotoRequest.java (modified)
+- services/core-api/src/main/java/vn/terrawatch/core/repository/BroadcastRepository.java (modified)
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastLifecycleApiTest.java (modified)
+- services/core-api/src/test/java/vn/terrawatch/core/migration/MigrationDirectoriesInSyncTest.java (deleted)
+- services/gis-service/tests/test_script_migrate.py (modified)
 
 ## Change Log
 
 - 2026-12-18: Story created. The owner chose a single migration folder and AC1 was reworded to match.
+- 2026-12-18: Implemented; status set to review.
