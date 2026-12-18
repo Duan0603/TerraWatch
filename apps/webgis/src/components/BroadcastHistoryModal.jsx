@@ -375,7 +375,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                       );
                     })()}
 
-                    {selectedEntry.expired && (
+                    {selectedEntry.expired && selectedEntry.status !== 'ĐÃ THU HỒI' && (
                       <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 6, background: 'rgba(148, 163, 184, 0.15)', color: 'rgb(148, 163, 184)', border: '1px solid rgba(148, 163, 184, 0.3)' }}>HẾT HẠN</span>
                     )}
 
