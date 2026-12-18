@@ -139,7 +139,8 @@ public class BroadcastRepository {
         return jdbc.query("""
             SELECT b.broadcast_id, b.broadcast_time, b.area_id, a.name AS area_name, b.severity::text AS severity, b.message,
                    u.full_name AS sender_name, b.run_id, b.total_recipients, b.successful_deliveries, b.failed_deliveries,
-                   b.status, b.valid_until, b.revoked_at
+                   CASE WHEN b.status = 'active' AND b.valid_until <= now() THEN 'expired' ELSE b.status END AS status,
+                   b.valid_until, b.revoked_at
             FROM core_schema.alert_broadcasts b
             LEFT JOIN gis_schema.monitoring_areas a ON a.area_id = b.area_id
             LEFT JOIN core_schema.users u ON u.user_id = b.sender_id
