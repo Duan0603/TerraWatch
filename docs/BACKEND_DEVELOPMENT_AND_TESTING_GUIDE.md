@@ -1,7 +1,7 @@
 # CẨM NANG PHÁT TRIỂN, KIỂM THỬ & TƯƠNG THÍCH HỆ THỐNG
 **Dành riêng cho Role: Thuận (Backend Engineer / System Architect)**  
 **Dự án:** TerraWatch (GeoSentry) — Hệ thống Cảnh báo Sớm Sạt lở Đất  
-**Phạm vi phụ trách:** `services/core-api`, `gateway`, `docker-compose.yml`, `database/migrations`
+**Phạm vi phụ trách:** `services/core-api`, `gateway`, `docker-compose.yml`, `services/core-api/src/main/resources/db/migration`
 
 ---
 
@@ -79,7 +79,7 @@ docker compose up -d postgres redis
 2. Mở trình duyệt truy cập Swagger UI: **`http://localhost:3000/swagger-ui.html`**.
 3. **Quy trình test có xác thực JWT:**
    - **Bước 1:** Gọi API đăng nhập `POST /api/v1/auth/login`:
-     - *Admin:* `admin@geosentry.vn` / mật khẩu mặc định (xem `database/migrations/V4__set_demo_user_passwords.sql`)
+     - *Admin:* `admin@geosentry.vn` / mật khẩu mặc định (xem `services/core-api/src/main/resources/db/migration/V4__set_demo_user_passwords.sql`)
      - *Cán bộ (Officer):* `officer@geosentry.vn`
      - *Người dân (Citizen):* `citizen@geosentry.vn`
    - **Bước 2:** Copy chuỗi `accessToken` từ kết quả trả về.
@@ -143,7 +143,7 @@ Khi đã code xong tính năng và test cục bộ pass:
   - `gis_schema`: Do **Tú phụ trách** (`spatial_assessment_units`, `rainfall_observations`, `rainfall_forecasts`, `feature_snapshots`).
 - **Quy tắc thao tác:**
   - Core API chỉ thực hiện **SELECT** (đọc) từ `gis_schema` để lấy hình học và thông số địa hình. **Tuyệt đối không chạy UPDATE / DELETE / ALTER TABLE lên `gis_schema`**.
-  - **Mọi thay đổi cấu trúc bảng:** Phải tạo file Migration mới theo thứ tự số: `database/migrations/V8__ten_thay_doi.sql`. Tuyệt đối không sửa tay trực tiếp vào database local rồi bỏ qua file migration.
+  - **Mọi thay đổi cấu trúc bảng:** Phải tạo file Migration mới theo thứ tự số: `services/core-api/src/main/resources/db/migration/V8__ten_thay_doi.sql`. Tuyệt đối không sửa tay trực tiếp vào database local rồi bỏ qua file migration.
 
 ### Nguyên tắc 3: Chuẩn hóa Bất biến về Thời gian & Không gian (Time & Spatial Invariants)
 - **Chuẩn thời gian:**

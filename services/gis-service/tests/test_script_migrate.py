@@ -61,8 +61,8 @@ def no_psycopg2(monkeypatch):
 
 
 # ---------------------------------------------------------------- constants
-def test_migrations_dir_points_at_repo_database_migrations():
-    assert Path(mig.MIGRATIONS_DIR) == SCRIPT.parents[1] / "database" / "migrations"
+def test_migrations_dir_is_the_core_api_flyway_folder():
+    assert Path(mig.MIGRATIONS_DIR) == SCRIPT.parents[1] / "services/core-api/src/main/resources/db/migration"
     assert Path(mig.MIGRATIONS_DIR).is_dir()
 
 
