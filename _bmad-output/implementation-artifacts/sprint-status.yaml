@@ -1,6 +1,5 @@
 # generated: 2026-10-02
-# last_updated: 2026-12-18
-# last_updated: 2026-12-17
+# last_updated: 2026-12-19
 # project: SECapstone
 # project_key: TERRA
 # tracking_system: file-system
@@ -80,6 +79,7 @@ development_status:
   4-43-citizen-today-status-and-profile: review
   4-44-phone-otp-via-own-sms: review
   4-45-sms-honest-content-and-demo-phone: done
+  4-46-broadcast-sms-matches-admin-intent: ready-for-dev
   4-47-forecast-job-execution-correctness: done
   4-49-broadcast-exact-area-targeting: done
   4-51-gateway-and-migration-hygiene: done
