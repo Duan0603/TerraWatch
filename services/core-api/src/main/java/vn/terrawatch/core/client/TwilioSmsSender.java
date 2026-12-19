@@ -58,12 +58,13 @@ public class TwilioSmsSender implements SmsSender {
                 String sid = node.path("sid").asText();
                 return sid.isBlank() ? Result.failed("Twilio 201 without a message sid") : Result.sent(sid);
             }
-            return Result.failed("Twilio " + resp.statusCode() + ": " + node.path("message").asText(resp.body()));
+            String error = "Twilio " + resp.statusCode() + ": " + node.path("message").asText(resp.body());
+            return resp.statusCode() == 429 || resp.statusCode() == 503 ? Result.retry(error) : Result.failed(error);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Result.failed("SMS request interrupted");
         } catch (Exception e) {
-            return Result.failed("SMS unreachable: " + e.getMessage());
+            return Result.unreachable("SMS unreachable: " + e.getMessage(), e);
         }
     }
 

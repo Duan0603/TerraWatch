@@ -5,9 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Jwts;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -63,6 +65,7 @@ public class GoogleFcmSender implements FcmSender {
 
     @Override
     public Result send(String fcmToken, Message message) {
+        boolean posted = false; // false = still building the message or logging in to Google
         try {
             Map<String, Object> notification = new LinkedHashMap<>();
             notification.put("title", message.title());
@@ -79,6 +82,7 @@ public class GoogleFcmSender implements FcmSender {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
                 .build();
+            posted = true;
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() / 100 == 2) return Result.sent();
             if (response.statusCode() == 401) {
@@ -89,12 +93,13 @@ public class GoogleFcmSender implements FcmSender {
             String detail = "FCM " + response.statusCode() + ": " + abbreviate(response.body());
             if (response.statusCode() == 404 || response.body().contains("UNREGISTERED")
                 || response.statusCode() == 400 && response.body().contains("not a valid FCM registration token")) return Result.unregisteredToken(detail);
-            return Result.failed(detail);
+            return response.statusCode() == 429 || response.statusCode() == 500 || response.statusCode() == 503 ? Result.retry(detail) : Result.failed(detail);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Result.failed("FCM request interrupted");
         } catch (Exception e) {
-            return Result.failed("FCM unreachable: " + e.getMessage());
+            String error = "FCM unreachable: " + e.getMessage();
+            return !posted || e instanceof ConnectException || e instanceof HttpConnectTimeoutException ? Result.retry(error) : Result.failed(error);
         }
     }
 

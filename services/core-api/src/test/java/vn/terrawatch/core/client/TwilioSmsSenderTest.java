@@ -210,4 +210,19 @@ class TwilioSmsSenderTest {
         FakeHttpClient.inject(s, r -> Reply.of(502, "<html>Bad Gateway</html>"));
         assertThat(s.send("0912345678", "x").error()).contains("502");
     }
+
+    @Test
+    void onlyAMessageTheProviderSurelyDidNotTakeMayBeSentAgain() { // Story 4.48
+        TwilioSmsSender s = sender();
+        for (int status : new int[]{400, 401, 429, 500, 502, 503, 504}) {
+            FakeHttpClient.inject(s, r -> Reply.of(status, "<html></html>"));
+            assertThat(s.send("0912345678", "x").retryable()).as("status %s", status).isEqualTo(status == 429 || status == 503);
+        }
+        FakeHttpClient.inject(s, r -> { throw new ConnectException("Connection refused"); });
+        assertThat(s.send("0912345678", "x").retryable()).isTrue();
+        FakeHttpClient.inject(s, r -> { throw new java.net.http.HttpConnectTimeoutException("connect timed out"); });
+        assertThat(s.send("0912345678", "x").retryable()).isTrue();
+        FakeHttpClient.inject(s, r -> { throw new java.net.http.HttpTimeoutException("no answer"); });
+        assertThat(s.send("0912345678", "x").retryable()).as("unknown outcome").isFalse();
+    }
 }

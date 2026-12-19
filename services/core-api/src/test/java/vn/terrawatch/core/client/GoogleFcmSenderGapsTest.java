@@ -232,4 +232,26 @@ class GoogleFcmSenderGapsTest {
         assertThat(sender.send("a", msg()).ok()).isFalse();
         assertThat(fcmCalls()).isZero();
     }
+
+    @Test
+    void onlyAMessageFcmSurelyDidNotTakeMayBeSentAgain() { // Story 4.48
+        http.respondWith(r -> { throw new HttpTimeoutException("login timed out"); });
+        assertThat(sender.send("a", msg()).retryable()).as("no login, so nothing was sent").isTrue();
+        http.respondWith(r -> Reply.of(500, "login failed"));
+        assertThat(sender.send("a", msg()).retryable()).isTrue();
+
+        http.respondWith(r -> r.request().uri().getHost().equals("oauth.test") ? Reply.of(200, TOKEN_OK.formatted(1, 3600)) : Reply.of(fcmStatus, "{}"));
+        for (int status : new int[]{400, 401, 403, 404, 429, 500, 502, 503, 504}) {
+            fcmStatus = status;
+            assertThat(sender.send("a", msg()).retryable()).as("status %s", status).isEqualTo(status == 429 || status == 500 || status == 503);
+        }
+        fcmStatus = 200;
+        sender.send("a", msg()); // warm the token
+        for (IOException e : new IOException[]{new HttpTimeoutException("no answer"), new IOException("reset"),
+            new ConnectException("refused"), new java.net.http.HttpConnectTimeoutException("connect timed out")}) {
+            http.respondWith(r -> { throw e; });
+            assertThat(sender.send("a", msg()).retryable()).as(e.getMessage())
+                .isEqualTo(e instanceof ConnectException || e instanceof java.net.http.HttpConnectTimeoutException);
+        }
+    }
 }

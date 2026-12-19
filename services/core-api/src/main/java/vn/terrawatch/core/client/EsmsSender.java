@@ -53,6 +53,7 @@ public class EsmsSender implements SmsSender {
                     .build();
 
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 429 || resp.statusCode() == 503) return Result.retry("eSMS HTTP " + resp.statusCode());
             JsonNode node = json.readTree(resp.body());
             String code = node.path("CodeResult").asText();
             if ("100".equals(code)) {
@@ -66,7 +67,7 @@ public class EsmsSender implements SmsSender {
             Thread.currentThread().interrupt();
             return Result.failed("SMS request interrupted");
         } catch (Exception e) {
-            return Result.failed("eSMS unreachable: " + e.getMessage());
+            return Result.unreachable("eSMS unreachable: " + e.getMessage(), e);
         }
     }
 

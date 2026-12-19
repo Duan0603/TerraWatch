@@ -46,6 +46,7 @@ public class SmsGateSender implements SmsSender {
                 .POST(HttpRequest.BodyPublishers.ofString(payload))
                 .build();
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 429 || resp.statusCode() == 503) return Result.retry("SMS Gateway " + resp.statusCode());
             JsonNode node = resp.body() == null || resp.body().isBlank() ? json.nullNode() : json.readTree(resp.body());
             if (resp.statusCode() / 100 == 2) return Result.sent(node.path("id").asText(null));
             return Result.failed("SMS Gateway " + resp.statusCode() + ": " + node.path("message").asText(resp.body()));
@@ -53,7 +54,7 @@ public class SmsGateSender implements SmsSender {
             Thread.currentThread().interrupt();
             return Result.failed("SMS request interrupted");
         } catch (Exception e) {
-            return Result.failed("SMS Gateway unreachable: " + e.getMessage());
+            return Result.unreachable("SMS Gateway unreachable: " + e.getMessage(), e);
         }
     }
 }
