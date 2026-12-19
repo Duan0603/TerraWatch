@@ -1,6 +1,10 @@
+---
+baseline_commit: 15603f4
+---
+
 # Story 4.48: Asynchronous delivery and resend of failed alerts
 
-Status: ready-for-dev
+Status: review
 
 <!-- Source: planning-artifacts/members/thuan-backend/epics.md#Story 4.48. Builds on Story 4.46 (branch fix/thuan/broadcast-sms-matches-admin-intent). Owner: Thuận (core-api); Huy, please review the web part. -->
 
@@ -21,33 +25,33 @@ so that the form never times out, no resident is silently skipped, and nobody is
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1: Migration V20 (AC 1, 2, 3)**
-  - [ ] `V20__alert_delivery_tasks.sql` in `services/core-api/src/main/resources/db/migration/`:
+- [x] **Task 1: Migration V20 (AC 1, 2, 3)**
+  - [x] `V20__alert_delivery_tasks.sql` in `services/core-api/src/main/resources/db/migration/`:
     - `alert_deliveries`: `attempts SMALLINT NOT NULL DEFAULT 0`, `next_attempt_at TIMESTAMPTZ` (NULL = nothing left to schedule)
     - `alert_broadcasts`: `sms_body TEXT`, so a resend carries the text the admin approved even if the area is renamed
     - partial index on `next_attempt_at` `WHERE status = 'pending'`
-- [ ] **Task 2: Which failures may be retried (AC 2)**
-  - [ ] Add `boolean retryable` and a factory `retry(String error)` to the `Result` of `FcmSender` and `SmsSender`; classify in the four senders by the table in Dev Notes. Unit tests per sender.
-- [ ] **Task 3: Store tasks, answer at once (AC 1)**
-  - [ ] `BroadcastRepository`: one `@Transactional` method stores the broadcast with its totals and all tasks (`pending`, `next_attempt_at = now()`), with a JDBC batch insert.
-  - [ ] `NotificationService.broadcastAlert` stores, starts the workers after the commit, and returns. Remove `sent`, `failed`, `sms_sent`, `sms_failed` and the first-error fields from the answer: they are not known yet.
-- [ ] **Task 4: Worker, resend, recovery (AC 1, 2, 3, 4)**
-  - [ ] New class `service/BroadcastDispatcher`: claim one task, send it, record the result, repeat until nothing is due. See Dev Notes for the SQL rules.
-  - [ ] A scheduled tick starts the workers when tasks are due and closes tasks that must not be sent (stuck, revoked, expired).
-  - [ ] `NotificationService.revoke` closes the pending tasks of that broadcast.
-  - [ ] Publish the live event `broadcasts` when a worker has finished its work, so open pages refresh.
-- [ ] **Task 5: Core tests (AC 1-4)**
-  - [ ] Set `alerts.workers=0` and a very long tick in `src/test/resources/application.properties`: sending then runs on the request thread, so the `@Transactional` API tests keep working. Move assertions on `sent`, `failed` and `status` from the answer to the history and the delivery rows; do not weaken them.
-  - [ ] New tests: retryable failure, then success on the next attempt; 4 attempts then `failed`; permanent failure sent once; revoke between attempts; expired broadcast; stuck task; unsent task picked up by the tick.
-  - [ ] One test with real threads and committed rows: 4 workers and 200 tasks, each recipient is sent exactly once and the counts equal the rows. It deletes its rows afterwards.
-- [ ] **Task 6: Web (AC 5)**
-  - [ ] `broadcastApi.js`: `sendBroadcast` no longer reads counts from the answer. Remove the `FAILED` and `retryWithNewKey` branch.
-  - [ ] `BroadcastModal.jsx`: after `QUEUED`, read `GET /notifications/broadcasts?limit=20` every 2 s until this order is finished or the form closes. When something failed, take the reason from the existing deliveries call.
-  - [ ] `broadcastHistory.js`: "ĐANG GỬI" when sent + failed is below the total. `adminAudit.js`: wording for `QUEUED`.
-  - [ ] Node and Playwright tests, with the API mocked.
-- [ ] **Task 7: Measure and document (AC 6)**
-  - [ ] Measure against a local stub of FCM and of the SMS gateway with a fixed delay; 500 phones and 500 numbers. Never against a real provider.
-  - [ ] Update `docs/API_SPECIFICATION.md` (send answer, history) and add the result to Story 4.4 as a dated note (its file has no AC11; the target is in epics.md, Story 4.4).
+- [x] **Task 2: Which failures may be retried (AC 2)**
+  - [x] Add `boolean retryable` and a factory `retry(String error)` to the `Result` of `FcmSender` and `SmsSender`; classify in the four senders by the table in Dev Notes. Unit tests per sender.
+- [x] **Task 3: Store tasks, answer at once (AC 1)**
+  - [x] `BroadcastRepository`: one `@Transactional` method stores the broadcast with its totals and all tasks (`pending`, `next_attempt_at = now()`), with a JDBC batch insert.
+  - [x] `NotificationService.broadcastAlert` stores, starts the workers after the commit, and returns. Remove `sent`, `failed`, `sms_sent`, `sms_failed` and the first-error fields from the answer: they are not known yet.
+- [x] **Task 4: Worker, resend, recovery (AC 1, 2, 3, 4)**
+  - [x] New class `service/BroadcastDispatcher`: claim one task, send it, record the result, repeat until nothing is due. See Dev Notes for the SQL rules.
+  - [x] A scheduled tick starts the workers when tasks are due and closes tasks that must not be sent (stuck, revoked, expired).
+  - [x] `NotificationService.revoke` closes the pending tasks of that broadcast.
+  - [x] Publish the live event `broadcasts` when a worker has finished its work, so open pages refresh.
+- [x] **Task 5: Core tests (AC 1-4)**
+  - [x] Set `alerts.workers=0` and a very long tick in `src/test/resources/application.properties`: sending then runs on the request thread, so the `@Transactional` API tests keep working. Move assertions on `sent`, `failed` and `status` from the answer to the history and the delivery rows; do not weaken them.
+  - [x] New tests: retryable failure, then success on the next attempt; 4 attempts then `failed`; permanent failure sent once; revoke between attempts; expired broadcast; stuck task; unsent task picked up by the tick.
+  - [x] One test with real threads and committed rows: 4 workers and 200 tasks, each recipient is sent exactly once and the counts equal the rows. It deletes its rows afterwards.
+- [x] **Task 6: Web (AC 5)**
+  - [x] `broadcastApi.js`: `sendBroadcast` no longer reads counts from the answer. Remove the `FAILED` and `retryWithNewKey` branch.
+  - [x] `BroadcastModal.jsx`: after `QUEUED`, read `GET /notifications/broadcasts?limit=20` every 2 s until this order is finished or the form closes. When something failed, take the reason from the existing deliveries call.
+  - [x] `broadcastHistory.js`: "ĐANG GỬI" when sent + failed is below the total. `adminAudit.js`: wording for `QUEUED`.
+  - [x] Node and Playwright tests, with the API mocked.
+- [x] **Task 7: Measure and document (AC 6)**
+  - [x] Measure against a local stub of FCM and of the SMS gateway with a fixed delay; 500 phones and 500 numbers. Never against a real provider.
+  - [x] Update `docs/API_SPECIFICATION.md` (send answer, history) and add the result to Story 4.4 as a dated note (its file has no AC11; the target is in epics.md, Story 4.4).
 
 ## Dev Notes
 
@@ -151,12 +155,81 @@ An unregistered FCM token is forgotten, as today.
 
 ### Agent Model Used
 
+Claude Opus 5.5
+
 ### Debug Log References
+
+- Core full run on the final code: 2022 tests, 0 failures, 1 error (`AuthorizationMatrixTest`, the known "too many clients"; alone 266/266). With the row lock removed from the claim, the 200-message test fails, so it does guard against a double send.
+- Web: `npm test` passes, `vite build` passes, 44/44 mocked browser tests (broadcast, history, web alerts, emergency prompt, dialogs, navbar).
+- V20 applied to a throwaway copy of the development database (at V19, 8 broadcasts, 8 deliveries): the old rows are unchanged and none becomes a task. The copy was dropped.
 
 ### Completion Notes List
 
+- **Measured (AC6), 500 phones and 500 numbers, 8 workers, PostgreSQL in Docker on the development PC, nothing else running.** The real `GoogleFcmSender` and `TwilioSmsSender` called a stub on localhost with a fixed delay. Times count from the start of the request; push goes first.
+
+  | Provider delay | Answer to the admin | All push submitted (target 30 s) | All SMS submitted (target 60 s) |
+  |---|---|---|---|
+  | 200 ms (two runs) | 115 ms, 43 ms | 16.3 s, 15.9 s | 31.7 s, 31.4 s |
+  | 450 ms | 38 ms | 31.9 s | 62.8 s |
+
+  Besides the provider delay each message costs about 55 ms here (claim and result are separate commits). With slower providers or more recipients raise `ALERTS_WORKERS`. Real providers were not measured.
+- The pool has no queue: when all workers are busy a start is dropped, because running workers go on until nothing is due and the tick (every 5 s) picks up the rest.
+- A live event `broadcasts` is now published when the order is stored and again when a worker finishes, so one order gives more than one event.
+- Revoke and the tick use the same statement to end tasks. A resend that was in flight during the revoke is ended by the next tick.
+- Beyond the task list, needed for AC5: `channel` in the per-recipient results (otherwise the reason of an SMS failure cannot be told from a push failure), and the recipients table shows a waiting message as "Đang gửi" instead of "Thất bại".
+- Orders cut off by a crash before this story have no task rows and stay below their total. They read "ĐANG GỬI" until they expire (24 h), then "GỬI THẤT BẠI"; the development database has none.
+- Known limit: the JDK request timeout ends when the answer headers arrive. A provider that sends headers and then stalls keeps a worker busy; the task is still closed after 5 minutes.
+- No real SMS or push was sent by any test.
+
 ### File List
+
+- _bmad-output/implementation-artifacts/4-4-admin-emergency-alert-broadcast-sms-app-push-notification.md
+- _bmad-output/implementation-artifacts/4-48-broadcast-async-delivery-and-resend.md
+- _bmad-output/implementation-artifacts/sprint-status.yaml
+- apps/webgis/e2e/broadcast.spec.js
+- apps/webgis/src/api/broadcastApi.js
+- apps/webgis/src/api/broadcastHistory.js
+- apps/webgis/src/components/BroadcastHistoryModal.jsx
+- apps/webgis/src/components/BroadcastModal.jsx
+- apps/webgis/src/pages/DashboardPage.jsx
+- apps/webgis/src/types/components.d.ts
+- apps/webgis/src/utils/adminAudit.js
+- apps/webgis/src/utils/broadcastReach.js
+- apps/webgis/tests/test-admin-audit.mjs
+- apps/webgis/tests/test-alert-subscriptions.mjs
+- apps/webgis/tests/test-broadcast-history.mjs
+- docs/API_SPECIFICATION.md
+- services/core-api/src/main/java/vn/terrawatch/core/client/EsmsSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/client/FcmSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/client/GoogleFcmSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/client/SmsGateSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/client/SmsSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/client/TwilioSmsSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/controller/NotificationController.java
+- services/core-api/src/main/java/vn/terrawatch/core/repository/BroadcastRepository.java
+- services/core-api/src/main/java/vn/terrawatch/core/service/BroadcastDispatcher.java
+- services/core-api/src/main/java/vn/terrawatch/core/service/NotificationService.java
+- services/core-api/src/main/resources/db/migration/V20__alert_delivery_tasks.sql
+- services/core-api/src/test/java/vn/terrawatch/core/client/EsmsSenderTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/client/GoogleFcmSenderGapsTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/client/SmsGateSenderTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/client/TwilioSmsSenderTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AlertSubscriptionFlowApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AlertSubscriptionLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastAdminApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastBoundaryApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastDispatcherTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastPairwiseApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/FlowTestBase.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/IntegrationFailureApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/NotificationAuditApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/PushAlertsApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/SmsBroadcastApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/service/NotificationServiceTest.java
+- services/core-api/src/test/resources/application.properties
 
 ## Change Log
 
 - 2026-12-19: Story created (ready-for-dev).
+- 2026-12-19: Implemented, AC1-6; status review.

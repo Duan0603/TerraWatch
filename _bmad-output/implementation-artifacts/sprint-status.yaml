@@ -81,7 +81,7 @@ development_status:
   4-45-sms-honest-content-and-demo-phone: done
   4-46-broadcast-sms-matches-admin-intent: done
   4-47-forecast-job-execution-correctness: done
-  4-48-broadcast-async-delivery-and-resend: ready-for-dev
+  4-48-broadcast-async-delivery-and-resend: review
   4-49-broadcast-exact-area-targeting: done
   4-51-gateway-and-migration-hygiene: done
   epic-4-retrospective: optional

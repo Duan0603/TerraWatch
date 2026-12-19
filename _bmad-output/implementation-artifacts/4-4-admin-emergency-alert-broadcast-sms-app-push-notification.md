@@ -36,6 +36,7 @@ So that I can rapidly disseminate life-saving landslide evacuation warnings to t
 - [x] **AC7 (Broadcast History Log):** Có modal xem lịch sử các lần phát lệnh khẩn cấp (`BroadcastHistoryModal.jsx`): thời gian phát sóng, người phát lệnh, phạm vi, kênh truyền, số lượng tin thành công/thất bại, và trạng thái (DELIVERED / Processing).
 - [x] **AC8 (API Client & Offline Mock Resilience):** Tạo `broadcastApi.js` kết nối `POST /core/broadcasts`, lưu vết vào `localStorage` (`terrawatch_broadcast_history`) đảm bảo chạy mượt mà ngay cả khi backend offline.
   - **Đính chính 2026-12-19 (Story 4.46):** không còn chế độ giả lập offline hay `localStorage`. Form gọi `POST /core/notifications/broadcast`, lịch sử đọc từ máy chủ; mất kết nối thì báo lỗi, không giả vờ đã gửi.
+- **Đo thời gian gửi 2026-12-19 (Story 4.48; mục tiêu trong epics.md: push 30 giây, SMS 60 giây):** 500 điện thoại và 500 số, 8 luồng gửi, nhà cung cấp giả lập trên máy. Mỗi lần gọi mất 200 ms: push xong sau 16 giây, SMS sau 32 giây (đạt). Mất 450 ms: 32 giây và 63 giây (vượt nhẹ). Chưa đo với Firebase và nhà mạng thật.
 
 ---
 
