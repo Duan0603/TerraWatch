@@ -1,6 +1,10 @@
+---
+baseline_commit: cf49b55
+---
+
 # Story 4.46: SMS that matches the admin's decision
 
-Status: ready-for-dev
+Status: review
 
 <!-- Source: planning-artifacts/members/thuan-backend/epics.md#Story 4.46. AC1-5 come from the epic. AC6-11 were added by the owner on 2026-12-19 from the reviews of 4.4 and 4.39. Owners: Thuận (core-api), Huy (apps/webgis, please review the web part). -->
 
@@ -26,37 +30,37 @@ so that a low-risk notice is never turned into an evacuation order and no alert 
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1: SMS wording (AC 2)**
-  - [ ] `TwilioSmsSender.template`: implement the table below. Keep `smsBody(phase, areaName, riskLevel, hotline)`, the ASCII conversion and the area shortening as they are.
-  - [ ] `TwilioSmsSenderTest`: all 4 levels × 3 phases: at most 160 characters with a 300-character area, ASCII only, hotline present, Vietnamese risk words, no evacuation wording for `low`/`medium`.
-- [ ] **Task 2: Phase required, status, preview text (AC 1, 3, 4)**
-  - [ ] `NotificationService.broadcastAlert`: drop the default on line 59; null or blank gives the existing 400 "Invalid incidentPhase". Drop the second default in `BroadcastRepository.insert`.
-  - [ ] Same method: compute `status` from push + SMS.
-  - [ ] `GET /broadcast/preview`: optional `riskLevel` and `incidentPhase`. With both, the answer has `smsText`; with neither, `smsText` is null and nothing else changes. An invalid value, or only one of the two, returns 400.
-  - [ ] Update the tests that post without a phase (list in Dev Notes) and turn the "null defaults to during_incident" rows of `StaffValidationMatrixTest` into 400 rows.
-  - [ ] One API test: `smsText` from the preview equals `payload.sms_body` of the broadcast sent with the same values.
-- [ ] **Task 3: SMS counts in history (AC 7)**
-  - [ ] Add `smsRecipients`, `smsSent`, `smsFailed` to `BroadcastHistoryItem` and to the `history()` SELECT (columns exist since V15; read NULL as 0).
-- [ ] **Task 4: eSMS sandbox (AC 9, 10)**
-  - [ ] `EsmsSender.doSend`: code 100 with `sandbox` on returns `Result.failed(...)` with the text of AC9.
-  - [ ] `application.yml` and the `@Value` in `SmsConfig`: default `1`; sandbox is on unless the value is `0` or `false`.
-  - [ ] Tests for both: the result in sandbox and live mode, and the values missing, empty, `1`, `0`, `false`, `yes`.
-- [ ] **Task 5: Broadcast form (AC 1, 2, 3, 5)**
-  - [ ] `BroadcastModal.jsx`: two native `<select>` with labels, "Giai đoạn" and "Mức nguy cơ". Both are required before "Tiếp tục". Choosing a basis fills in the risk.
-  - [ ] Send `incidentPhase` and the chosen risk. Remove the `urgency` rule that turns every non-extreme level into `HIGH`.
-  - [ ] `getPreview(areaId, riskLevel, incidentPhase)`; call it again when any of the three changes. Show `smsText` with `n/160` in step 1 and step 2. Label the message box as the app notification, so the two texts are not confused.
-  - [ ] Result screen: the heading follows `status`, so a `PARTIAL` or `FAILED` order has no green "ĐÃ GỬI". Step 3 text names SMS as well as Firebase. The total-failure error names SMS, not "0 thiết bị".
-- [ ] **Task 6: Unknown result and double sending (AC 6)**
-  - [ ] `broadcastApi.sendBroadcast`: no `err.response`, or status >= 500, gives the "unknown result" error.
-  - [ ] Keep the id outside the component, together with the order it belongs to (see Dev Notes).
-- [ ] **Task 7: History and KPI (AC 7, 8)**
-  - [ ] `broadcastHistory.js`: `deliveryStatus` and `channels` use push + SMS. `BroadcastHistoryModal.jsx:332` and `kpis.js:38`: "đã gửi", with SMS included.
-- [ ] **Task 8: Web tests (AC 1-8)**
-  - [ ] Node: `test-broadcast-history.mjs` (SMS-only failed, mixed partial), `test-aoi-csv-kpi.mjs` (wording), and `broadcastReach` / `sendResultText` with SMS.
-  - [ ] Playwright with mocked API: phase and risk are required; the exact SMS is shown; the posted body has the phase and risk; a lost answer followed by close, reopen and resend posts the same `eventId`; a changed order posts a new one.
-- [ ] **Task 9: Documents (AC 11)**
-  - [ ] `docs/API_SPECIFICATION.md` broadcast, preview and history rows (line 17 still says SMS is not sent).
-  - [ ] Story 4.4: correct AC3, AC5 and AC8 with a dated note; do not rewrite the rest.
+- [x] **Task 1: SMS wording (AC 2)**
+  - [x] `TwilioSmsSender.template`: implement the table below. Keep `smsBody(phase, areaName, riskLevel, hotline)`, the ASCII conversion and the area shortening as they are.
+  - [x] `TwilioSmsSenderTest`: all 4 levels × 3 phases: at most 160 characters with a 300-character area, ASCII only, hotline present, Vietnamese risk words, no evacuation wording for `low`/`medium`.
+- [x] **Task 2: Phase required, status, preview text (AC 1, 3, 4)**
+  - [x] `NotificationService.broadcastAlert`: drop the default on line 59; null or blank gives the existing 400 "Invalid incidentPhase". Drop the second default in `BroadcastRepository.insert`.
+  - [x] Same method: compute `status` from push + SMS.
+  - [x] `GET /broadcast/preview`: optional `riskLevel` and `incidentPhase`. With both, the answer has `smsText`; with neither, `smsText` is null and nothing else changes. An invalid value, or only one of the two, returns 400.
+  - [x] Update the tests that post without a phase (list in Dev Notes) and turn the "null defaults to during_incident" rows of `StaffValidationMatrixTest` into 400 rows.
+  - [x] One API test: `smsText` from the preview equals `payload.sms_body` of the broadcast sent with the same values.
+- [x] **Task 3: SMS counts in history (AC 7)**
+  - [x] Add `smsRecipients`, `smsSent`, `smsFailed` to `BroadcastHistoryItem` and to the `history()` SELECT (columns exist since V15; read NULL as 0).
+- [x] **Task 4: eSMS sandbox (AC 9, 10)**
+  - [x] `EsmsSender.doSend`: code 100 with `sandbox` on returns `Result.failed(...)` with the text of AC9.
+  - [x] `application.yml` and the `@Value` in `SmsConfig`: default `1`; sandbox is on unless the value is `0` or `false`.
+  - [x] Tests for both: the result in sandbox and live mode, and the values missing, empty, `1`, `0`, `false`, `yes`.
+- [x] **Task 5: Broadcast form (AC 1, 2, 3, 5)**
+  - [x] `BroadcastModal.jsx`: two native `<select>` with labels, "Giai đoạn" and "Mức nguy cơ". Both are required before "Tiếp tục". Choosing a basis fills in the risk.
+  - [x] Send `incidentPhase` and the chosen risk. Remove the `urgency` rule that turns every non-extreme level into `HIGH`.
+  - [x] `getPreview(areaId, riskLevel, incidentPhase)`; call it again when any of the three changes. Show `smsText` with `n/160` in step 1 and step 2. Label the message box as the app notification, so the two texts are not confused.
+  - [x] Result screen: the heading follows `status`, so a `PARTIAL` or `FAILED` order has no green "ĐÃ GỬI". Step 3 text names SMS as well as Firebase. The total-failure error names SMS, not "0 thiết bị".
+- [x] **Task 6: Unknown result and double sending (AC 6)**
+  - [x] `broadcastApi.sendBroadcast`: no `err.response`, or status >= 500, gives the "unknown result" error.
+  - [x] Keep the id outside the component, together with the order it belongs to (see Dev Notes).
+- [x] **Task 7: History and KPI (AC 7, 8)**
+  - [x] `broadcastHistory.js`: `deliveryStatus` and `channels` use push + SMS. `BroadcastHistoryModal.jsx:332` and `kpis.js:38`: "đã gửi", with SMS included.
+- [x] **Task 8: Web tests (AC 1-8)**
+  - [x] Node: `test-broadcast-history.mjs` (SMS-only failed, mixed partial), `test-aoi-csv-kpi.mjs` (wording), and `broadcastReach` / `sendResultText` with SMS.
+  - [x] Playwright with mocked API: phase and risk are required; the exact SMS is shown; the posted body has the phase and risk; a lost answer followed by close, reopen and resend posts the same `eventId`; a changed order posts a new one.
+- [x] **Task 9: Documents (AC 11)**
+  - [x] `docs/API_SPECIFICATION.md` broadcast, preview and history rows (line 17 still says SMS is not sent).
+  - [x] Story 4.4: correct AC3, AC5 and AC8 with a dated note; do not rewrite the rest.
 
 ## Dev Notes
 
@@ -148,12 +152,67 @@ Each commit carries its own tests. Merge commits 3 and 6 to main together: the c
 
 ### Agent Model Used
 
+Claude Opus 5.5
+
 ### Debug Log References
+
+- Core full run: 2013 tests, 1 failure and 1 error. The failure was `BroadcastPairwiseApiTest`, which still required "[TERRAWATCH-KHAN CAP]" for a low-risk order; the expectation now follows the wording table. The error was `AuthorizationMatrixTest` with "too many clients" (known).
+- After that fix: the 8 classes around this story 611/611, `AuthorizationMatrixTest` alone 266/266. The full run was not repeated, because only that test file changed after it.
+- Web: `npm test` passes, `vite build` passes, 24/24 mocked browser tests (broadcast, history, web alerts, dialogs).
 
 ### Completion Notes List
 
+- The resend ids live in a module-level `Map` in `BroadcastModal.jsx`, keyed by the content of the order, so switching to another order and back still reuses the first id. `NO_RECIPIENTS` does not clear the id: the server stores nothing in that case, so the id is still free.
+- History totals count sends (push + SMS), so one person with both channels counts twice. The labels now say "lượt gửi", in the CSV export too.
+- AC5 was already met by `broadcastReach.js`; its SMS cases are covered in `test-alert-subscriptions.mjs`, and the result screen by a new browser test.
+- No real SMS or push was sent by any test.
+
 ### File List
+
+- _bmad-output/implementation-artifacts/4-4-admin-emergency-alert-broadcast-sms-app-push-notification.md
+- _bmad-output/implementation-artifacts/4-46-broadcast-sms-matches-admin-intent.md
+- _bmad-output/implementation-artifacts/sprint-status.yaml
+- apps/webgis/e2e/broadcast.spec.js
+- apps/webgis/e2e/broadcasthistory.spec.js
+- apps/webgis/e2e/webalerts.spec.js
+- apps/webgis/src/api/broadcastApi.js
+- apps/webgis/src/api/broadcastHistory.js
+- apps/webgis/src/components/BroadcastHistoryModal.jsx
+- apps/webgis/src/components/BroadcastModal.jsx
+- apps/webgis/src/utils/kpis.js
+- apps/webgis/src/utils/reportExport.js
+- apps/webgis/tests/test-aoi-csv-kpi.mjs
+- apps/webgis/tests/test-broadcast-history.mjs
+- docs/API_SPECIFICATION.md
+- services/core-api/src/main/java/vn/terrawatch/core/client/EsmsSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/client/TwilioSmsSender.java
+- services/core-api/src/main/java/vn/terrawatch/core/config/SmsConfig.java
+- services/core-api/src/main/java/vn/terrawatch/core/controller/NotificationController.java
+- services/core-api/src/main/java/vn/terrawatch/core/dto/BroadcastHistoryItem.java
+- services/core-api/src/main/java/vn/terrawatch/core/dto/BroadcastPreview.java
+- services/core-api/src/main/java/vn/terrawatch/core/repository/BroadcastRepository.java
+- services/core-api/src/main/java/vn/terrawatch/core/service/NotificationService.java
+- services/core-api/src/main/resources/application.yml
+- services/core-api/src/test/java/vn/terrawatch/core/client/EsmsSenderTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/client/TwilioSmsSenderTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AlertSubscriptionFlowApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AlertSubscriptionLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/AuthControllerTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastAdminApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastBoundaryApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/BroadcastPairwiseApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/DeviceTokenFlowApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/ForecastReviewLifecycleApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/IntegrationFailureApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/NotificationAuditApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/PushAlertsApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/SmsBroadcastApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/service/NotificationServiceTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/validation/ParamValidationMatrixTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/validation/StaffValidationMatrixTest.java
 
 ## Change Log
 
 - 2026-12-19: Story created (ready-for-dev).
+- 2026-12-19: Implemented, AC1-11; status review.
