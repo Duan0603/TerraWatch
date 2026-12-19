@@ -37,3 +37,6 @@
 
 - `apps/mobile/lib/features/alerts/presentation/emergency_alert_screen.dart` labels every level except extreme as "CAO (HIGH)" on a red emergency screen. Since Story 4.46 the web can send low and medium, so residents would see a wrong level. Owner: Quân.
 - `docs/test-cases/test-conditions.csv` row AC-BRD-005 still says `incidentPhase` defaults to `during_incident`; it is required since Story 4.46. Owner: QA.
+## Deferred from: code review of 4-48-broadcast-async-delivery-and-resend (2026-12-19)
+
+- `BroadcastRepository.smsRecipients` is distinct per user and number, so two accounts with the same phone number (a shared family phone) get the same paid SMS twice. Sending once per number needs a decision first: an SMS-only user sees the order in the inbox only through their own delivery row, and the preview counts users.

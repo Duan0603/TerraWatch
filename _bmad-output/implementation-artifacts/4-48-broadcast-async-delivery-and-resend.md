@@ -4,7 +4,7 @@ baseline_commit: 15603f4
 
 # Story 4.48: Asynchronous delivery and resend of failed alerts
 
-Status: review
+Status: done
 
 <!-- Source: planning-artifacts/members/thuan-backend/epics.md#Story 4.48. Builds on Story 4.46 (branch fix/thuan/broadcast-sms-matches-admin-intent). Owner: Thuận (core-api); Huy, please review the web part. -->
 
@@ -52,6 +52,14 @@ so that the form never times out, no resident is silently skipped, and nobody is
 - [x] **Task 7: Measure and document (AC 6)**
   - [x] Measure against a local stub of FCM and of the SMS gateway with a fixed delay; 500 phones and 500 numbers. Never against a real provider.
   - [x] Update `docs/API_SPECIFICATION.md` (send answer, history) and add the result to Story 4.4 as a dated note (its file has no AC11; the target is in epics.md, Story 4.4).
+
+### Review Findings
+
+- [x] [Review][Patch] The detail pane of the history keeps the first result it saw: after "Làm Mới", after reopening the dialog or after a revoke, a finished order still reads "ĐANG GỬI" and its recipients "Đang gửi" (AC5) [apps/webgis/src/components/BroadcastHistoryModal.jsx:37]
+- [x] [Review][Patch] The result screen can show the green success heading with messages still in flight, when the order is revoked or expires at that moment without any failure (AC5) [apps/webgis/src/api/broadcastApi.js:78]
+- [x] [Review][Patch] `ALERTS_WORKERS`, the advised setting for slow providers, never reaches the container: docker-compose.yml does not pass it [docker-compose.yml:60]
+- [x] [Review][Patch] Delete the `onBroadcastSuccess` prop: no caller passes it [apps/webgis/src/components/BroadcastModal.jsx:201]
+- [x] [Review][Defer] Two accounts with the same phone number get the same SMS twice on one phone [services/core-api/src/main/java/vn/terrawatch/core/repository/BroadcastRepository.java:60] — deferred, pre-existing
 
 ## Dev Notes
 
@@ -172,7 +180,7 @@ Claude Opus 5.5
   | 200 ms (two runs) | 115 ms, 43 ms | 16.3 s, 15.9 s | 31.7 s, 31.4 s |
   | 450 ms | 38 ms | 31.9 s | 62.8 s |
 
-  Besides the provider delay each message costs about 55 ms here (claim and result are separate commits). With slower providers or more recipients raise `ALERTS_WORKERS`. Real providers were not measured.
+  Besides the provider delay each message costs about 55 ms here (claim and result are separate commits). With slower providers or more recipients raise `ALERTS_WORKERS` (in `.env`). Real providers were not measured.
 - The pool has no queue: when all workers are busy a start is dropped, because running workers go on until nothing is due and the tick (every 5 s) picks up the rest.
 - A live event `broadcasts` is now published when the order is stored and again when a worker finishes, so one order gives more than one event.
 - Revoke and the tick use the same statement to end tasks. A resend that was in flight during the revoke is ended by the next tick.
@@ -183,10 +191,13 @@ Claude Opus 5.5
 
 ### File List
 
+- .env.example
 - _bmad-output/implementation-artifacts/4-4-admin-emergency-alert-broadcast-sms-app-push-notification.md
 - _bmad-output/implementation-artifacts/4-48-broadcast-async-delivery-and-resend.md
+- _bmad-output/implementation-artifacts/deferred-work.md
 - _bmad-output/implementation-artifacts/sprint-status.yaml
 - apps/webgis/e2e/broadcast.spec.js
+- apps/webgis/e2e/broadcasthistory.spec.js
 - apps/webgis/src/api/broadcastApi.js
 - apps/webgis/src/api/broadcastHistory.js
 - apps/webgis/src/components/BroadcastHistoryModal.jsx
@@ -198,6 +209,7 @@ Claude Opus 5.5
 - apps/webgis/tests/test-admin-audit.mjs
 - apps/webgis/tests/test-alert-subscriptions.mjs
 - apps/webgis/tests/test-broadcast-history.mjs
+- docker-compose.yml
 - docs/API_SPECIFICATION.md
 - services/core-api/src/main/java/vn/terrawatch/core/client/EsmsSender.java
 - services/core-api/src/main/java/vn/terrawatch/core/client/FcmSender.java
@@ -233,3 +245,4 @@ Claude Opus 5.5
 
 - 2026-12-19: Story created (ready-for-dev).
 - 2026-12-19: Implemented, AC1-6; status review.
+- 2026-12-19: Code review, 4 findings resolved: the history detail follows a refresh and a revoke, no success heading while messages are in flight, `ALERTS_WORKERS` reaches the container, unused prop deleted. One item deferred (shared phone numbers). Web 45/45 browser tests; core-api code unchanged since its full run. Status done.
