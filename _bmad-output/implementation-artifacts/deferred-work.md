@@ -19,3 +19,9 @@
 - [x] [Review][Defer] No per-user limit on report photo uploads, and photos never attached to a report are not cleaned up [`services/core-api/src/main/java/vn/terrawatch/core/service/FieldReportService.java` — `uploadPhoto`] — pre-existing
 - [x] [Review][Defer] `GET /api/v1/community-reports` returns every report without paging [`services/core-api/src/main/java/vn/terrawatch/core/repository/SpatialRepository.java` — `listCommunityReports`] — pre-existing
 - [x] [Review][Defer] Event deduplication and the negative/ambiguous-event sampling policy required by epics.md Story 2.4 have no sprint entry — owners Tú and Duẫn; candidate place: Story 3.1
+## Deferred from: code review of 4-45-sms-honest-content-and-demo-phone (2026-12-17)
+
+- `smsBody`, `stripDiacritics` and `normalizeE164` live in `TwilioSmsSender` but are used for every provider (`NotificationService`, `SmsGateSender`). Move them when Story 4.46 reworks the SMS wording.
+- `TwilioSmsSender.smsBody` upper-cases the risk level without `Locale.ROOT`. Story 4.46 replaces the risk wording anyway.
+- `ESMS_SANDBOX` defaults to `0` (live) in `application.yml` but `1` in `docker-compose.yml`, so running the jar outside Docker with eSMS keys sends real, charged SMS.
+- The demo citizen's former personal number is still in `V15__multi_phase_sms_broadcast.sql` (an applied migration, immutable) and in git history. Removing it needs a history rewrite, which is a team decision.

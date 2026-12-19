@@ -88,7 +88,7 @@ class SmsBroadcastApiTest {
     void broadcastWithIncidentPhaseSendsSmsToSubscribedCitizens() throws Exception {
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
         when(sms.send(anyString(), anyString())).thenReturn(SmsSender.Result.sent("SM_TEST_SID"));
-        citizenWithSms("sms-citizen@test.example", "0854346968");
+        citizenWithSms("sms-citizen@test.example", "0900000000");
         String adminToken = admin();
 
         JsonNode result = json.readTree(

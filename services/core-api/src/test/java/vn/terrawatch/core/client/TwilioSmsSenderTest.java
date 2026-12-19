@@ -168,8 +168,13 @@ class TwilioSmsSenderTest {
         assertThat(pre).contains("CANH BAO SOM").contains("muc CAO").contains("Lung Phin").endsWith("Hotline: 1900");
         assertThat(TwilioSmsSender.smsBody("post_incident", "X", null, null)).contains("BAO AN").contains("112");
         assertThat(TwilioSmsSender.smsBody(null, "X", "CAO", " ")).contains("KHAN CAP").contains("Cuu ho: 112!");
-        String longText = TwilioSmsSender.smsBody("during_incident", "Z".repeat(300), "CAO", "112");
-        assertThat(longText).hasSize(160).endsWith("...");
+        // a long area name is shortened, the hotline never is (Story 4.45 AC3)
+        for (String phase : new String[]{"pre_incident", "post_incident", "during_incident"}) {
+            for (String hotline : new String[]{"112", "1900 1234 5678"}) {
+                String longText = TwilioSmsSender.smsBody(phase, "Z".repeat(300), "CAO", hotline);
+                assertThat(longText).as("%s / %s", phase, hotline).hasSize(160).contains(hotline).contains("ZZZ");
+            }
+        }
         for (String phase : new String[]{"pre_incident", "post_incident", "during_incident"}) {
             assertThat(TwilioSmsSender.smsBody(phase, "Đà Nẵng", "CAO", "112")).matches("\\A\\p{ASCII}*\\z");
         }
