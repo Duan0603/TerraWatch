@@ -33,6 +33,8 @@ import java.util.UUID;
 public class NotificationService {
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
     private static final Set<String> RISK_LEVELS = Set.of("low", "medium", "high", "extreme");
+    private static final String CAUTION_MESSAGE = "Có nguy cơ sạt lở đất. Tránh sườn dốc, khe suối và theo dõi chỉ dẫn của địa phương.";
+    private static final Map<String, String> RISK_VI = Map.of("low", "THẤP", "medium", "TRUNG BÌNH", "high", "CAO", "extreme", "CỰC NGUY HIỂM");
     private static final Set<String> PHASES = Set.of("pre_incident", "during_incident", "post_incident");
     private static final long VALID_HOURS = 24;
     private static final String DEFAULT_MESSAGE = "Phát hiện nguy cơ sạt lở đồi núi nghiêm trọng. Vui lòng di tản ngay!";
@@ -90,8 +92,10 @@ public class NotificationService {
             return result;
         }
 
-        String title = "CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (" + level.toUpperCase(Locale.ROOT) + ")";
-        String body = req.message() != null && !req.message().isBlank() ? req.message() : DEFAULT_MESSAGE;
+        // same rule as the SMS: an emergency only at high or extreme risk, while it is happening
+        boolean urgent = phase.equals("during_incident") && (level.equals("high") || level.equals("extreme"));
+        String title = "CẢNH BÁO SẠT LỞ ĐẤT " + (urgent ? "KHẨN CẤP " : "") + "(MỨC " + RISK_VI.get(level) + ")";
+        String body = req.message() != null && !req.message().isBlank() ? req.message() : urgent ? DEFAULT_MESSAGE : CAUTION_MESSAGE;
         OffsetDateTime validUntil = run != null ? run.validUntil() : OffsetDateTime.now().plusHours(VALID_HOURS);
         String idempotencyKey = req.eventId() != null && !req.eventId().isBlank() ? req.eventId().trim() : null;
         BroadcastRepository.Stored stored;

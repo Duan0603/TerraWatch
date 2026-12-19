@@ -134,7 +134,7 @@ class NotificationServiceTest {
             .doesNotContainKeys("first_error", "sms_first_error");
         assertThat(out.get("channels")).isEqualTo(List.of("FCM_PUSH", "SMS"));
         @SuppressWarnings("unchecked") Map<String, String> payload = (Map<String, String>) out.get("payload");
-        assertThat(payload.get("title")).contains("EXTREME");
+        assertThat(payload.get("title")).isEqualTo("CẢNH BÁO SẠT LỞ ĐẤT (MỨC CỰC NGUY HIỂM)");
         assertThat(payload.get("sms_body")).contains("113").contains("Mu Cang Chai");
         // trimmed event id is the idempotency key; no run cited so validity defaults to ~24h
         verify(broadcasts).insert(eq(sender), anyString(), anyString(), eq("extreme"), eq(1), any(OffsetDateTime.class),
@@ -221,6 +221,12 @@ class NotificationServiceTest {
         @SuppressWarnings("unchecked")
         Map<String, String> payload = (Map<String, String>) service.broadcastAlert(blank, sender).get("payload");
         assertThat(payload.get("body")).contains("di tản ngay");
+        assertThat(payload.get("title")).isEqualTo("CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (MỨC CAO)");
+        var low = new BroadcastAlertRequest("e1", "low", null, 1, null, "during_incident");
+        @SuppressWarnings("unchecked")
+        Map<String, String> calm = (Map<String, String>) service.broadcastAlert(low, sender).get("payload");
+        assertThat(calm.get("title")).isEqualTo("CẢNH BÁO SẠT LỞ ĐẤT (MỨC THẤP)");
+        assertThat(calm.get("body")).doesNotContain("di tản");
         var custom = new BroadcastAlertRequest("e2", "high", "Rời khỏi khu vực", 1, null, "during_incident");
         @SuppressWarnings("unchecked")
         Map<String, String> payload2 = (Map<String, String>) service.broadcastAlert(custom, sender).get("payload");
