@@ -329,7 +329,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                     <div style={{ fontSize: 11, color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span>Mã: <code style={{ color: '#38bdf8' }}>{item.id}</code></span>
                       <span style={{ color: '#4ade80', fontWeight: 600 }}>
-                        {item.deliveredCount}/{item.recipientsTotal} đã nhận
+                        {item.deliveredCount}/{item.recipientsTotal} đã gửi
                       </span>
                     </div>
                   </div>
@@ -527,14 +527,14 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                   textAlign: 'center'
                 }}>
                   <div>
-                    <div style={{ fontSize: 10, color: '#64748b' }}>TỔNG NGƯỜI NHẬN</div>
+                    <div style={{ fontSize: 10, color: '#64748b' }}>TỔNG LƯỢT GỬI</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginTop: 2 }}>
                       {selectedEntry.recipientsTotal}
                     </div>
                   </div>
                   <div style={{ width: 1, background: 'rgba(255,255,255,0.08)' }}></div>
                   <div>
-                    <div style={{ fontSize: 10, color: '#64748b' }}>ĐÃ TIẾP NHẬN</div>
+                    <div style={{ fontSize: 10, color: '#64748b' }}>LƯỢT ĐÃ GỬI</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: '#4ade80', marginTop: 2 }}>
                       {selectedEntry.deliveredCount}
                     </div>
