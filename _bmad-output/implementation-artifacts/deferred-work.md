@@ -30,3 +30,6 @@
 - The try/catch around both `events.publishEvent` calls in `ForecastJobService` is dead code: `EventPublisher.publishEvent` already catches every exception. Removing it also means dropping the unit tests that mock a throwing publisher.
 - `ForecastJobService.executeJob` saves the result by merging the whole detached entity; a change made to the row during the AI call (e.g. deactivation) is overwritten. There is no `@Version` on `ForecastRun`.
 - `ForecastJobService.executeJob` logs `Job … COMPLETED` even when the run ended `UNAVAILABLE`.
+## Deferred from: code review of 4-49-broadcast-exact-area-targeting (2026-12-18)
+
+- `docs/test-cases/test-conditions.csv` rows IV-BRD-015/016/017 test input on `BroadcastAlertRequest.targetArea`, removed by Story 4.49; the QA catalogue should mark them obsolete or retarget them at `areaId`.

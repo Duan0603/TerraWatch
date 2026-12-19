@@ -70,14 +70,15 @@ public class NotificationService {
             run = broadcasts.citableRun(runId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.CONFLICT, "Forecast is not approved, available and unexpired"));
         }
-        logger.info("[ALERT DISPATCH] Event: {}, Risk: {}, Phase: {}, Area: {}", req.eventId(), level, phase, req.targetArea());
+        // Story 4.49: exactly one active area, chosen by id; recipients and the stored area_id both come from it.
+        Area area = activeArea(req.areaId());
+        logger.info("[ALERT DISPATCH] Event: {}, Risk: {}, Phase: {}, Area: {}", req.eventId(), level, phase, area.id());
 
-        List<Area> areas = matchAreas(req);
-        List<Integer> areaIds = areas.stream().map(Area::id).toList();
-        List<Recipient> pushRecipients = areas.isEmpty() ? List.of() : broadcasts.recipients(areaIds);
-        List<SmsRecipient> smsRecipients = areas.isEmpty() ? List.of() : broadcasts.smsRecipients(areaIds);
+        List<Integer> areaIds = List.of(area.id());
+        List<Recipient> pushRecipients = broadcasts.recipients(areaIds);
+        List<SmsRecipient> smsRecipients = broadcasts.smsRecipients(areaIds);
         // App subscribers see the alert in the web/app inbox (GET /alerts/broadcasts) even without a registered phone.
-        int appSubscribers = areas.isEmpty() ? 0 : broadcasts.audience(areaIds)[0];
+        int appSubscribers = broadcasts.audience(areaIds)[0];
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("event_id", req.eventId());
@@ -93,7 +94,6 @@ public class NotificationService {
 
         String title = "CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (" + level.toUpperCase(Locale.ROOT) + ")";
         String body = req.message() != null && !req.message().isBlank() ? req.message() : DEFAULT_MESSAGE;
-        Area area = areas.get(0);
         OffsetDateTime validUntil = run != null ? run.validUntil() : OffsetDateTime.now().plusHours(VALID_HOURS);
         String idempotencyKey = req.eventId() != null && !req.eventId().isBlank() ? req.eventId().trim() : null;
         BroadcastRepository.Stored stored;
@@ -167,8 +167,7 @@ public class NotificationService {
 
     /** Who a broadcast to this area would reach now; uses the same recipient rule as {@link #broadcastAlert}. */
     public BroadcastPreview preview(int areaId) {
-        Area area = broadcasts.activeAreas().stream().filter(a -> a.id() == areaId).findFirst()
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No active monitoring area with that id"));
+        Area area = activeArea(areaId);
         int[] audience = broadcasts.audience(List.of(areaId));
         return new BroadcastPreview(area.id(), area.name(), audience[0], audience[1], audience[2]);
     }
@@ -181,17 +180,10 @@ public class NotificationService {
         return broadcasts.deliveries(broadcastId);
     }
 
-    /** areaId wins; otherwise exact name match wins; fallback to substring contains match. */
-    private List<Area> matchAreas(BroadcastAlertRequest req) {
-        List<Area> all = broadcasts.activeAreas();
-        if (req.areaId() != null) return all.stream().filter(a -> a.id() == req.areaId()).toList();
-        String target = req.targetArea() == null ? "" : req.targetArea().trim().toLowerCase(Locale.ROOT);
-        if (target.isEmpty()) return List.of();
-        List<Area> exact = all.stream().filter(a -> a.name().equalsIgnoreCase(target)).toList();
-        if (!exact.isEmpty()) return exact;
-        return all.stream().filter(a -> {
-            String name = a.name().toLowerCase(Locale.ROOT);
-            return name.contains(target) || target.contains(name);
-        }).toList();
+    /** The active monitoring area with this id: 400 without an id, 404 for an unknown or inactive one. */
+    private Area activeArea(Integer areaId) {
+        if (areaId == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "areaId is required");
+        return broadcasts.activeAreas().stream().filter(a -> a.id() == areaId).findFirst()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No active monitoring area with that id"));
     }
 }

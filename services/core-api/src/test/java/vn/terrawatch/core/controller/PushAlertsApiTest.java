@@ -181,13 +181,12 @@ class PushAlertsApiTest {
     @Test
     void noRecipientsDoesNotCreateBroadcastRow() throws Exception {
         String admin = admin();
-        for (Map<String, Object> body : List.of(
-            Map.<String, Object>of("riskLevel", "high", "areaId", 1),
-            Map.<String, Object>of("riskLevel", "high", "areaId", 99999))) {
-            JsonNode result = broadcast(admin, body);
-            assertEquals("NO_RECIPIENTS", result.get("status").asText());
-            assertEquals(0, result.get("recipients_estimated").asInt());
-        }
+        JsonNode result = broadcast(admin, Map.of("riskLevel", "high", "areaId", 1));
+        assertEquals("NO_RECIPIENTS", result.get("status").asText());
+        assertEquals(0, result.get("recipients_estimated").asInt());
+        // Story 4.49: an unknown area is a 404, not "nobody to reach"
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", 99999))
+            .andExpect(status().isNotFound());
         verifyNoInteractions(fcm);
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM core_schema.alert_broadcasts", Integer.class));
     }

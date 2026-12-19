@@ -81,6 +81,7 @@ development_status:
   4-44-phone-otp-via-own-sms: review
   4-45-sms-honest-content-and-demo-phone: done
   4-47-forecast-job-execution-correctness: done
+  4-49-broadcast-exact-area-targeting: done
   epic-4-retrospective: optional
 
   epic-5: backlog
