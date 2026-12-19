@@ -4,7 +4,7 @@ baseline_commit: cf49b55
 
 # Story 4.46: SMS that matches the admin's decision
 
-Status: review
+Status: done
 
 <!-- Source: planning-artifacts/members/thuan-backend/epics.md#Story 4.46. AC1-5 come from the epic. AC6-11 were added by the owner on 2026-12-19 from the reviews of 4.4 and 4.39. Owners: Thuận (core-api), Huy (apps/webgis, please review the web part). -->
 
@@ -61,6 +61,15 @@ so that a low-risk notice is never turned into an evacuation order and no alert 
 - [x] **Task 9: Documents (AC 11)**
   - [x] `docs/API_SPECIFICATION.md` broadcast, preview and history rows (line 17 still says SMS is not sent).
   - [x] Story 4.4: correct AC3, AC5 and AC8 with a dated note; do not rewrite the rest.
+
+### Review Findings
+
+Code review 2026-12-19 (diff `cf49b55..a3b220d`).
+
+- [x] [Review][Decision] (resolved 2026-12-19: fix core-api and the web here, hand the phone screen to Quân) The app notification still shouts at low and medium risk: the push title is "CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (LOW)", the form loads the "sơ tán ngay" text at every risk level, the citizen page pop-up is titled "KHẨN CẤP", and the phone screen shows every level except extreme as "CAO (HIGH)". Before this story the web form never sent low or medium, so residents could not see this.
+- [x] [Review][Patch] Closing the form (X or Esc) while an order is being sent, then sending it again after the first one succeeded, alerts residents twice: the id is dropped although the admin never saw the result (AC6; reproduced in a browser, 2 POSTs with 2 ids) [apps/webgis/src/components/BroadcastModal.jsx]
+- [x] [Review][Patch] The SMS box says "TIN SMS NGƯỜI DÂN SẼ NHẬN" even when the area has no SMS subscriber [apps/webgis/src/components/BroadcastModal.jsx]
+- [x] [Review][Patch] `isSending` is written but never read; delete it [apps/webgis/src/components/BroadcastModal.jsx:100]
 
 ## Dev Notes
 
@@ -179,10 +188,12 @@ Claude Opus 5.5
 - apps/webgis/src/api/broadcastHistory.js
 - apps/webgis/src/components/BroadcastHistoryModal.jsx
 - apps/webgis/src/components/BroadcastModal.jsx
+- apps/webgis/src/pages/CitizenPage.jsx
 - apps/webgis/src/utils/kpis.js
 - apps/webgis/src/utils/reportExport.js
 - apps/webgis/tests/test-aoi-csv-kpi.mjs
 - apps/webgis/tests/test-broadcast-history.mjs
+- _bmad-output/implementation-artifacts/deferred-work.md
 - docs/API_SPECIFICATION.md
 - services/core-api/src/main/java/vn/terrawatch/core/client/EsmsSender.java
 - services/core-api/src/main/java/vn/terrawatch/core/client/TwilioSmsSender.java
@@ -216,3 +227,4 @@ Claude Opus 5.5
 
 - 2026-12-19: Story created (ready-for-dev).
 - 2026-12-19: Implemented, AC1-11; status review.
+- 2026-12-19: Code review, 4 findings resolved: no double send when the form is closed while sending, app title and ready-made text follow risk and phase, SMS box says when nobody gets an SMS, unused state removed. Core full run 2013 tests, 0 failures, 1 error (`AuthorizationMatrixTest`, "too many clients"; 266/266 alone); web 31/31 browser tests. Status done.
