@@ -53,9 +53,10 @@ public class NotificationController {
     }
 
     @GetMapping("/broadcast/preview")
-    @Operation(summary = "Xem trước người nhận (admin): số thuê bao Push và thiết bị của khu vực trước khi phát")
-    public BroadcastPreview preview(@RequestParam int areaId) {
-        return notificationService.preview(areaId);
+    @Operation(summary = "Xem trước người nhận (admin): số thuê bao Push, thiết bị và người nhận SMS của khu vực; kèm riskLevel + incidentPhase thì trả đúng nội dung SMS sẽ gửi (smsText)")
+    public BroadcastPreview preview(@RequestParam int areaId, @RequestParam(required = false) String riskLevel,
+                                    @RequestParam(required = false) String incidentPhase) {
+        return notificationService.preview(areaId, riskLevel, incidentPhase);
     }
 
     @PostMapping("/broadcast/{id}/revoke")

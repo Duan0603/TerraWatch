@@ -151,12 +151,13 @@ class SmsBroadcastApiTest {
 
         JsonNode result = json.readTree(
             call(HttpMethod.POST, "/api/v1/notifications/broadcast", adminToken,
-                Map.of("riskLevel", "extreme", "areaId", 1))
+                Map.of("riskLevel", "extreme", "incidentPhase", "during_incident", "areaId", 1))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString());
 
-        // Push still dispatched even though SMS failed
-        assertEquals("DISPATCHED", result.get("status").asText());
+        // Push still went out even though SMS failed
+        assertEquals(1, result.get("sent").asInt());
+        assertEquals("PARTIAL", result.get("status").asText());
         assertEquals(1, result.get("sms_failed").asInt());
         assertEquals(0, result.get("sms_sent").asInt());
 
@@ -164,6 +165,30 @@ class SmsBroadcastApiTest {
         String smsStatus = jdbc.queryForObject(
             "SELECT status::text FROM core_schema.alert_deliveries WHERE channel = 'sms'", String.class);
         assertEquals("failed", smsStatus);
+
+        // Story 4.46: the admin history has the SMS counts too
+        call(HttpMethod.GET, "/api/v1/notifications/broadcasts", adminToken, null)
+            .andExpect(jsonPath("$[0].smsRecipients").value(1))
+            .andExpect(jsonPath("$[0].smsSent").value(0))
+            .andExpect(jsonPath("$[0].smsFailed").value(1));
+    }
+
+    @Test
+    void thePreviewShowsExactlyTheSmsThatIsSent() throws Exception { // Story 4.46 AC3
+        when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
+        when(sms.send(anyString(), anyString())).thenReturn(SmsSender.Result.sent("S"));
+        citizenWithSms("sms-exact@test.example", "0900000000");
+        String adminToken = admin();
+
+        String shown = json.readTree(call(HttpMethod.GET,
+            "/api/v1/notifications/broadcast/preview?areaId=1&riskLevel=medium&incidentPhase=during_incident", adminToken, null)
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("smsText").asText();
+        JsonNode result = json.readTree(call(HttpMethod.POST, "/api/v1/notifications/broadcast", adminToken,
+            Map.of("riskLevel", "medium", "areaId", 1, "incidentPhase", "during_incident"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+
+        assertEquals(shown, result.get("payload").get("sms_body").asText());
+        verify(sms).send(anyString(), org.mockito.ArgumentMatchers.eq(shown));
     }
 }
 

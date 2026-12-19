@@ -23,7 +23,7 @@ public class SmsConfig {
                                @Value("${esms.api-key:}") String esmsApiKey,
                                @Value("${esms.secret-key:}") String esmsSecretKey,
                                @Value("${esms.brandname:}") String esmsBrandname,
-                               @Value("${esms.sandbox:0}") String esmsSandbox,
+                               @Value("${esms.sandbox:1}") String esmsSandbox,
                                @Value("${smsgate.username:}") String smsgateUser,
                                @Value("${smsgate.password:}") String smsgatePassword,
                                ObjectMapper json) {
@@ -38,7 +38,8 @@ public class SmsConfig {
         // 1. eSMS.vn Gateway (Domestic VN SMS)
         if ("esms".equals(prov) || (prov.isBlank() && !esmsApiKey.isBlank())) {
             if (!esmsApiKey.isBlank() && !esmsSecretKey.isBlank()) {
-                boolean sandbox = "1".equals(esmsSandbox.trim()) || "true".equalsIgnoreCase(esmsSandbox.trim());
+                // real, paid SMS only on an explicit 0 or false
+                boolean sandbox = !"0".equals(esmsSandbox.trim()) && !"false".equalsIgnoreCase(esmsSandbox.trim());
                 log.info("SMS enabled via eSMS (brandname: {}, sandbox: {})", esmsBrandname.isBlank() ? "none, fixed number" : esmsBrandname, sandbox);
                 return new EsmsSender(esmsApiKey, esmsSecretKey, esmsBrandname, sandbox, json);
             }

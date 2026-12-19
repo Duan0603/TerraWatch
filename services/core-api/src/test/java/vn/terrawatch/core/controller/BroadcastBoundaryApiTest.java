@@ -32,7 +32,7 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
     private static final String DEFAULT_MESSAGE = "Phát hiện nguy cơ sạt lở đồi núi nghiêm trọng. Vui lòng di tản ngay!";
 
     private String sendTo(Acct admin, int area, Object message) throws Exception {
-        Map<String, Object> body = new java.util.HashMap<>(Map.of("riskLevel", "high", "areaId", area));
+        Map<String, Object> body = new java.util.HashMap<>(Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area));
         if (message != null) body.put("message", message);
         return read(call(HttpMethod.POST, BROADCAST, admin, body).andExpect(status().isOk())).get("broadcast_id").asText();
     }
@@ -97,7 +97,7 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
         String message = "Sơ tán ngay khỏi khu vực sạt lở đất, di chuyển lên nơi cao ráo ".repeat(3).substring(0, 160);
         assertThat(message).hasSize(160);
 
-        JsonNode result = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "extreme", "areaId", area, "message", message))
+        JsonNode result = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "extreme", "incidentPhase", "during_incident", "areaId", area, "message", message))
             .andExpect(status().isOk()));
 
         assertThat(storedMessage(result.get("broadcast_id").asText())).isEqualTo(message);
@@ -158,7 +158,7 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
 
         call(HttpMethod.GET, BROADCAST + "/preview?areaId=" + area, admin, null)
             .andExpect(jsonPath("$.subscribers").value(1)).andExpect(jsonPath("$.devices").value(0));
-        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DISPATCHED"))
             .andExpect(jsonPath("$.recipients_estimated").value(0)).andExpect(jsonPath("$.app_subscribers").value(1));
 
@@ -175,7 +175,7 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
         int area = seedArea();
         subscribe(citizen, area, "tok-both-nophone", true);
 
-        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.sent").value(1))
             .andExpect(jsonPath("$.sms_recipients").value(0))
@@ -209,7 +209,7 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
     void anInactiveAreaIs404AndNothingIsStoredOrSent() throws Exception {
         int inactive = seedArea("Closed area", false);
 
-        call(HttpMethod.POST, BROADCAST, account("admin"), Map.of("riskLevel", "high", "areaId", inactive)).andExpect(status().isNotFound());
+        call(HttpMethod.POST, BROADCAST, account("admin"), Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", inactive)).andExpect(status().isNotFound());
 
         assertThat(count("SELECT count(*) FROM core_schema.alert_broadcasts WHERE area_id = ?", inactive)).isZero();
         verifyNoInteractions(fcm, sms);

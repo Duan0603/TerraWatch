@@ -364,8 +364,8 @@ export default function CitizenPage() {
             <div style={{ background: '#DC2626', color: '#fff', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
               <AlertTriangle size={26} />
               <div>
-                <div id="citizen-alert-title" style={{ fontSize: 17, fontWeight: 800 }}>CẢNH BÁO SẠT LỞ KHẨN CẤP</div>
-                <div style={{ fontSize: 12, opacity: 0.9 }}>{popup.areaName || popup.title}</div>
+                <div id="citizen-alert-title" style={{ fontSize: 17, fontWeight: 800 }}>{popup.title}</div>
+                <div style={{ fontSize: 12, opacity: 0.9 }}>{popup.areaName}</div>
               </div>
             </div>
             <div style={{ padding: '14px 18px', fontSize: 14, lineHeight: 1.55, color: '#172524' }}>

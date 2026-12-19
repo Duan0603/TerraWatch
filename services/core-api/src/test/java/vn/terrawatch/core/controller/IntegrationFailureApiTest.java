@@ -134,7 +134,7 @@ class IntegrationFailureApiTest extends FlowTestBase {
         when(fcm.send(eq("if-dead"), any())).thenReturn(FcmSender.Result.unregisteredToken("FCM 404: UNREGISTERED"));
         when(fcm.send(eq("if-nomsg"), any())).thenReturn(FcmSender.Result.failed(null)); // a failure that carries no text
 
-        JsonNode answer = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        JsonNode answer = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk()));
 
         assertThat(answer.get("status").asText()).isEqualTo("PARTIAL");
@@ -223,10 +223,10 @@ class IntegrationFailureApiTest extends FlowTestBase {
         when(sms.send(eq("0922222222"), anyString())).thenReturn(vn.terrawatch.core.client.SmsSender.Result.failed("eSMS 124: sai brandname"));
         when(sms.send(eq("0933333333"), anyString())).thenReturn(vn.terrawatch.core.client.SmsSender.Result.failed(null));
 
-        JsonNode first = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area)).andExpect(status().isOk()));
+        JsonNode first = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isOk()));
 
-        // the push channel is unaffected by the SMS provider; the SMS counts are per number
-        assertThat(first.get("status").asText()).isEqualTo("DISPATCHED");
+        // the push channel is unaffected by the SMS provider; the status covers both, the SMS counts are per number
+        assertThat(first.get("status").asText()).isEqualTo("PARTIAL");
         assertThat(first.get("sent").asInt()).isEqualTo(3);
         assertThat(first.get("sms_recipients").asInt()).isEqualTo(3);
         assertThat(first.get("sms_sent").asInt()).isEqualTo(1);
@@ -242,7 +242,7 @@ class IntegrationFailureApiTest extends FlowTestBase {
         // IF-BRD-012: the provider recovers, the next order reaches every number, nothing restarted
         org.mockito.Mockito.reset(sms);
         when(sms.send(anyString(), anyString())).thenReturn(vn.terrawatch.core.client.SmsSender.Result.sent("SID-OK"));
-        JsonNode second = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area, "eventId", "IF-SMS-BACK")).andExpect(status().isOk()));
+        JsonNode second = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area, "eventId", "IF-SMS-BACK")).andExpect(status().isOk()));
         assertThat(second.get("sms_sent").asInt()).isEqualTo(3);
         assertThat(second.get("sms_failed").asInt()).isZero();
     }

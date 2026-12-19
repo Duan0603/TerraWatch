@@ -56,6 +56,7 @@ public class EsmsSender implements SmsSender {
             JsonNode node = json.readTree(resp.body());
             String code = node.path("CodeResult").asText();
             if ("100".equals(code)) {
+                if (sandbox) return Result.failed("eSMS chế độ thử (sandbox): không gửi tin thật");
                 return Result.sent(node.path("SMSID").asText());
             }
             String err = node.path("ErrorMessage").asText();

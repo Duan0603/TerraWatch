@@ -74,8 +74,8 @@ class NotificationServiceTest {
 
     @Test
     void rejectsUnknownRiskLevelAndPhaseBeforeTouchingAnything() {
-        assertStatus(() -> service.broadcastAlert(req("e", "catastrophic", 2, null, null), sender), 400);
-        assertStatus(() -> service.broadcastAlert(req("e", null, 2, null, null), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", "catastrophic", 2, null, "during_incident"), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", null, 2, null, "during_incident"), sender), 400);
         assertStatus(() -> service.broadcastAlert(req("e", "high", 2, null, "after_lunch"), sender), 400);
         verify(broadcasts, never()).insert(any(), any(), any(), any(), anyInt(), any(), anyInt(), any(), any(), any());
         verifyNoInteractions(fcm, sms);
@@ -83,17 +83,17 @@ class NotificationServiceTest {
 
     @Test
     void malformedRunIdIs400AndUncitableRunIs409() {
-        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, "not-a-uuid", null), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, "not-a-uuid", "during_incident"), sender), 400);
         UUID run = UUID.randomUUID();
         when(broadcasts.citableRun(run)).thenReturn(Optional.empty());
-        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, run.toString(), null), sender), 409);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, run.toString(), "during_incident"), sender), 409);
         verifyNoInteractions(fcm, sms);
     }
 
     @Test
     void missingAreaIdIs400UnknownOrInactiveAreaIs404AndNothingIsStoredOrSent() { // Story 4.49
-        assertStatus(() -> service.broadcastAlert(req("e1", "high", null, null, null), sender), 400);
-        assertStatus(() -> service.broadcastAlert(req("e2", "high", 99, null, null), sender), 404); // activeAreas() holds only 1 and 2
+        assertStatus(() -> service.broadcastAlert(req("e1", "high", null, null, "during_incident"), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e2", "high", 99, null, "during_incident"), sender), 404); // activeAreas() holds only 1 and 2
         verify(broadcasts, never()).recipients(any());
         verify(broadcasts, never()).insert(any(), any(), any(), any(), anyInt(), any(), anyInt(), any(), any(), any());
         verifyNoInteractions(fcm, sms);
@@ -102,7 +102,7 @@ class NotificationServiceTest {
     @Test
     void anActiveAreaWithoutRecipientsStoresAndSendsNothing() {
         recipients(2, 0, 0);
-        var empty = service.broadcastAlert(req("e3", "HIGH", 2, null, null), sender);
+        var empty = service.broadcastAlert(req("e3", "HIGH", 2, null, "during_incident"), sender);
         assertThat(empty).containsEntry("status", "NO_RECIPIENTS").containsEntry("risk_level", "high");
         verify(broadcasts, never()).insert(any(), any(), any(), any(), anyInt(), any(), anyInt(), any(), any(), any());
         verifyNoInteractions(fcm, sms);
@@ -114,7 +114,7 @@ class NotificationServiceTest {
         recipients(2, 1, 0);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
 
-        service.broadcastAlert(req("e", "high", 2, null, null), sender);
+        service.broadcastAlert(req("e", "high", 2, null, "during_incident"), sender);
 
         verify(broadcasts).recipients(List.of(2));
         verify(broadcasts).insert(any(), anyString(), anyString(), anyString(), eq(2), any(), anyInt(), any(), any(), anyString());
@@ -134,7 +134,7 @@ class NotificationServiceTest {
             .doesNotContainKeys("first_error", "sms_first_error");
         assertThat(out.get("channels")).isEqualTo(List.of("FCM_PUSH", "SMS"));
         @SuppressWarnings("unchecked") Map<String, String> payload = (Map<String, String>) out.get("payload");
-        assertThat(payload.get("title")).contains("EXTREME");
+        assertThat(payload.get("title")).isEqualTo("CẢNH BÁO SẠT LỞ ĐẤT (MỨC CỰC NGUY HIỂM)");
         assertThat(payload.get("sms_body")).contains("113").contains("Mu Cang Chai");
         // trimmed event id is the idempotency key; no run cited so validity defaults to ~24h
         verify(broadcasts).insert(eq(sender), anyString(), anyString(), eq("extreme"), eq(1), any(OffsetDateTime.class),
@@ -152,7 +152,7 @@ class NotificationServiceTest {
         when(fcm.send(eq("tok1"), any())).thenReturn(FcmSender.Result.unregisteredToken("UNREGISTERED"));
         when(fcm.send(eq("tok2"), any())).thenReturn(FcmSender.Result.failed("quota"));
 
-        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, null), sender);
+        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, "during_incident"), sender);
 
         assertThat(out).containsEntry("status", "PARTIAL").containsEntry("sent", 1).containsEntry("failed", 2)
             .containsEntry("first_error", "UNREGISTERED");
@@ -162,11 +162,11 @@ class NotificationServiceTest {
         verify(broadcasts).updateDeliveryCounts(broadcastId, 1, 2, 0, 0, 0);
 
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.failed("down"));
-        assertThat(service.broadcastAlert(req("e2", "high", 1, null, null), sender)).containsEntry("status", "FAILED");
+        assertThat(service.broadcastAlert(req("e2", "high", 1, null, "during_incident"), sender)).containsEntry("status", "FAILED");
     }
 
     @Test
-    void smsFailureIsCountedButDoesNotChangePushStatus() {
+    void smsFailureIsCountedAndMakesTheStatusPartial() {
         recipients(1, 1, 2);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
         when(sms.send(eq("0900000000"), anyString())).thenReturn(SmsSender.Result.sent("S1"));
@@ -174,7 +174,7 @@ class NotificationServiceTest {
 
         Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, "during_incident"), sender);
 
-        assertThat(out).containsEntry("status", "DISPATCHED").containsEntry("sms_sent", 1).containsEntry("sms_failed", 1)
+        assertThat(out).containsEntry("status", "PARTIAL").containsEntry("sms_sent", 1).containsEntry("sms_failed", 1)
             .containsEntry("sms_first_error", "blocked");
         verify(broadcasts).updateDeliveryCounts(broadcastId, 1, 0, 2, 1, 1);
     }
@@ -183,9 +183,12 @@ class NotificationServiceTest {
     void smsOnlyAudienceStillCreatesBroadcastAndSkipsFcm() {
         recipients(1, 0, 1);
         when(sms.send(anyString(), anyString())).thenReturn(SmsSender.Result.sent("S"));
-        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, null), sender);
+        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, "during_incident"), sender);
         verify(fcm, never()).send(anyString(), any());
-        assertThat(out).containsEntry("sms_sent", 1).containsEntry("devices", 0);
+        assertThat(out).containsEntry("sms_sent", 1).containsEntry("devices", 0).containsEntry("status", "DISPATCHED");
+
+        when(sms.send(anyString(), anyString())).thenReturn(SmsSender.Result.failed("down"));
+        assertThat(service.broadcastAlert(req("e2", "high", 1, null, "during_incident"), sender)).containsEntry("status", "FAILED");
     }
 
     @Test
@@ -193,7 +196,7 @@ class NotificationServiceTest {
         recipients(1, 1, 1);
         when(broadcasts.insert(any(), anyString(), anyString(), anyString(), anyInt(), any(), anyInt(), any(), any(), anyString()))
             .thenThrow(new DuplicateKeyException("dup"));
-        assertStatus(() -> service.broadcastAlert(req("e", "high", 1, null, null), sender), 409);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 1, null, "during_incident"), sender), 409);
         verifyNoInteractions(fcm, sms);
         verify(broadcasts, never()).updateDeliveryCounts(any(), anyInt(), anyInt(), anyInt(), anyInt(), anyInt());
     }
@@ -206,7 +209,7 @@ class NotificationServiceTest {
         when(broadcasts.citableRun(runId)).thenReturn(Optional.of(run));
         recipients(1, 1, 0);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
-        service.broadcastAlert(req(null, "high", 1, " " + runId + " ", null), sender);
+        service.broadcastAlert(req(null, "high", 1, " " + runId + " ", "during_incident"), sender);
         verify(broadcasts).insert(eq(sender), anyString(), anyString(), eq("high"), eq(1), eq(until), eq(1), isNull(), eq(run), eq("during_incident"));
     }
 
@@ -214,11 +217,17 @@ class NotificationServiceTest {
     void blankMessageFallsBackToDefaultText() {
         recipients(1, 1, 0);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
-        var blank = new BroadcastAlertRequest("e", "high", "  ", 1, null, null);
+        var blank = new BroadcastAlertRequest("e", "high", "  ", 1, null, "during_incident");
         @SuppressWarnings("unchecked")
         Map<String, String> payload = (Map<String, String>) service.broadcastAlert(blank, sender).get("payload");
         assertThat(payload.get("body")).contains("di tản ngay");
-        var custom = new BroadcastAlertRequest("e2", "high", "Rời khỏi khu vực", 1, null, null);
+        assertThat(payload.get("title")).isEqualTo("CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (MỨC CAO)");
+        var low = new BroadcastAlertRequest("e1", "low", null, 1, null, "during_incident");
+        @SuppressWarnings("unchecked")
+        Map<String, String> calm = (Map<String, String>) service.broadcastAlert(low, sender).get("payload");
+        assertThat(calm.get("title")).isEqualTo("CẢNH BÁO SẠT LỞ ĐẤT (MỨC THẤP)");
+        assertThat(calm.get("body")).doesNotContain("di tản");
+        var custom = new BroadcastAlertRequest("e2", "high", "Rời khỏi khu vực", 1, null, "during_incident");
         @SuppressWarnings("unchecked")
         Map<String, String> payload2 = (Map<String, String>) service.broadcastAlert(custom, sender).get("payload");
         assertThat(payload2.get("body")).isEqualTo("Rời khỏi khu vực");
@@ -237,8 +246,8 @@ class NotificationServiceTest {
     @Test
     void previewReportsAudienceAndUnknownAreaIs404() {
         when(broadcasts.audience(List.of(2))).thenReturn(new int[]{4, 3, 2});
-        assertThat(service.preview(2)).isEqualTo(new BroadcastPreview(2, "Sa Pa", 4, 3, 2));
-        assertStatus(() -> service.preview(99), 404);
+        assertThat(service.preview(2, null, null)).isEqualTo(new BroadcastPreview(2, "Sa Pa", 4, 3, 2, null));
+        assertStatus(() -> service.preview(99, null, null), 404);
         verify(broadcasts, never()).audience(List.of(99));
     }
 

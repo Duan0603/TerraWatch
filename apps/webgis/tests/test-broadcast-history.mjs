@@ -40,6 +40,18 @@ export async function testBroadcastHistory() {
   assert.equal(ok.expired, false);
   console.log('  ✓ delivery status: sent / failed / partial / revoked');
 
+  // Story 4.46: SMS counts too, else an SMS-only order that fully failed reads as sent
+  const smsFailed = toHistoryEntry({ ...base, recipients: 0, sent: 0, smsRecipients: 2, smsSent: 0, smsFailed: 2 });
+  assert.equal(smsFailed.status, 'GỬI THẤT BẠI');
+  assert.deepEqual(smsFailed.channels, ['sms']);
+  assert.equal(smsFailed.failedCount, 2);
+  const mixed = toHistoryEntry({ ...base, smsRecipients: 2, smsSent: 1, smsFailed: 1 });
+  assert.equal(mixed.status, 'GỬI MỘT PHẦN');
+  assert.deepEqual(mixed.channels, ['fcm', 'sms']);
+  assert.deepEqual([mixed.deliveredCount, mixed.recipientsTotal, mixed.failedCount], [4, 5, 1]);
+  assert.deepEqual(ok.channels, ['fcm']);
+  console.log('  ✓ SMS counts in the status, the totals and the channels');
+
   const noArea = toHistoryEntry({ ...base, areaName: null, areaId: 7, senderName: null });
   assert.equal(noArea.location, 'Khu vực #7');
   assert.equal(noArea.issuedBy, 'Không rõ');

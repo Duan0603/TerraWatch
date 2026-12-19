@@ -33,3 +33,7 @@
 ## Deferred from: code review of 4-49-broadcast-exact-area-targeting (2026-12-18)
 
 - `docs/test-cases/test-conditions.csv` rows IV-BRD-015/016/017 test input on `BroadcastAlertRequest.targetArea`, removed by Story 4.49; the QA catalogue should mark them obsolete or retarget them at `areaId`.
+## Deferred from: code review of 4-46-broadcast-sms-matches-admin-intent (2026-12-19)
+
+- `apps/mobile/lib/features/alerts/presentation/emergency_alert_screen.dart` labels every level except extreme as "CAO (HIGH)" on a red emergency screen. Since Story 4.46 the web can send low and medium, so residents would see a wrong level. Owner: Quân.
+- `docs/test-cases/test-conditions.csv` row AC-BRD-005 still says `incidentPhase` defaults to `during_incident`; it is required since Story 4.46. Owner: QA.

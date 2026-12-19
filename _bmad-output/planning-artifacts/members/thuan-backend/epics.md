@@ -130,7 +130,7 @@ A new endpoint is private unless declared public, and a changed password or stol
 Small infrastructure gaps found in review are closed.
 
 **Acceptance criteria:**
-- `database/migrations/` matches `services/core-api/.../db/migration/` (V15 is missing there today; V3 differs by one comment); the two `@Disabled` cases in `MigrationDirectoriesInSyncTest` are enabled and the known-difference exceptions removed.
+- Migrations live in a single folder, `services/core-api/src/main/resources/db/migration/`; the hand-kept copy `database/migrations/` and the test that compared the two are removed (decided 2026-12-18).
 - The gateway sets `client_max_body_size` large enough for a 700 KB photo in base64 JSON; preflight `OPTIONS` is rate-limited.
 - Broadcasts past `valid_until` read as expired wherever status is counted (history, KPI), not `active`.
 - The README notes how to run the stack when a local PostgreSQL already holds port 5432 (override file mapping 5433).

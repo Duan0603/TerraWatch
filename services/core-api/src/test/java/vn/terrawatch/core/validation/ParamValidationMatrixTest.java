@@ -117,6 +117,8 @@ class ParamValidationMatrixTest extends ValidationTestBase {
         for (String v : List.of("0", "-1", "999999", "2147483647")) r.add(p(preview + "?areaId=" + v + " unknown area", HttpMethod.GET, "admin", preview + "?areaId=" + v, 404));
         for (String v : BAD_INTS) r.add(p(preview + "?areaId=" + v, HttpMethod.GET, "admin", preview + "?areaId=" + enc(v), 400));
         r.add(p(preview + "?areaId= (empty)", HttpMethod.GET, "admin", preview + "?areaId=", 400));
+        for (String v : List.of("&riskLevel=high", "&incidentPhase=pre_incident", "&riskLevel=critical&incidentPhase=pre_incident", "&riskLevel=high&incidentPhase=after", "&riskLevel=&incidentPhase="))
+            r.add(p(preview + "?areaId=1" + v, HttpMethod.GET, "admin", preview + "?areaId=1" + v, 400));
         // ---- geofence
         String geo = "/api/v1/landslides/geofence";
         r.add(p(geo + " valid", HttpMethod.GET, null, geo + "?lon=104.1&lat=21.8&radius=500", 200));

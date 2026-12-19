@@ -90,10 +90,16 @@ public class TwilioSmsSender implements SmsSender {
 
     // ─── Phase-specific SMS templates (≤160 chars GSM-7) ────────────────
 
-    /** Build SMS body for the given incident phase. Already stripped of diacritics. */
+    /** Build SMS body for the given incident phase. Already stripped of diacritics. Evacuation is only ordered at high or extreme risk (Story 4.46). */
     public static String smsBody(String phase, String areaName, String riskLevel, String hotline) {
         String area = stripDiacritics(areaName);
-        String risk = riskLevel == null ? "CAO" : riskLevel.toUpperCase();
+        String risk = switch (riskLevel) {
+            case "low" -> "THAP";
+            case "medium" -> "TRUNG BINH";
+            case "high" -> "CAO";
+            case "extreme" -> "RAT CAO";
+            default -> throw new IllegalArgumentException("Unknown risk level: " + riskLevel);
+        };
         String hl = hotline == null || hotline.isBlank() ? "112" : hotline;
         String text = template(phase, area, risk, hl);
         if (text.length() > 160) { // shorten the area, never the hotline (Story 4.45)
@@ -104,13 +110,17 @@ public class TwilioSmsSender implements SmsSender {
     }
 
     private static String template(String phase, String area, String risk, String hl) {
-        return switch (phase == null ? "" : phase) {
+        boolean evacuate = risk.endsWith("CAO");
+        return switch (phase) {
             case "pre_incident" ->
-                "[TERRAWATCH-CANH BAO SOM] Nguy co sat lo dat muc " + risk + " tai " + area + " trong 24h toi. Chu dong so tan. Hotline: " + hl;
-            case "post_incident" ->
-                "[TERRAWATCH-BAO AN] Canh bao sat lo tai " + area + " da ha muc AN TOAN. Tranh xa tuyen duong sat lo. Ho tro: " + hl;
-            default -> // during_incident
-                "[TERRAWATCH-KHAN CAP] SO TAN NGAY! Sat lo CUC KY NGUY HIEM tai " + area + ". Di chuyen den noi cao/diem tap trung. Cuu ho: " + hl + "!";
+                "[TERRAWATCH-CANH BAO SOM] Nguy co sat lo muc " + risk + " tai " + area + " trong 24h toi. "
+                    + (evacuate ? "Chu dong so tan" : "Theo doi va chuan bi san") + ". Hotline: " + hl;
+            case "during_incident" -> evacuate
+                ? "[TERRAWATCH-KHAN CAP] SO TAN NGAY! Nguy co sat lo muc " + risk + " tai " + area + ". Di chuyen den noi cao/diem tap trung. Cuu ho: " + hl + "!"
+                : "[TERRAWATCH-CANH BAO] Nguy co sat lo muc " + risk + " tai " + area + ". Tranh suon doc, khe suoi, nghe chi dan dia phuong. Cuu ho: " + hl;
+            case "post_incident" -> // never "safe": no data proves that an area is safe
+                "[TERRAWATCH-THONG BAO] Giai doan khan cap tai " + area + " da qua. Van tranh suon doc, duong sat lo. Ho tro: " + hl;
+            default -> throw new IllegalArgumentException("Unknown incident phase: " + phase);
         };
     }
 

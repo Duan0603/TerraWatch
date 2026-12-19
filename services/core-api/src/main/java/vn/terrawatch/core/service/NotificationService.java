@@ -33,6 +33,8 @@ import java.util.UUID;
 public class NotificationService {
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
     private static final Set<String> RISK_LEVELS = Set.of("low", "medium", "high", "extreme");
+    private static final String CAUTION_MESSAGE = "Có nguy cơ sạt lở đất. Tránh sườn dốc, khe suối và theo dõi chỉ dẫn của địa phương.";
+    private static final Map<String, String> RISK_VI = Map.of("low", "THẤP", "medium", "TRUNG BÌNH", "high", "CAO", "extreme", "CỰC NGUY HIỂM");
     private static final Set<String> PHASES = Set.of("pre_incident", "during_incident", "post_incident");
     private static final long VALID_HOURS = 24;
     private static final String DEFAULT_MESSAGE = "Phát hiện nguy cơ sạt lở đồi núi nghiêm trọng. Vui lòng di tản ngay!";
@@ -54,10 +56,8 @@ public class NotificationService {
     }
 
     public Map<String, Object> broadcastAlert(BroadcastAlertRequest req, UUID senderId) {
-        String level = req.riskLevel() == null ? "" : req.riskLevel().toLowerCase(Locale.ROOT);
-        if (!RISK_LEVELS.contains(level)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid riskLevel");
-        String phase = req.incidentPhase() == null || req.incidentPhase().isBlank() ? "during_incident" : req.incidentPhase();
-        if (!PHASES.contains(phase)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid incidentPhase");
+        String level = validLevel(req.riskLevel());
+        String phase = validPhase(req.incidentPhase());
 
         BroadcastRepository.RunRef run = null;
         if (req.runId() != null && !req.runId().isBlank()) {
@@ -92,8 +92,10 @@ public class NotificationService {
             return result;
         }
 
-        String title = "CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (" + level.toUpperCase(Locale.ROOT) + ")";
-        String body = req.message() != null && !req.message().isBlank() ? req.message() : DEFAULT_MESSAGE;
+        // same rule as the SMS: an emergency only at high or extreme risk, while it is happening
+        boolean urgent = phase.equals("during_incident") && (level.equals("high") || level.equals("extreme"));
+        String title = "CẢNH BÁO SẠT LỞ ĐẤT " + (urgent ? "KHẨN CẤP " : "") + "(MỨC " + RISK_VI.get(level) + ")";
+        String body = req.message() != null && !req.message().isBlank() ? req.message() : urgent ? DEFAULT_MESSAGE : CAUTION_MESSAGE;
         OffsetDateTime validUntil = run != null ? run.validUntil() : OffsetDateTime.now().plusHours(VALID_HOURS);
         String idempotencyKey = req.eventId() != null && !req.eventId().isBlank() ? req.eventId().trim() : null;
         BroadcastRepository.Stored stored;
@@ -151,8 +153,9 @@ public class NotificationService {
         result.put("sms_sent", smsSent);
         result.put("sms_failed", smsRecipients.size() - smsSent);
         if (!smsErrors.isEmpty()) result.put("sms_first_error", smsErrors.get(0));
-        String pushStatus = pushSent == 0 && !pushRecipients.isEmpty() ? "FAILED" : pushSent == pushRecipients.size() ? "DISPATCHED" : "PARTIAL";
-        result.put("status", pushStatus);
+        int attempted = pushRecipients.size() + smsRecipients.size(); // 0 = web/app inbox only: the stored order is the delivery
+        int accepted = pushSent + smsSent;
+        result.put("status", accepted == attempted ? "DISPATCHED" : accepted == 0 ? "FAILED" : "PARTIAL");
         result.put("payload", Map.of("title", title, "body", body, "sms_body", smsBody));
         return result;
     }
@@ -165,11 +168,24 @@ public class NotificationService {
         return broadcasts.history(Math.max(1, Math.min(limit, 500)));
     }
 
-    /** Who a broadcast to this area would reach now; uses the same recipient rule as {@link #broadcastAlert}. */
-    public BroadcastPreview preview(int areaId) {
+    /** Who a broadcast to this area would reach now and, given risk and phase, the exact SMS; same rules as {@link #broadcastAlert}. */
+    public BroadcastPreview preview(int areaId, String riskLevel, String incidentPhase) {
         Area area = activeArea(areaId);
+        String smsText = riskLevel == null && incidentPhase == null ? null
+            : TwilioSmsSender.smsBody(validPhase(incidentPhase), area.name(), validLevel(riskLevel), hotline);
         int[] audience = broadcasts.audience(List.of(areaId));
-        return new BroadcastPreview(area.id(), area.name(), audience[0], audience[1], audience[2]);
+        return new BroadcastPreview(area.id(), area.name(), audience[0], audience[1], audience[2], smsText);
+    }
+
+    private static String validLevel(String riskLevel) {
+        String level = riskLevel == null ? "" : riskLevel.toLowerCase(Locale.ROOT);
+        if (!RISK_LEVELS.contains(level)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid riskLevel");
+        return level;
+    }
+
+    private static String validPhase(String phase) {
+        if (phase == null || !PHASES.contains(phase)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid incidentPhase");
+        return phase;
     }
 
     public void revoke(UUID broadcastId) {

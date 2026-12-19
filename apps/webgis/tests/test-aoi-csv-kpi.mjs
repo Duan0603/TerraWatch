@@ -71,7 +71,7 @@ export async function testAoiCsvKpi() {
   const admin = buildKpis({ events, fieldReports: [], now,
     broadcasts: [bc({}), bc({ sentAt: hr(-30) }), bc({ status: 'ĐÃ THU HỒI' }), bc({ deliveredCount: 4, expired: true })] });
   assert.equal(by(admin).broadcasts, 2); // chỉ lệnh trong 24h và chưa thu hồi; hết hạn vẫn là đã phát
-  assert.match(admin.find(k => k.key === 'broadcasts').sub, /^7 thiết bị đã nhận · 1 còn hiệu lực$/);
+  assert.match(admin.find(k => k.key === 'broadcasts').sub, /^7 tin đã gửi · 1 còn hiệu lực$/);
   console.log('  ✓ KPI counts: expired/unavailable excluded, 24h broadcasts, staff vs admin');
 
   console.log('✅ testAoiCsvKpi PASSED!');

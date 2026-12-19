@@ -37,7 +37,7 @@ const entry = (page, code) => page.locator('div', { has: page.locator('code', { 
 
 test('lists every broadcast with code, area, urgency and delivered count; first one is opened with its deliveries', async ({ page }) => {
   const calls = await openHistory(page);
-  for (const [code, area, counts] of [['BC-aaaaaaaa', 'Khu Mù Cang Chải', '5/5 đã nhận'], ['BC-bbbbbbbb', 'Khu Văn Chấn', '3/4 đã nhận'], ['BC-cccccccc', 'Khu vực #3', '0/2 đã nhận']]) {
+  for (const [code, area, counts] of [['BC-aaaaaaaa', 'Khu Mù Cang Chải', '5/5 đã gửi'], ['BC-bbbbbbbb', 'Khu Văn Chấn', '3/4 đã gửi'], ['BC-cccccccc', 'Khu vực #3', '0/2 đã gửi']]) {
     await expect(page.locator('code', { hasText: code })).toBeVisible();
     await expect(page.getByText(area, { exact: true }).first()).toBeVisible();
     await expect(page.getByText(counts, { exact: true })).toBeVisible();
@@ -51,7 +51,7 @@ test('lists every broadcast with code, area, urgency and delivered count; first 
   await expect(page.getByText('Quản trị An', { exact: true })).toBeVisible();
   await expect(page.getByText('ĐÃ GỬI', { exact: true })).toBeVisible();
   await expect(page.getByText('FCM', { exact: true })).toBeVisible();
-  await expect(page.getByText('TỔNG NGƯỜI NHẬN').locator('..')).toContainText('5');
+  await expect(page.getByText('TỔNG LƯỢT GỬI').locator('..')).toContainText('5');
   await expect(page.getByText('2 thiết bị ghi nhận')).toBeVisible();
   const rows = page.locator('tbody tr');
   await expect(rows).toHaveCount(2);

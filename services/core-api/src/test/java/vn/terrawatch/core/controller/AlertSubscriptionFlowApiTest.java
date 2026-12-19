@@ -98,7 +98,7 @@ class AlertSubscriptionFlowApiTest extends FlowTestBase {
         assertThat(jdbc.queryForObject("SELECT phone_number FROM core_schema.users WHERE user_id = ?", String.class, citizen.id())).isEqualTo("0987654321");
         call(HttpMethod.GET, "/api/v1/notifications/broadcast/preview?areaId=" + area, admin, null)
             .andExpect(jsonPath("$.smsSubscribers").value(1)).andExpect(jsonPath("$.subscribers").value(0));
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk()).andExpect(jsonPath("$.sms_sent").value(1));
         verify(sms).send(org.mockito.ArgumentMatchers.eq("0987654321"), anyString());
     }
@@ -115,7 +115,7 @@ class AlertSubscriptionFlowApiTest extends FlowTestBase {
 
         assertThat(count("SELECT count(*) FROM core_schema.alert_subscriptions WHERE subscription_id = CAST(? AS uuid)", id)).isZero();
         call(HttpMethod.GET, SUBS, citizen, null).andExpect(jsonPath("$.length()").value(0));
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(jsonPath("$.status").value("NO_RECIPIENTS"));
         verifyNoInteractions(fcm);
         call(HttpMethod.DELETE, SUBS + "/" + id, citizen, null).andExpect(status().isNotFound());
