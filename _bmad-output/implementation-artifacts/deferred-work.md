@@ -25,3 +25,8 @@
 - `TwilioSmsSender.smsBody` upper-cases the risk level without `Locale.ROOT`. Story 4.46 replaces the risk wording anyway.
 - `ESMS_SANDBOX` defaults to `0` (live) in `application.yml` but `1` in `docker-compose.yml`, so running the jar outside Docker with eSMS keys sends real, charged SMS.
 - The demo citizen's former personal number is still in `V15__multi_phase_sms_broadcast.sql` (an applied migration, immutable) and in git history. Removing it needs a history rewrite, which is a team decision.
+## Deferred from: code review of 4-47-forecast-job-execution-correctness (2026-12-18)
+
+- The try/catch around both `events.publishEvent` calls in `ForecastJobService` is dead code: `EventPublisher.publishEvent` already catches every exception. Removing it also means dropping the unit tests that mock a throwing publisher.
+- `ForecastJobService.executeJob` saves the result by merging the whole detached entity; a change made to the row during the AI call (e.g. deactivation) is overwritten. There is no `@Version` on `ForecastRun`.
+- `ForecastJobService.executeJob` logs `Job … COMPLETED` even when the run ended `UNAVAILABLE`.

@@ -102,6 +102,17 @@ class ForecastRunJpaRepositoryDbTest {
         assertThat(onlyMine(runs.findStuckJobs(List.of("pending", "running"), cutoff.minusYears(1)))).isEmpty();
     }
 
+    @Test
+    void aJobIsStuckByTheTimeItStartedNotWhenItWasCreated() { // Story 4.47
+        OffsetDateTime cutoff = NOW.minusMinutes(5);
+        UUID justStarted = simple("running", cutoff.minusMinutes(5));
+        UUID startedLongAgo = simple("running", cutoff.minusMinutes(5));
+        jdbc.update("UPDATE core_schema.forecast_runs SET started_at = ? WHERE run_id = ?", cutoff.plusMinutes(4), justStarted);
+        jdbc.update("UPDATE core_schema.forecast_runs SET started_at = ? WHERE run_id = ?", cutoff.minusMinutes(1), startedLongAgo);
+
+        assertThat(onlyMine(runs.findStuckJobs(List.of("running"), cutoff))).containsExactly(startedLongAgo);
+    }
+
     // ---- existsNewer ----
 
     @Test
