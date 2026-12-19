@@ -35,7 +35,7 @@ public class NotificationController {
     }
 
     @PostMapping("/broadcast")
-    @Operation(summary = "FR3.3: Gửi cảnh báo khẩn cấp qua FCM tới người dân đăng ký vùng (SMS chưa có nhà cung cấp)")
+    @Operation(summary = "FR3.3: Phát cảnh báo tới người đăng ký của khu vực: lưu lệnh rồi trả lời ngay (QUEUED), push và SMS gửi ở nền; kết quả xem ở /notifications/broadcasts")
     public ResponseEntity<Map<String, Object>> broadcastAlert(Authentication authentication, @jakarta.validation.Valid @RequestBody BroadcastAlertRequest request) {
         UUID adminId = (UUID) authentication.getPrincipal();
         Map<String, Object> result = notificationService.broadcastAlert(request, adminId);
@@ -53,9 +53,10 @@ public class NotificationController {
     }
 
     @GetMapping("/broadcast/preview")
-    @Operation(summary = "Xem trước người nhận (admin): số thuê bao Push và thiết bị của khu vực trước khi phát")
-    public BroadcastPreview preview(@RequestParam int areaId) {
-        return notificationService.preview(areaId);
+    @Operation(summary = "Xem trước người nhận (admin): số thuê bao Push, thiết bị và người nhận SMS của khu vực; kèm riskLevel + incidentPhase thì trả đúng nội dung SMS sẽ gửi (smsText)")
+    public BroadcastPreview preview(@RequestParam int areaId, @RequestParam(required = false) String riskLevel,
+                                    @RequestParam(required = false) String incidentPhase) {
+        return notificationService.preview(areaId, riskLevel, incidentPhase);
     }
 
     @PostMapping("/broadcast/{id}/revoke")

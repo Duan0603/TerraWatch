@@ -341,7 +341,7 @@ class AuthControllerTest {
 
     @Test
     void broadcastIsRestrictedToAdminRole() throws Exception {
-        Map<String, Object> alert = Map.of("eventId", "auth-regression", "riskLevel", "high",
+        Map<String, Object> alert = Map.of("eventId", "auth-regression", "riskLevel", "high", "incidentPhase", "during_incident",
             "message", "test", "areaId", -1); // no such area: an admin gets past authorization and is answered 404
 
         postJson("/notifications/broadcast", alert).andExpect(status().isUnauthorized());

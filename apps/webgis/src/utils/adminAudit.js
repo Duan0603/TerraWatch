@@ -12,6 +12,7 @@ export const ACTION_LABELS = {
 
 const ROLES = { admin: 'Quản trị', officer: 'Cán bộ', citizen: 'Công dân' };
 const BROADCAST_STATUS = {
+  QUEUED: 'đã lưu lệnh, tin gửi ở nền',
   DISPATCHED: 'đã gửi hết',
   PARTIAL: 'gửi được một phần',
   FAILED: 'gửi lỗi',

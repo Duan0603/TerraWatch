@@ -137,6 +137,12 @@ abstract class FlowTestBase {
             user.id(), areaId, smsChannel);
     }
 
+    /** Story 4.48: the stored result of an order, "push sent/failed sms sent/failed"; the send answer no longer has it. */
+    String counts(JsonNode answer) {
+        return jdbc.queryForObject("SELECT format('push %s/%s sms %s/%s', successful_deliveries, failed_deliveries, successful_sms, failed_sms) FROM core_schema.alert_broadcasts WHERE broadcast_id = CAST(? AS uuid)",
+            String.class, answer.get("broadcast_id").asText());
+    }
+
     long count(String sql, Object... args) {
         return jdbc.queryForObject(sql, Long.class, args);
     }

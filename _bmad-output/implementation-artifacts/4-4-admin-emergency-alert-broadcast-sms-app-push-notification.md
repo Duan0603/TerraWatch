@@ -26,13 +26,17 @@ So that I can rapidly disseminate life-saving landslide evacuation warnings to t
 - [x] **AC3 (Multi-channel & Scope Selection):**
   - **Phạm vi (Scope):** Cho phép chọn giữa: (a) Bán kính vùng đệm sạt lở (500m, 1.000m, 2.000m quanh tâm sự cố), (b) Vùng trọng điểm AOI (Yên Bái / Lào Cai), hoặc (c) Toàn bộ thuê bao đăng ký trên địa bàn.
   - **Kênh phát tin (Channels):** Checkbox đa kênh gồm *Tin nhắn SMS Khẩn Cấp* (qua Telco SMS Gateway) và *Thông Báo Đẩy Ứng Dụng* (Firebase Cloud Messaging - FCM Push).
+  - **Đính chính 2026-12-19 (Story 4.46):** chưa từng có lựa chọn bán kính hay "toàn bộ thuê bao", cũng không có checkbox kênh. Lệnh gửi tới đúng một khu vực giám sát (Story 4.49), kênh theo đăng ký của từng người dân; admin xem trước nguyên văn tin SMS.
 - [x] **AC4 (Templates & SMS Character Counter):**
   - Cung cấp 3 mẫu tin nhắn tình huống khẩn cấp soạn sẵn (Sơ tán tức thì, Mưa lớn lũ bùn đá, Hạn chế giao thông qua đèo).
   - Bộ đếm ký tự SMS chuẩn (160 ký tự / 1 SMS tiêu chuẩn). Cảnh báo trực quan màu cam khi nội dung vượt quá 160 ký tự (sẽ bị phân tách thành nhiều tin nhắn).
 - [x] **AC5 (Recipient Preview Estimation):** Hiển thị bảng tóm tắt ước tính số lượng người nhận trong phạm vi đã chọn (VD: ~395 người dân đăng ký thường trú trong bán kính 1km, 24 cán bộ ứng cứu tại chỗ; chia theo kênh SMS và App).
+  - **Đính chính 2026-12-19 (Story 4.46):** số liệu lấy từ máy chủ theo khu vực (người đăng ký, thiết bị, người nhận SMS); không có ước tính theo bán kính hay số cán bộ ứng cứu.
 - [x] **AC6 (Two-step Safety Confirmation):** Có bước xác nhận thứ 2 bắt buộc (Gõ mã an toàn `"XAC NHAN"`) để ngăn chặn hoàn toàn việc bấm nhầm phát lệnh báo động diện rộng gây hoang mang dư luận.
 - [x] **AC7 (Broadcast History Log):** Có modal xem lịch sử các lần phát lệnh khẩn cấp (`BroadcastHistoryModal.jsx`): thời gian phát sóng, người phát lệnh, phạm vi, kênh truyền, số lượng tin thành công/thất bại, và trạng thái (DELIVERED / Processing).
 - [x] **AC8 (API Client & Offline Mock Resilience):** Tạo `broadcastApi.js` kết nối `POST /core/broadcasts`, lưu vết vào `localStorage` (`terrawatch_broadcast_history`) đảm bảo chạy mượt mà ngay cả khi backend offline.
+  - **Đính chính 2026-12-19 (Story 4.46):** không còn chế độ giả lập offline hay `localStorage`. Form gọi `POST /core/notifications/broadcast`, lịch sử đọc từ máy chủ; mất kết nối thì báo lỗi, không giả vờ đã gửi.
+- **Đo thời gian gửi 2026-12-19 (Story 4.48; mục tiêu trong epics.md: push 30 giây, SMS 60 giây):** 500 điện thoại và 500 số, 8 luồng gửi, nhà cung cấp giả lập trên máy. Mỗi lần gọi mất 200 ms: push xong sau 16 giây, SMS sau 32 giây (đạt). Mất 450 ms: 32 giây và 63 giây (vượt nhẹ). Chưa đo với Firebase và nhà mạng thật.
 
 ---
 

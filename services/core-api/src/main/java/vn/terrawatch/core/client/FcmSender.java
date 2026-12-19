@@ -6,18 +6,22 @@ import java.util.Map;
 public interface FcmSender {
     record Message(String title, String body, Map<String, String> data) {}
 
-    /** {@code unregistered} means FCM says the token is no longer valid and should be forgotten. */
-    record Result(boolean ok, boolean unregistered, String error) {
+    /** {@code unregistered}: FCM says the token is no longer valid and should be forgotten. {@code retryable}: FCM surely did not take the message. */
+    record Result(boolean ok, boolean unregistered, boolean retryable, String error) {
         public static Result sent() {
-            return new Result(true, false, null);
+            return new Result(true, false, false, null);
         }
 
         public static Result failed(String error) {
-            return new Result(false, false, error);
+            return new Result(false, false, false, error);
+        }
+
+        public static Result retry(String error) {
+            return new Result(false, false, true, error);
         }
 
         public static Result unregisteredToken(String error) {
-            return new Result(false, true, error);
+            return new Result(false, true, false, error);
         }
     }
 

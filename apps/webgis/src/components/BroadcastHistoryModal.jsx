@@ -40,9 +40,8 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
       setLoadError(null);
       const data = await broadcastApi.getBroadcastHistory();
       setHistory(data);
-      if (data.length > 0 && !selectedEntry) {
-        setSelectedEntry(data[0]);
-      }
+      // lệnh đang chọn cũng phải lấy số mới: tin được gửi ở nền (Story 4.48)
+      setSelectedEntry(prev => data.find(b => b.broadcastId === prev?.broadcastId) ?? data[0] ?? null);
     } catch (err) {
       setHistory([]);
       setLoadError(err.message);
@@ -65,7 +64,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
     } else {
       setDeliveries([]);
     }
-  }, [selectedEntry?.broadcastId]);
+  }, [selectedEntry]);
 
   const fetchDeliveries = async (broadcastId) => {
     try {
@@ -86,9 +85,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
       setRevoking(true);
       setRevokeError(null);
       await broadcastApi.revokeBroadcast(selectedEntry.broadcastId);
-      setSelectedEntry(prev => prev ? { ...prev, status: 'ĐÃ THU HỒI' } : null);
-      setHistory(prev => prev.map(item => item.id === selectedEntry.id ? { ...item, status: 'ĐÃ THU HỒI' } : item));
-      setConfirmRevoke(false);
+      await fetchHistory();
     } catch (err) {
       setRevokeError(err.message || 'Không thể thu hồi lệnh cảnh báo');
     } finally {
@@ -329,7 +326,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                     <div style={{ fontSize: 11, color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span>Mã: <code style={{ color: '#38bdf8' }}>{item.id}</code></span>
                       <span style={{ color: '#4ade80', fontWeight: 600 }}>
-                        {item.deliveredCount}/{item.recipientsTotal} đã nhận
+                        {item.deliveredCount}/{item.recipientsTotal} đã gửi
                       </span>
                     </div>
                   </div>
@@ -356,7 +353,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                       // Màu theo kết quả thật: chỉ "ĐÃ GỬI" mới là xanh
                       const isRevoked = selectedEntry.status === 'ĐÃ THU HỒI';
                       const ok = selectedEntry.status === 'ĐÃ GỬI';
-                      const rgb = isRevoked ? '148, 163, 184' : ok ? '34, 197, 94' : selectedEntry.status === 'GỬI MỘT PHẦN' ? '251, 146, 60' : '239, 68, 68';
+                      const rgb = isRevoked ? '148, 163, 184' : ok ? '34, 197, 94' : selectedEntry.status === 'ĐANG GỬI' ? '56, 189, 248' : selectedEntry.status === 'GỬI MỘT PHẦN' ? '251, 146, 60' : '239, 68, 68';
                       return (
                         <span style={{
                           fontSize: 11,
@@ -527,14 +524,14 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                   textAlign: 'center'
                 }}>
                   <div>
-                    <div style={{ fontSize: 10, color: '#64748b' }}>TỔNG NGƯỜI NHẬN</div>
+                    <div style={{ fontSize: 10, color: '#64748b' }}>TỔNG LƯỢT GỬI</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginTop: 2 }}>
                       {selectedEntry.recipientsTotal}
                     </div>
                   </div>
                   <div style={{ width: 1, background: 'rgba(255,255,255,0.08)' }}></div>
                   <div>
-                    <div style={{ fontSize: 10, color: '#64748b' }}>ĐÃ TIẾP NHẬN</div>
+                    <div style={{ fontSize: 10, color: '#64748b' }}>LƯỢT ĐÃ GỬI</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: '#4ade80', marginTop: 2 }}>
                       {selectedEntry.deliveredCount}
                     </div>
@@ -619,6 +616,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                         <tbody>
                           {deliveries.map((d, idx) => {
                             const isSent = d.status === 'sent';
+                            const [rgb, color, label] = isSent ? ['34, 197, 94', '#4ade80', 'Thành công'] : d.status === 'pending' ? ['56, 189, 248', '#38bdf8', 'Đang gửi'] : ['239, 68, 68', '#f87171', 'Thất bại'];
                             return (
                               <tr key={d.deliveryId || idx} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.03)' }}>
                                 <td style={{ padding: '8px 10px', color: '#f8fafc', fontWeight: 600 }}>
@@ -636,12 +634,12 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                                     borderRadius: 4,
                                     fontSize: 10,
                                     fontWeight: 700,
-                                    background: isSent ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                                    color: isSent ? '#4ade80' : '#f87171',
-                                    border: `1px solid ${isSent ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+                                    background: `rgba(${rgb}, 0.15)`,
+                                    color,
+                                    border: `1px solid rgba(${rgb}, 0.3)`
                                   }}>
-                                    {isSent ? <CheckCircle2 size={11} /> : <XCircle size={11} />}
-                                    {isSent ? 'Thành công' : 'Thất bại'}
+                                    {isSent ? <CheckCircle2 size={11} /> : d.status === 'failed' && <XCircle size={11} />}
+                                    {label}
                                   </span>
                                   {d.errorMessage && (
                                     <div style={{ color: '#f87171', fontSize: 10, marginTop: 2 }}>{d.errorMessage}</div>

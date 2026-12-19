@@ -29,7 +29,7 @@ import { playAlertSiren } from '../utils/sound';
 const DIALOG_ORDER = ['broadcast', 'history', 'audit', 'fieldReports', 'aoi', 'users', 'adminAudit', 'health', 'modelCard'];
 
 export default function DashboardPage() {
-  const { user, role } = useAuth();
+  const { role } = useAuth();
   const isAdmin = role === 'admin';
 
   const {
@@ -161,7 +161,6 @@ export default function DashboardPage() {
         onClose={() => hide('broadcast')}
         event={broadcastTargetEvent}
         allEvents={events}
-        currentUser={user}
       />
 
       <BroadcastHistoryModal

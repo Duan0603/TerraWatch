@@ -18,11 +18,11 @@ export function broadcastReach(preview) {
   };
 }
 
-/** One line for the result screen: how many pushes and SMS actually went out (core-api send response). */
+/** One line for the result screen: how many pushes and SMS actually went out (broadcastApi.getBroadcastResult). */
 export function sendResultText(r) {
   const web = r.appSubscribers > 0 ? `Trang web/app: ${r.appSubscribers} người đăng ký. ` : '';
   const push = r.total > 0
-    ? `Thông báo app: ${r.sent}/${r.total} thiết bị${r.failed > 0 ? ` (${r.failed} lỗi)` : ''}`
+    ? `Thông báo app: ${r.sent}/${r.total} thiết bị${r.failed > 0 ? ` (${r.failed} lỗi${r.pushError ? `: ${r.pushError}` : ''})` : ''}`
     : 'Thông báo app: không có thiết bị';
   const sms = r.smsRecipients > 0
     ? `SMS: ${r.smsSent}/${r.smsRecipients} tin${r.smsFailed > 0 ? ` (${r.smsFailed} lỗi${r.smsError ? `: ${r.smsError}` : ''})` : ''}`

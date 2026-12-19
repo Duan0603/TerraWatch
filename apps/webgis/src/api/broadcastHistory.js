@@ -1,10 +1,17 @@
 import { fmtVN } from '../utils/time.js';
 
 // Không phụ thuộc axios/Vite để kiểm thử được bằng Node (tests/test-broadcast-history.mjs).
+// Đếm theo lượt gửi: push + SMS (Story 4.46).
+const total = (b) => b.recipients + (b.smsRecipients || 0);
+const sent = (b) => b.sent + (b.smsSent || 0);
+const failed = (b) => b.failed + (b.smsFailed || 0);
+// Story 4.48: còn tin đang chờ gửi. Lệnh hết hiệu lực thì không còn gửi nữa.
+const isSending = (b) => b.status === 'active' && sent(b) + failed(b) < total(b);
 const deliveryStatus = (b) => {
   if (b.status === 'revoked') return 'ĐÃ THU HỒI';
-  if (b.recipients > 0 && b.sent === 0) return 'GỬI THẤT BẠI';
-  if (b.failed > 0) return 'GỬI MỘT PHẦN';
+  if (isSending(b)) return 'ĐANG GỬI';
+  if (total(b) > 0 && sent(b) === 0) return 'GỬI THẤT BẠI';
+  if (sent(b) < total(b)) return 'GỬI MỘT PHẦN';
   return 'ĐÃ GỬI';
 };
 
@@ -18,10 +25,10 @@ export const toHistoryEntry = (b) => ({
   scope: 'area',
   scopeLabel: b.areaName || '',
   runId: b.runId,
-  channels: ['fcm'],
-  recipientsTotal: b.recipients,
-  deliveredCount: b.sent,
-  failedCount: b.failed,
+  channels: [...(b.recipients > 0 || !b.smsRecipients ? ['fcm'] : []), ...(b.smsRecipients > 0 ? ['sms'] : [])],
+  recipientsTotal: total(b),
+  deliveredCount: sent(b),
+  failedCount: failed(b),
   status: deliveryStatus(b),
   expired: b.status === 'expired',
   message: b.message,

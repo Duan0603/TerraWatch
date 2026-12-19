@@ -2,12 +2,14 @@ package vn.terrawatch.core.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import vn.terrawatch.core.dto.AlertBroadcastResponse;
 import vn.terrawatch.core.dto.BroadcastHistoryItem;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -18,12 +20,14 @@ public class BroadcastRepository {
 
     public record SmsRecipient(UUID userId, String phoneNumber) {}
 
-    public record Stored(UUID broadcastId, Instant issuedAt) {}
+    /** Story 4.48: one message to send now, with the stored text of its broadcast. */
+    public record Task(UUID deliveryId, UUID broadcastId, String channel, String fcmToken, String phoneNumber, int attempts,
+                       String title, String message, String smsBody, String severity, String areaName, Instant issuedAt, Instant validUntil) {}
 
     public record RunRef(UUID runId, String unitId, OffsetDateTime validUntil) {}
 
     /** Story 4.7: no FCM token here; a device token is a credential for pushing to that phone. */
-    public record DeliveryItem(UUID deliveryId, UUID userId, String recipientName, String phoneNumber,
+    public record DeliveryItem(UUID deliveryId, UUID userId, String recipientName, String phoneNumber, String channel,
                                String status, String errorMessage, Instant sentAt) {}
 
     private final JdbcTemplate jdbc;
@@ -63,7 +67,7 @@ public class BroadcastRepository {
     }
 
     /** The forecast a broadcast may cite: approved, active, available and not expired. */
-    public java.util.Optional<RunRef> citableRun(UUID runId) {
+    public Optional<RunRef> citableRun(UUID runId) {
         return jdbc.query("""
             SELECT run_id, unit_id, valid_until FROM core_schema.forecast_runs
             WHERE run_id = ? AND review_status = 'approved' AND is_active AND availability = 'available' AND valid_until > now()
@@ -71,43 +75,106 @@ public class BroadcastRepository {
                 rs.getObject("valid_until", OffsetDateTime.class)), runId).stream().findFirst();
     }
 
-    public Stored insert(UUID senderId, String title, String message, String severity, int areaId,
-                         OffsetDateTime validUntil, int recipients, String idempotencyKey, RunRef run,
-                         String incidentPhase) {
-        return jdbc.queryForObject("""
-            INSERT INTO core_schema.alert_broadcasts (sender_id, title, message, severity, target_channel, area_id, valid_until, total_recipients, idempotency_key, run_id, unit_id, incident_phase)
-            VALUES (?, ?, ?, CAST(? AS core_schema.risk_level), 'all', ?, ?, ?, ?, ?, ?, ?)
-            RETURNING broadcast_id, broadcast_time
-            """, (rs, i) -> new Stored(rs.getObject("broadcast_id", UUID.class),
-                rs.getObject("broadcast_time", OffsetDateTime.class).toInstant()),
-            senderId, title, message, severity, areaId, validUntil, recipients, idempotencyKey,
+    /** Stores the broadcast and one waiting delivery task per phone and number: all of them or nothing. */
+    @Transactional
+    public UUID store(UUID senderId, String title, String message, String smsBody, String severity, int areaId,
+                      OffsetDateTime validUntil, String idempotencyKey, RunRef run, String incidentPhase,
+                      List<Recipient> push, List<SmsRecipient> sms) {
+        UUID id = jdbc.queryForObject("""
+            INSERT INTO core_schema.alert_broadcasts (sender_id, title, message, sms_body, severity, target_channel, area_id, valid_until,
+                total_recipients, total_sms_recipients, idempotency_key, run_id, unit_id, incident_phase)
+            VALUES (?, ?, ?, ?, CAST(? AS core_schema.risk_level), 'all', ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING broadcast_id
+            """, UUID.class,
+            senderId, title, message, smsBody, severity, areaId, validUntil, push.size(), sms.size(), idempotencyKey,
             run == null ? null : run.runId(), run == null ? null : run.unitId(),
-            incidentPhase == null ? "during_incident" : incidentPhase);
+            incidentPhase);
+        jdbc.batchUpdate("INSERT INTO core_schema.alert_deliveries (broadcast_id, user_id, fcm_token, channel, next_attempt_at) VALUES (?, ?, ?, 'app_push', now())",
+            push.stream().map(r -> new Object[]{id, r.userId(), r.fcmToken()}).toList());
+        jdbc.batchUpdate("INSERT INTO core_schema.alert_deliveries (broadcast_id, user_id, phone_number, channel, next_attempt_at) VALUES (?, ?, ?, 'sms', now())",
+            sms.stream().map(r -> new Object[]{id, r.userId(), r.phoneNumber()}).toList());
+        return id;
     }
 
-    public void insertDelivery(UUID broadcastId, Recipient to, boolean sent, String error) {
-        jdbc.update("""
-            INSERT INTO core_schema.alert_deliveries (broadcast_id, user_id, fcm_token, channel, status, error_message)
-            VALUES (?, ?, ?, 'app_push', CAST(? AS core_schema.alert_delivery_status), ?)
-            """, broadcastId, to.userId(), to.fcmToken(), sent ? "sent" : "failed", error);
+    /** Marks one due task as being sent and returns it. A revoked or expired broadcast gives no tasks; push goes before SMS. */
+    public Optional<Task> claimTask() {
+        return jdbc.query("""
+            WITH claimed AS (
+                UPDATE core_schema.alert_deliveries SET attempts = attempts + 1, next_attempt_at = NULL, sent_at = now()
+                WHERE delivery_id = (
+                    SELECT d.delivery_id FROM core_schema.alert_deliveries d
+                    JOIN core_schema.alert_broadcasts b ON b.broadcast_id = d.broadcast_id
+                    WHERE d.status = 'pending' AND d.next_attempt_at <= now() AND b.status = 'active' AND b.valid_until > now()
+                    ORDER BY d.channel, d.next_attempt_at
+                    LIMIT 1 FOR UPDATE OF d SKIP LOCKED)
+                RETURNING delivery_id, broadcast_id, channel, fcm_token, phone_number, attempts)
+            SELECT c.*, b.title, b.message, b.sms_body, b.severity::text AS severity, b.broadcast_time, b.valid_until, a.name AS area_name
+            FROM claimed c
+            JOIN core_schema.alert_broadcasts b ON b.broadcast_id = c.broadcast_id
+            LEFT JOIN gis_schema.monitoring_areas a ON a.area_id = b.area_id
+            """, (rs, i) -> new Task(rs.getObject("delivery_id", UUID.class), rs.getObject("broadcast_id", UUID.class),
+                rs.getString("channel"), rs.getString("fcm_token"), rs.getString("phone_number"), rs.getInt("attempts"),
+                rs.getString("title"), rs.getString("message"), rs.getString("sms_body"), rs.getString("severity"), rs.getString("area_name"),
+                rs.getObject("broadcast_time", OffsetDateTime.class).toInstant(),
+                rs.getObject("valid_until", OffsetDateTime.class).toInstant())).stream().findFirst();
     }
 
-    /** Story 4.39: insert an SMS delivery row. */
-    public void insertSmsDelivery(UUID broadcastId, SmsRecipient to, boolean sent, String error, String providerMessageId) {
-        jdbc.update("""
-            INSERT INTO core_schema.alert_deliveries (broadcast_id, user_id, phone_number, channel, status, error_message, provider_message_id)
-            VALUES (?, ?, ?, 'sms', CAST(? AS core_schema.alert_delivery_status), ?, ?)
-            """, broadcastId, to.userId(), to.phoneNumber(), sent ? "sent" : "failed", error, providerMessageId);
+    public boolean hasDueTask() {
+        return jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM core_schema.alert_deliveries WHERE status = 'pending' AND next_attempt_at <= now())", Boolean.class);
     }
 
-    /** Single query to update both push and SMS delivery counts. */
-    public void updateDeliveryCounts(UUID broadcastId, int pushSent, int pushFailed, int totalSms, int sentSms, int failedSms) {
+    public void retryLater(UUID deliveryId, int seconds, String error) {
         jdbc.update("""
-            UPDATE core_schema.alert_broadcasts
-            SET successful_deliveries = ?, failed_deliveries = ?,
-                total_sms_recipients = ?, successful_sms = ?, failed_sms = ?
-            WHERE broadcast_id = ?
-            """, pushSent, pushFailed, totalSms, sentSms, failedSms, broadcastId);
+            UPDATE core_schema.alert_deliveries SET next_attempt_at = now() + ? * INTERVAL '1 second', error_message = ?
+            WHERE delivery_id = ? AND status = 'pending'
+            """, seconds, error, deliveryId);
+    }
+
+    /** Adds the rows that "finished" ended to the counters of their broadcast, in the same statement: counts always equal the rows. */
+    private static final String COUNT_FINISHED = """
+        UPDATE core_schema.alert_broadcasts b
+        SET successful_deliveries = b.successful_deliveries + f.push_sent, failed_deliveries = b.failed_deliveries + f.push_failed,
+            successful_sms = b.successful_sms + f.sms_sent, failed_sms = b.failed_sms + f.sms_failed
+        FROM (SELECT broadcast_id, count(*) FILTER (WHERE channel = 'app_push' AND status = 'sent') AS push_sent,
+                     count(*) FILTER (WHERE channel = 'app_push' AND status = 'failed') AS push_failed,
+                     count(*) FILTER (WHERE channel = 'sms' AND status = 'sent') AS sms_sent,
+                     count(*) FILTER (WHERE channel = 'sms' AND status = 'failed') AS sms_failed
+              FROM finished GROUP BY broadcast_id) f
+        WHERE b.broadcast_id = f.broadcast_id
+        """;
+
+    /** Ends a task that is being sent. Does nothing when it was closed in the meantime. */
+    public void finish(UUID deliveryId, boolean sent, String error, String providerMessageId) {
+        jdbc.update("""
+            WITH finished AS (
+                UPDATE core_schema.alert_deliveries
+                SET status = CAST(? AS core_schema.alert_delivery_status), error_message = ?, provider_message_id = ?
+                WHERE delivery_id = ? AND status = 'pending'
+                RETURNING broadcast_id, channel, status)
+            """ + COUNT_FINISHED, sent ? "sent" : "failed", error, providerMessageId, deliveryId);
+    }
+
+    /**
+     * Fails the waiting tasks of revoked and expired broadcasts, and the tasks whose sender died: an attempt ends well
+     * within 5 minutes, and an unknown outcome is never sent again (nobody is alerted twice).
+     * @return number of broadcasts that changed
+     */
+    public int closeUnsendable() {
+        return jdbc.update("""
+            WITH finished AS (
+                UPDATE core_schema.alert_deliveries d SET status = 'failed', next_attempt_at = NULL, error_message = x.reason
+                FROM (SELECT t.delivery_id, CASE WHEN t.next_attempt_at IS NULL THEN 'Không rõ kết quả (dịch vụ dừng khi đang gửi)'
+                                                 WHEN b.status <> 'active' THEN 'Lệnh đã thu hồi'
+                                                 ELSE 'Lệnh đã hết hiệu lực' END AS reason
+                      FROM core_schema.alert_deliveries t
+                      JOIN core_schema.alert_broadcasts b ON b.broadcast_id = t.broadcast_id
+                      WHERE t.status = 'pending'
+                        AND (t.next_attempt_at IS NOT NULL AND (b.status <> 'active' OR b.valid_until <= now())
+                          OR t.next_attempt_at IS NULL AND t.attempts > 0 AND t.sent_at < now() - INTERVAL '5 minutes')
+                      FOR UPDATE OF t SKIP LOCKED) x
+                WHERE d.delivery_id = x.delivery_id
+                RETURNING d.broadcast_id, d.channel, d.status)
+            """ + COUNT_FINISHED);
     }
 
     /**
@@ -139,6 +206,7 @@ public class BroadcastRepository {
         return jdbc.query("""
             SELECT b.broadcast_id, b.broadcast_time, b.area_id, a.name AS area_name, b.severity::text AS severity, b.message,
                    u.full_name AS sender_name, b.run_id, b.total_recipients, b.successful_deliveries, b.failed_deliveries,
+                   b.total_sms_recipients, b.successful_sms, b.failed_sms,
                    CASE WHEN b.status = 'active' AND b.valid_until <= now() THEN 'expired' ELSE b.status END AS status,
                    b.valid_until, b.revoked_at
             FROM core_schema.alert_broadcasts b
@@ -153,7 +221,8 @@ public class BroadcastRepository {
                     rs.getObject("broadcast_time", OffsetDateTime.class).toInstant(), (Integer) rs.getObject("area_id"),
                     rs.getString("area_name"), rs.getString("severity"), rs.getString("message"), rs.getString("sender_name"),
                     rs.getString("run_id"), rs.getInt("total_recipients"), rs.getInt("successful_deliveries"),
-                    rs.getInt("failed_deliveries"), rs.getString("status"), until == null ? null : until.toInstant(),
+                    rs.getInt("failed_deliveries"), rs.getInt("total_sms_recipients"), rs.getInt("successful_sms"),
+                    rs.getInt("failed_sms"), rs.getString("status"), until == null ? null : until.toInstant(),
                     revoked == null ? null : revoked.toInstant());
             }, limit);
     }
@@ -183,7 +252,7 @@ public class BroadcastRepository {
     public List<DeliveryItem> deliveries(UUID broadcastId) {
         return jdbc.query("""
             SELECT d.delivery_id, d.user_id, COALESCE(u.full_name, 'Công dân') AS recipient_name,
-                   COALESCE(d.phone_number, u.phone_number) AS phone_number,
+                   COALESCE(d.phone_number, u.phone_number) AS phone_number, d.channel,
                    d.status::text AS status, d.error_message, d.sent_at
             FROM core_schema.alert_deliveries d
             LEFT JOIN core_schema.users u ON u.user_id = d.user_id
@@ -196,6 +265,7 @@ public class BroadcastRepository {
                     rs.getObject("user_id", UUID.class),
                     rs.getString("recipient_name"),
                     rs.getString("phone_number"),
+                    rs.getString("channel"),
                     rs.getString("status"),
                     rs.getString("error_message"),
                     sent == null ? null : sent.toInstant()

@@ -26,7 +26,7 @@ class DeviceTokenFlowApiTest extends FlowTestBase {
     }
 
     private void broadcast(Acct admin, int area) throws Exception {
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area)).andExpect(status().isOk());
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isOk());
     }
 
     @Test

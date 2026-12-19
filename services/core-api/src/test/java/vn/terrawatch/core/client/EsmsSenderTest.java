@@ -27,7 +27,7 @@ class EsmsSenderTest {
 
     @Test
     void successIsOnlyCodeResult100AndCarriesTheSmsId() throws Exception {
-        EsmsSender s = sender(true, "Brand");
+        EsmsSender s = sender(false, "Brand");
         FakeHttpClient http = ok(s);
 
         SmsSender.Result r = s.send("+84 912-345-678", "hello");
@@ -43,9 +43,16 @@ class EsmsSenderTest {
         assertThat(body.get("Phone").asText()).isEqualTo("0912345678");
         assertThat(body.get("Content").asText()).isEqualTo("hello");
         assertThat(body.get("Brandname").asText()).isEqualTo("Brand");
-        assertThat(body.get("Sandbox").asText()).isEqualTo("1");
+        assertThat(body.get("Sandbox").asText()).isEqualTo("0");
         assertThat(body.get("ApiKey").asText()).isEqualTo("key-123");
         assertThat(body.get("SecretKey").asText()).isEqualTo("secret-456");
+    }
+
+    @Test
+    void anAcceptedSandboxMessageIsNotSent() { // Story 4.46 AC9
+        EsmsSender s = sender(true, "Brand");
+        ok(s);
+        assertThat(s.send("0912345678", "x")).isEqualTo(SmsSender.Result.failed("eSMS chế độ thử (sandbox): không gửi tin thật"));
     }
 
     @Test
@@ -91,7 +98,7 @@ class EsmsSenderTest {
 
     @Test
     void numericCodeResult100IsAlsoSuccess() {
-        EsmsSender s = sender(true, "B");
+        EsmsSender s = sender(false, "B");
         FakeHttpClient.inject(s, r -> Reply.of(200, "{\"CodeResult\":100,\"SMSID\":\"n1\"}"));
         assertThat(s.send("0912345678", "x").ok()).isTrue();
     }
@@ -211,5 +218,20 @@ class EsmsSenderTest {
         EsmsSender s = sender(true, "B");
         FakeHttpClient.inject(s, r -> Reply.of(200, "{}"));
         assertThat(s.send("0912345678", "x").error()).containsIgnoringCase("CodeResult");
+    }
+
+    @Test
+    void onlyAMessageTheProviderSurelyDidNotTakeMayBeSentAgain() { // Story 4.48
+        EsmsSender s = sender(false, "B");
+        for (int status : new int[]{400, 401, 429, 500, 502, 503, 504}) {
+            FakeHttpClient.inject(s, r -> Reply.of(status, "<html></html>"));
+            assertThat(s.send("0912345678", "x").retryable()).as("status %s", status).isEqualTo(status == 429 || status == 503);
+        }
+        FakeHttpClient.inject(s, r -> { throw new ConnectException("Connection refused"); });
+        assertThat(s.send("0912345678", "x").retryable()).isTrue();
+        FakeHttpClient.inject(s, r -> { throw new java.net.http.HttpConnectTimeoutException("connect timed out"); });
+        assertThat(s.send("0912345678", "x").retryable()).isTrue();
+        FakeHttpClient.inject(s, r -> { throw new java.net.http.HttpTimeoutException("no answer"); });
+        assertThat(s.send("0912345678", "x").retryable()).as("unknown outcome").isFalse();
     }
 }

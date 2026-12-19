@@ -34,7 +34,7 @@ class BroadcastPairwiseApiTest extends FlowTestBase {
     private static final Map<String, String> SMS_PREFIX = Map.of(
         "pre_incident", "[TERRAWATCH-CANH BAO SOM]",
         "during_incident", "[TERRAWATCH-KHAN CAP]",
-        "post_incident", "[TERRAWATCH-BAO AN]");
+        "post_incident", "[TERRAWATCH-THONG BAO]");
 
     private UUID forecast(String kind) {
         String unit = "PWB_" + UUID.randomUUID().toString().substring(0, 8);
@@ -134,11 +134,8 @@ class BroadcastPairwiseApiTest extends FlowTestBase {
             assertThat(((Number) order.get("hours")).doubleValue()).isBetween(9.98, 10.02); // validity follows the forecast
         }
         // the response
-        assertThat(answer.get("sent").asInt()).isEqualTo(expectedPush);
-        assertThat(answer.get("failed").asInt()).isZero();
         assertThat(answer.get("sms_recipients").asInt()).isEqualTo(expectedSms);
-        assertThat(answer.get("sms_sent").asInt()).isEqualTo(expectedSms);
-        assertThat(answer.get("status").asText()).isEqualTo("DISPATCHED");
+        assertThat(answer.get("status").asText()).isEqualTo("QUEUED");
         assertThat(answer.get("channels").size()).isEqualTo(smsChannel ? 2 : 1);
         // the delivery rows and the senders: each channel only reaches the subscribers who chose it
         assertThat(count("SELECT count(*) FROM core_schema.alert_deliveries WHERE broadcast_id = CAST(? AS uuid) AND channel = 'app_push'", order.get("id")))
@@ -151,9 +148,11 @@ class BroadcastPairwiseApiTest extends FlowTestBase {
             assertThat(m.body()).isEqualTo(message);
             assertThat(m.data()).containsEntry("severity", level).containsEntry("type", "EMERGENCY_ALERT");
         });
+        // Story 4.46: no emergency wording at low or medium risk
+        String prefix = phase.equals("during_incident") && (level.equals("low") || level.equals("medium")) ? "[TERRAWATCH-CANH BAO]" : SMS_PREFIX.get(phase);
         ArgumentCaptor<String> texts = ArgumentCaptor.forClass(String.class);
         verify(sms, times(expectedSms)).send(anyString(), texts.capture());
-        texts.getAllValues().forEach(t -> assertThat(t).startsWith(SMS_PREFIX.get(phase)).hasSizeLessThanOrEqualTo(160));
+        texts.getAllValues().forEach(t -> assertThat(t).startsWith(prefix).hasSizeLessThanOrEqualTo(160));
         if (expectedSms == 0) verifyNoInteractions(sms);
         if (expectedPush == 0) verifyNoInteractions(fcm);
     }

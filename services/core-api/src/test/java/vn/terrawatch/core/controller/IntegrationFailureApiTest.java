@@ -134,12 +134,10 @@ class IntegrationFailureApiTest extends FlowTestBase {
         when(fcm.send(eq("if-dead"), any())).thenReturn(FcmSender.Result.unregisteredToken("FCM 404: UNREGISTERED"));
         when(fcm.send(eq("if-nomsg"), any())).thenReturn(FcmSender.Result.failed(null)); // a failure that carries no text
 
-        JsonNode answer = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        JsonNode answer = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk()));
 
-        assertThat(answer.get("status").asText()).isEqualTo("PARTIAL");
-        assertThat(answer.get("sent").asInt()).isEqualTo(1);
-        assertThat(answer.get("failed").asInt()).isEqualTo(3);
+        assertThat(answer.get("status").asText()).isEqualTo("QUEUED");
         String id = answer.get("broadcast_id").asText();
         assertThat(jdbc.queryForMap("SELECT successful_deliveries, failed_deliveries, total_recipients FROM core_schema.alert_broadcasts WHERE broadcast_id = CAST(? AS uuid)", id))
             .containsEntry("successful_deliveries", 1).containsEntry("failed_deliveries", 3).containsEntry("total_recipients", 4);
@@ -223,27 +221,23 @@ class IntegrationFailureApiTest extends FlowTestBase {
         when(sms.send(eq("0922222222"), anyString())).thenReturn(vn.terrawatch.core.client.SmsSender.Result.failed("eSMS 124: sai brandname"));
         when(sms.send(eq("0933333333"), anyString())).thenReturn(vn.terrawatch.core.client.SmsSender.Result.failed(null));
 
-        JsonNode first = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area)).andExpect(status().isOk()));
+        JsonNode first = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isOk()));
 
         // the push channel is unaffected by the SMS provider; the SMS counts are per number
-        assertThat(first.get("status").asText()).isEqualTo("DISPATCHED");
-        assertThat(first.get("sent").asInt()).isEqualTo(3);
         assertThat(first.get("sms_recipients").asInt()).isEqualTo(3);
-        assertThat(first.get("sms_sent").asInt()).isEqualTo(1);
-        assertThat(first.get("sms_failed").asInt()).isEqualTo(2);
+        assertThat(counts(first)).isEqualTo("push 3/0 sms 1/2");
         String id = first.get("broadcast_id").asText();
         assertThat(jdbc.queryForList("SELECT phone_number || ':' || status::text || ':' || COALESCE(error_message, '-') || ':' || (provider_message_id IS NOT NULL) FROM core_schema.alert_deliveries WHERE channel = 'sms' AND broadcast_id = CAST(? AS uuid) ORDER BY phone_number", String.class, id))
             .containsExactly("0911111111:sent:-:true", "0922222222:failed:eSMS 124: sai brandname:false", "0933333333:failed:-:false");
         assertThat(jdbc.queryForMap("SELECT total_sms_recipients, successful_sms, failed_sms FROM core_schema.alert_broadcasts WHERE broadcast_id = CAST(? AS uuid)", id))
             .containsEntry("total_sms_recipients", 3).containsEntry("successful_sms", 1).containsEntry("failed_sms", 2);
-        // a failed SMS is not retried inside the order
+        // a number the provider refused is not tried again
         verify(sms, times(1)).send(eq("0922222222"), anyString());
 
         // IF-BRD-012: the provider recovers, the next order reaches every number, nothing restarted
         org.mockito.Mockito.reset(sms);
         when(sms.send(anyString(), anyString())).thenReturn(vn.terrawatch.core.client.SmsSender.Result.sent("SID-OK"));
-        JsonNode second = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area, "eventId", "IF-SMS-BACK")).andExpect(status().isOk()));
-        assertThat(second.get("sms_sent").asInt()).isEqualTo(3);
-        assertThat(second.get("sms_failed").asInt()).isZero();
+        JsonNode second = read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area, "eventId", "IF-SMS-BACK")).andExpect(status().isOk()));
+        assertThat(counts(second)).isEqualTo("push 3/0 sms 3/0");
     }
 }

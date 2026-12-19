@@ -6,8 +6,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import vn.terrawatch.core.client.FcmSender;
-import vn.terrawatch.core.client.SmsSender;
 import vn.terrawatch.core.client.TwilioSmsSender;
 import vn.terrawatch.core.dto.AlertBroadcastResponse;
 import vn.terrawatch.core.dto.BroadcastAlertRequest;
@@ -17,10 +15,8 @@ import vn.terrawatch.core.repository.BroadcastRepository;
 import vn.terrawatch.core.repository.BroadcastRepository.Area;
 import vn.terrawatch.core.repository.BroadcastRepository.Recipient;
 import vn.terrawatch.core.repository.BroadcastRepository.SmsRecipient;
-import vn.terrawatch.core.repository.DeviceTokenRepository;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,31 +29,26 @@ import java.util.UUID;
 public class NotificationService {
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
     private static final Set<String> RISK_LEVELS = Set.of("low", "medium", "high", "extreme");
+    private static final String CAUTION_MESSAGE = "Có nguy cơ sạt lở đất. Tránh sườn dốc, khe suối và theo dõi chỉ dẫn của địa phương.";
+    private static final Map<String, String> RISK_VI = Map.of("low", "THẤP", "medium", "TRUNG BÌNH", "high", "CAO", "extreme", "CỰC NGUY HIỂM");
     private static final Set<String> PHASES = Set.of("pre_incident", "during_incident", "post_incident");
     private static final long VALID_HOURS = 24;
     private static final String DEFAULT_MESSAGE = "Phát hiện nguy cơ sạt lở đồi núi nghiêm trọng. Vui lòng di tản ngay!";
 
     private final BroadcastRepository broadcasts;
-    private final DeviceTokenRepository devices;
-    private final FcmSender fcm;
-    private final SmsSender sms;
+    private final BroadcastDispatcher dispatcher;
     private final String hotline;
 
-    public NotificationService(BroadcastRepository broadcasts, DeviceTokenRepository devices,
-                               FcmSender fcm, SmsSender sms,
+    public NotificationService(BroadcastRepository broadcasts, BroadcastDispatcher dispatcher,
                                @Value("${sms.hotline:112}") String hotline) {
         this.broadcasts = broadcasts;
-        this.devices = devices;
-        this.fcm = fcm;
-        this.sms = sms;
+        this.dispatcher = dispatcher;
         this.hotline = hotline;
     }
 
     public Map<String, Object> broadcastAlert(BroadcastAlertRequest req, UUID senderId) {
-        String level = req.riskLevel() == null ? "" : req.riskLevel().toLowerCase(Locale.ROOT);
-        if (!RISK_LEVELS.contains(level)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid riskLevel");
-        String phase = req.incidentPhase() == null || req.incidentPhase().isBlank() ? "during_incident" : req.incidentPhase();
-        if (!PHASES.contains(phase)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid incidentPhase");
+        String level = validLevel(req.riskLevel());
+        String phase = validPhase(req.incidentPhase());
 
         BroadcastRepository.RunRef run = null;
         if (req.runId() != null && !req.runId().isBlank()) {
@@ -92,67 +83,31 @@ public class NotificationService {
             return result;
         }
 
-        String title = "CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (" + level.toUpperCase(Locale.ROOT) + ")";
-        String body = req.message() != null && !req.message().isBlank() ? req.message() : DEFAULT_MESSAGE;
+        // same rule as the SMS: an emergency only at high or extreme risk, while it is happening
+        boolean urgent = phase.equals("during_incident") && (level.equals("high") || level.equals("extreme"));
+        String title = "CẢNH BÁO SẠT LỞ ĐẤT " + (urgent ? "KHẨN CẤP " : "") + "(MỨC " + RISK_VI.get(level) + ")";
+        String body = req.message() != null && !req.message().isBlank() ? req.message() : urgent ? DEFAULT_MESSAGE : CAUTION_MESSAGE;
         OffsetDateTime validUntil = run != null ? run.validUntil() : OffsetDateTime.now().plusHours(VALID_HOURS);
         String idempotencyKey = req.eventId() != null && !req.eventId().isBlank() ? req.eventId().trim() : null;
-        BroadcastRepository.Stored stored;
+        String smsBody = TwilioSmsSender.smsBody(phase, area.name(), level, hotline);
+        UUID broadcastId;
         try {
-            stored = broadcasts.insert(senderId, title, body, level, area.id(), validUntil,
-                    pushRecipients.size(), idempotencyKey, run, phase);
+            broadcastId = broadcasts.store(senderId, title, body, smsBody, level, area.id(), validUntil, idempotencyKey, run, phase,
+                    pushRecipients, smsRecipients);
         } catch (org.springframework.dao.DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Duplicate alert broadcast: event_id already processed");
         }
+        // Story 4.48: sent in the background; the counts are read from the history
+        boolean queued = !pushRecipients.isEmpty() || !smsRecipients.isEmpty(); // otherwise web/app inbox only: the stored order is the delivery
+        if (queued) dispatcher.start();
 
-        // ── FCM push delivery ───────────────────────────────────────────
-        Map<String, String> data = new LinkedHashMap<>();
-        data.put("type", "EMERGENCY_ALERT");
-        data.put("broadcastId", stored.broadcastId().toString());
-        data.put("title", title);
-        data.put("message", body);
-        data.put("severity", level);
-        data.put("areaName", area.name());
-        data.put("issuedAt", stored.issuedAt().toString());
-        data.put("validUntil", validUntil.toInstant().toString());
-
-        int pushSent = 0;
-        List<String> pushErrors = new ArrayList<>();
-        for (Recipient to : pushRecipients) {
-            FcmSender.Result outcome = fcm.send(to.fcmToken(), new FcmSender.Message(title, body, data));
-            broadcasts.insertDelivery(stored.broadcastId(), to, outcome.ok(), outcome.error());
-            if (outcome.ok()) pushSent++;
-            else pushErrors.add(outcome.error());
-            if (outcome.unregistered()) devices.forget(to.fcmToken());
-        }
-
-        // ── SMS delivery ────────────────────────────────────────────────
-        String smsBody = TwilioSmsSender.smsBody(phase, area.name(), level, hotline);
-        int smsSent = 0;
-        List<String> smsErrors = new ArrayList<>();
-        for (SmsRecipient to : smsRecipients) {
-            SmsSender.Result outcome = sms.send(to.phoneNumber(), smsBody);
-            broadcasts.insertSmsDelivery(stored.broadcastId(), to, outcome.ok(), outcome.error(), outcome.providerMessageId());
-            if (outcome.ok()) smsSent++;
-            else smsErrors.add(outcome.error());
-        }
-        broadcasts.updateDeliveryCounts(stored.broadcastId(), pushSent, pushRecipients.size() - pushSent,
-                smsRecipients.size(), smsSent, smsRecipients.size() - smsSent);
-
-        // ── Response ────────────────────────────────────────────────────
         result.put("channels", smsRecipients.isEmpty() ? List.of("FCM_PUSH") : List.of("FCM_PUSH", "SMS"));
-        result.put("broadcast_id", stored.broadcastId().toString());
+        result.put("broadcast_id", broadcastId.toString());
         result.put("recipients_estimated", pushRecipients.size());
         result.put("devices", pushRecipients.size());
-        result.put("sent", pushSent);
-        result.put("failed", pushRecipients.size() - pushSent);
-        if (!pushErrors.isEmpty()) result.put("first_error", pushErrors.get(0));
         result.put("app_subscribers", appSubscribers);
         result.put("sms_recipients", smsRecipients.size());
-        result.put("sms_sent", smsSent);
-        result.put("sms_failed", smsRecipients.size() - smsSent);
-        if (!smsErrors.isEmpty()) result.put("sms_first_error", smsErrors.get(0));
-        String pushStatus = pushSent == 0 && !pushRecipients.isEmpty() ? "FAILED" : pushSent == pushRecipients.size() ? "DISPATCHED" : "PARTIAL";
-        result.put("status", pushStatus);
+        result.put("status", queued ? "QUEUED" : "DISPATCHED");
         result.put("payload", Map.of("title", title, "body", body, "sms_body", smsBody));
         return result;
     }
@@ -165,15 +120,29 @@ public class NotificationService {
         return broadcasts.history(Math.max(1, Math.min(limit, 500)));
     }
 
-    /** Who a broadcast to this area would reach now; uses the same recipient rule as {@link #broadcastAlert}. */
-    public BroadcastPreview preview(int areaId) {
+    /** Who a broadcast to this area would reach now and, given risk and phase, the exact SMS; same rules as {@link #broadcastAlert}. */
+    public BroadcastPreview preview(int areaId, String riskLevel, String incidentPhase) {
         Area area = activeArea(areaId);
+        String smsText = riskLevel == null && incidentPhase == null ? null
+            : TwilioSmsSender.smsBody(validPhase(incidentPhase), area.name(), validLevel(riskLevel), hotline);
         int[] audience = broadcasts.audience(List.of(areaId));
-        return new BroadcastPreview(area.id(), area.name(), audience[0], audience[1], audience[2]);
+        return new BroadcastPreview(area.id(), area.name(), audience[0], audience[1], audience[2], smsText);
+    }
+
+    private static String validLevel(String riskLevel) {
+        String level = riskLevel == null ? "" : riskLevel.toLowerCase(Locale.ROOT);
+        if (!RISK_LEVELS.contains(level)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid riskLevel");
+        return level;
+    }
+
+    private static String validPhase(String phase) {
+        if (phase == null || !PHASES.contains(phase)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid incidentPhase");
+        return phase;
     }
 
     public void revoke(UUID broadcastId) {
         if (!broadcasts.revoke(broadcastId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No active broadcast with that id");
+        broadcasts.closeUnsendable(); // Story 4.48: what still waits is not sent any more
     }
 
     public List<BroadcastRepository.DeliveryItem> deliveries(UUID broadcastId) {

@@ -5,7 +5,7 @@ import { mockBackend, forecastItem } from './helpers.js';
 // the admin can broadcast to them although no phone is registered, and the citizen's page pops the alert up.
 
 const ALERT = (id, extra = {}) => ({
-  broadcastId: id, title: 'CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (HIGH)', message: 'Sơ tán ngay khỏi khu vực Ô 002.', severity: 'high',
+  broadcastId: id, title: 'CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (MỨC CAO)', message: 'Sơ tán ngay khỏi khu vực Ô 002.', severity: 'high',
   areaName: 'Vùng trọng điểm 2: Sa Pa & Bát Xát (Lào Cai)', issuedAt: new Date().toISOString(),
   validUntil: new Date(Date.now() + 6 * 3600e3).toISOString(), status: 'active', expired: false, ...extra
 });
@@ -27,12 +27,13 @@ test('admin can broadcast to an area whose followers have no phone: they see it 
   await mockBackend(page, 'admin', ({ path }) => {
     if (path === '/forecasts/review-queue') return [forecastItem('run-1', 'Ô Web E2E', 'high', { reviewStatus: 'approved' })];
     if (path === '/monitoring-areas') return [{ area_id: 1, name: 'Khu E2E Yên Bái', is_active: true, geometry_geojson: null }];
-    if (path === '/notifications/broadcast/preview') return { subscribers: 1, devices: 0, smsSubscribers: 0 };
+    if (path === '/notifications/broadcast/preview') return { subscribers: 1, devices: 0, smsSubscribers: 0, smsText: '[TERRAWATCH-TEST]' };
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Phát cảnh báo' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('Khu vực phát cảnh báo')).toHaveValue('1');
+  await dialog.getByLabel('Giai đoạn').selectOption('during_incident');
   await dialog.getByRole('button', { name: /Tiếp Tục Xác Nhận Phát Lệnh/ }).click();
   await expect(dialog).toContainText('Sẽ hiện trên trang web/app của 1 người đã đăng ký');
   await dialog.getByPlaceholder('XAC NHAN').fill('XAC NHAN');
@@ -44,7 +45,7 @@ test('citizen: an active alert pops up once; "Tôi đã biết" closes it for go
     if (path === '/alerts/broadcasts') return [ALERT('b-live'), ALERT('b-old', { status: 'revoked' }), ALERT('b-exp', { expired: true })];
   });
   await page.goto('/');
-  const popup = page.getByRole('alertdialog', { name: 'CẢNH BÁO SẠT LỞ KHẨN CẤP' });
+  const popup = page.getByRole('alertdialog', { name: 'CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (MỨC CAO)' });
   await expect(popup).toContainText('Sơ tán ngay khỏi khu vực Ô 002.');
   await expect(popup).toContainText('Vùng trọng điểm 2: Sa Pa & Bát Xát (Lào Cai)');
   await expect(popup.getByRole('link', { name: /Gọi 112/ })).toHaveAttribute('href', 'tel:112');

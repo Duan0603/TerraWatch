@@ -29,7 +29,7 @@ class BroadcastLifecycleApiTest extends FlowTestBase {
     private static final String BROADCAST = "/api/v1/notifications/broadcast";
 
     private String sendTo(Acct admin, int area) throws Exception {
-        return read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area)).andExpect(status().isOk()))
+        return read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isOk()))
             .get("broadcast_id").asText();
     }
 
@@ -128,7 +128,7 @@ class BroadcastLifecycleApiTest extends FlowTestBase {
     }
 
     private String sendToWithEvent(Acct admin, int area, String eventId) throws Exception {
-        return read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area, "eventId", eventId))
+        return read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area, "eventId", eventId))
             .andExpect(status().isOk())).get("broadcast_id").asText();
     }
 
@@ -142,10 +142,10 @@ class BroadcastLifecycleApiTest extends FlowTestBase {
         int area = seedArea();
         subscribe(citizen, area, "tok-temp", false);
 
-        JsonNode result = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area)).andExpect(status().isOk()));
+        JsonNode result = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isOk()));
 
-        assertThat(result.get("status").asText()).isEqualTo("FAILED");
-        assertThat(result.get("first_error").asText()).isEqualTo("FCM 503: UNAVAILABLE");
+        assertThat(result.get("status").asText()).isEqualTo("QUEUED");
+        assertThat(counts(result)).isEqualTo("push 0/1 sms 0/0");
         Map<String, Object> delivery = jdbc.queryForMap("SELECT status::text AS status, error_message, channel FROM core_schema.alert_deliveries WHERE fcm_token = 'tok-temp'");
         assertThat(delivery).containsEntry("status", "failed").containsEntry("error_message", "FCM 503: UNAVAILABLE").containsEntry("channel", "app_push");
         // unlike an unregistered token, a temporary failure keeps the token for the next order

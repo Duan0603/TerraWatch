@@ -53,4 +53,19 @@ class SmsGateSenderTest {
         assertThat(http.sent).isEmpty();
         assertThat(http2.sent).isEmpty();
     }
+
+    @Test
+    void onlyAMessageTheProviderSurelyDidNotTakeMayBeSentAgain() { // Story 4.48
+        SmsGateSender s = new SmsGateSender("u", "p", json);
+        for (int status : new int[]{400, 401, 429, 500, 502, 503, 504}) {
+            FakeHttpClient.inject(s, r -> Reply.of(status, "<html></html>"));
+            assertThat(s.send("0912345678", "x").retryable()).as("status %s", status).isEqualTo(status == 429 || status == 503);
+        }
+        FakeHttpClient.inject(s, r -> { throw new ConnectException("Connection refused"); });
+        assertThat(s.send("0912345678", "x").retryable()).isTrue();
+        FakeHttpClient.inject(s, r -> { throw new java.net.http.HttpConnectTimeoutException("connect timed out"); });
+        assertThat(s.send("0912345678", "x").retryable()).isTrue();
+        FakeHttpClient.inject(s, r -> { throw new java.net.http.HttpTimeoutException("no answer"); });
+        assertThat(s.send("0912345678", "x").retryable()).as("unknown outcome").isFalse();
+    }
 }

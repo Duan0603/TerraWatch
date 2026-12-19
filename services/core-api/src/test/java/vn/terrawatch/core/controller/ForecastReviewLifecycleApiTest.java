@@ -192,7 +192,7 @@ class ForecastReviewLifecycleApiTest extends FlowTestBase {
         long broadcastsBefore = count("SELECT count(*) FROM core_schema.alert_broadcasts");
 
         call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin,
-            Map.of("riskLevel", "high", "areaId", seedArea(), "runId", run.toString()))
+            Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", seedArea(), "runId", run.toString()))
             .andExpect(status().isConflict());
 
         assertThat(count("SELECT count(*) FROM core_schema.alert_broadcasts")).isEqualTo(broadcastsBefore);
