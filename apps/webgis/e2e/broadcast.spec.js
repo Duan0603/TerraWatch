@@ -137,7 +137,8 @@ test('the result screen says "sending" until every message has a result, then sh
       return { broadcast_id: 'b-partial-1', timestamp: new Date().toISOString(), recipients_estimated: 5, sms_recipients: 2, status: 'QUEUED' };
     }
     if (path === '/notifications/broadcasts' && query.limit === '20') {
-      return [{ broadcastId: 'b-partial-1', status: 'active', recipients: 5, smsRecipients: 2, ...(rows.length > 1 ? rows.shift() : rows[0]) }];
+      // revoked while messages are in flight: still not finished
+      return [{ broadcastId: 'b-partial-1', status: 'revoked', recipients: 5, smsRecipients: 2, ...(rows.length > 1 ? rows.shift() : rows[0]) }];
     }
     if (path === '/notifications/broadcast/b-partial-1/deliveries') return [
       { channel: 'app_push', status: 'sent', errorMessage: null }, { channel: 'sms', status: 'failed', errorMessage: 'eSMS 103' }];

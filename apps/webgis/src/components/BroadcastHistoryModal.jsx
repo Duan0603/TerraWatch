@@ -40,9 +40,8 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
       setLoadError(null);
       const data = await broadcastApi.getBroadcastHistory();
       setHistory(data);
-      if (data.length > 0 && !selectedEntry) {
-        setSelectedEntry(data[0]);
-      }
+      // lệnh đang chọn cũng phải lấy số mới: tin được gửi ở nền (Story 4.48)
+      setSelectedEntry(prev => data.find(b => b.broadcastId === prev?.broadcastId) ?? data[0] ?? null);
     } catch (err) {
       setHistory([]);
       setLoadError(err.message);
@@ -65,7 +64,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
     } else {
       setDeliveries([]);
     }
-  }, [selectedEntry?.broadcastId]);
+  }, [selectedEntry]);
 
   const fetchDeliveries = async (broadcastId) => {
     try {
@@ -86,9 +85,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
       setRevoking(true);
       setRevokeError(null);
       await broadcastApi.revokeBroadcast(selectedEntry.broadcastId);
-      setSelectedEntry(prev => prev ? { ...prev, status: 'ĐÃ THU HỒI' } : null);
-      setHistory(prev => prev.map(item => item.id === selectedEntry.id ? { ...item, status: 'ĐÃ THU HỒI' } : item));
-      setConfirmRevoke(false);
+      await fetchHistory();
     } catch (err) {
       setRevokeError(err.message || 'Không thể thu hồi lệnh cảnh báo');
     } finally {

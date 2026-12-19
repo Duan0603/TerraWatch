@@ -6,7 +6,7 @@ const total = (b) => b.recipients + (b.smsRecipients || 0);
 const sent = (b) => b.sent + (b.smsSent || 0);
 const failed = (b) => b.failed + (b.smsFailed || 0);
 // Story 4.48: còn tin đang chờ gửi. Lệnh hết hiệu lực thì không còn gửi nữa.
-export const isSending = (b) => b.status === 'active' && sent(b) + failed(b) < total(b);
+const isSending = (b) => b.status === 'active' && sent(b) + failed(b) < total(b);
 const deliveryStatus = (b) => {
   if (b.status === 'revoked') return 'ĐÃ THU HỒI';
   if (isSending(b)) return 'ĐANG GỬI';

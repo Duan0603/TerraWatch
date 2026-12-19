@@ -44,7 +44,6 @@ export interface BroadcastModalProps {
   onClose: () => void;
   event?: GeoEvent | null;
   allEvents?: GeoEvent[];
-  onBroadcastSuccess?: (result: any) => void;
 }
 
 export interface MapErrorBoundaryProps {

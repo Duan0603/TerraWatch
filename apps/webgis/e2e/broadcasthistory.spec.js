@@ -152,7 +152,8 @@ test('a server error shows the generic load message with the cause', async ({ pa
 });
 
 test('revoke needs a confirmation; Hủy sends nothing, confirming posts to /revoke and marks the row revoked', async ({ page }) => {
-  const calls = await openHistory(page);
+  const history = structuredClone(ROWS);
+  const calls = await openHistory(page, { history, revoke: () => { history[0].status = 'revoked'; return {}; } });
   await page.getByRole('button', { name: 'Thu Hồi Lệnh' }).click();
   await expect(page.getByText('Xác nhận thu hồi?')).toBeVisible();
   await page.getByRole('button', { name: 'Hủy', exact: true }).click();
@@ -169,6 +170,21 @@ test('revoke needs a confirmation; Hủy sends nothing, confirming posts to /rev
   // the other rows are untouched
   await entry(page, 'BC-bbbbbbbb').click();
   await expect(page.getByRole('button', { name: 'Thu Hồi Lệnh' })).toBeVisible();
+});
+
+test('an order that was being sent shows its result after a refresh, also in the open detail and its recipients', async ({ page }) => {
+  const history = [{ ...ROWS[0], sent: 3 }];
+  const deliveries = { [ID_A]: [{ deliveryId: 'd1', recipientName: 'Nguyễn Văn Dũng', phoneNumber: null, status: 'pending' }] };
+  await openHistory(page, { history, deliveries });
+  await expect(page.getByText('ĐANG GỬI', { exact: true })).toBeVisible();
+  await expect(page.getByText('Đang gửi', { exact: true })).toBeVisible();
+
+  history[0].sent = 5;
+  deliveries[ID_A][0].status = 'sent';
+  await page.getByTitle('Làm mới danh sách').click();
+  await expect(page.getByText('ĐÃ GỬI', { exact: true })).toBeVisible();
+  await expect(page.getByText('Thành công', { exact: true })).toBeVisible();
+  await expect(page.getByText('ĐANG GỬI', { exact: true })).toHaveCount(0);
 });
 
 test('a failed revoke shows the server reason and keeps the broadcast revocable', async ({ page }) => {

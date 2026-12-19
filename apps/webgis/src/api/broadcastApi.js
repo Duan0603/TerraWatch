@@ -1,5 +1,5 @@
 import axiosClient from './axiosClient';
-import { isSending, toHistoryEntry } from './broadcastHistory.js';
+import { toHistoryEntry } from './broadcastHistory.js';
 
 const ERROR_BY_STATUS = {
   400: 'Dữ liệu lệnh phát không hợp lệ.',
@@ -76,7 +76,7 @@ export const broadcastApi = {
   async getBroadcastResult(id) {
     const row = (await axiosClient.get('/notifications/broadcasts', { params: { limit: 20 } })).find(b => b.broadcastId === id);
     const { sent, failed, smsSent, smsFailed } = row;
-    const pending = isSending(row);
+    const pending = sent + failed < row.recipients || smsSent + smsFailed < row.smsRecipients; // không xét status: lệnh vừa thu hồi vẫn có thể còn tin đang gửi
     if (pending || failed + smsFailed === 0) return { pending, sent, failed, smsSent, smsFailed };
     const errors = (await this.getDeliveries(id)).filter(d => d.status === 'failed');
     const reason = (channel) => errors.find(d => d.channel === channel)?.errorMessage;

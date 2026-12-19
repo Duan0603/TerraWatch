@@ -58,7 +58,6 @@ const orderIds = new Map();
  * @property {function} onClose - Callback đóng modal
  * @property {Object|null} [event] - Sự cố trọng tâm cần phát thông báo
  * @property {Object[]} [allEvents] - Danh sách tất cả sự cố hiện hành
- * @property {function} [onBroadcastSuccess] - Callback khi phát lệnh thành công
  */
 
 /**
@@ -69,8 +68,7 @@ export default function BroadcastModal({
   isOpen, 
   onClose, 
   event, 
-  allEvents = [], 
-  onBroadcastSuccess 
+  allEvents = []
 }) {
   if (!isOpen) return null;
 
@@ -197,10 +195,6 @@ export default function BroadcastModal({
       });
       setSendResult({ ...result, orderKey });
       setStep(4);
-
-      if (onBroadcastSuccess) {
-        onBroadcastSuccess(result);
-      }
     } catch (err) {
       setSendError(`Lỗi khi phát lệnh cảnh báo: ${err.message}`);
       setStep(2);
