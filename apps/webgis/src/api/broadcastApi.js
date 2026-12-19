@@ -1,5 +1,5 @@
 import axiosClient from './axiosClient';
-import { toHistoryEntry } from './broadcastHistory.js';
+import { isSending, toHistoryEntry } from './broadcastHistory.js';
 
 const ERROR_BY_STATUS = {
   400: 'Dữ liệu lệnh phát không hợp lệ.',
@@ -41,9 +41,9 @@ export const broadcastApi = {
     return list.filter(a => a.is_active).map(a => ({ id: a.area_id, name: a.name }));
   },
 
-  // POST /notifications/broadcast (admin-only). Backend gửi FCM và SMS.
+  // POST /notifications/broadcast (admin-only). Backend lưu lệnh, trả lời ngay, rồi gửi FCM và SMS ở nền.
   // requestId là idempotency key: gửi lại cùng mã sẽ bị backend chặn trùng (409), không phát hai lần.
-  async sendBroadcast({ requestId, areaId, areaName, runId, message, riskLevel, incidentPhase, issuedBy }) {
+  async sendBroadcast({ requestId, areaId, runId, message, riskLevel, incidentPhase }) {
     let res;
     try {
       res = await axiosClient.post('/core/notifications/broadcast', {
@@ -67,32 +67,20 @@ export const broadcastApi = {
       throw new Error('Chưa có thuê bao nào đăng ký nhận cảnh báo ở khu vực này. Không có tin nào được gửi.');
     }
 
-    const entry = toHistoryEntry({
-      broadcastId: res.broadcast_id,
-      sentAt: res.timestamp,
-      areaId,
-      areaName,
-      runId,
-      recipients: res.recipients_estimated,
-      sent: res.sent,
-      failed: res.failed,
-      smsRecipients: res.sms_recipients,
-      smsSent: res.sms_sent,
-      status: 'active',
-      message,
-      senderName: issuedBy,
-      severity: riskLevel
-    });
+    // QUEUED: máy chủ đã lưu lệnh và gửi ở nền; số gửi được / lỗi đọc bằng getBroadcastResult (Story 4.48).
+    return { id: res.broadcast_id, pending: res.status === 'QUEUED', total: res.recipients_estimated, sent: 0, failed: 0,
+      appSubscribers: res.app_subscribers || 0, smsRecipients: res.sms_recipients || 0, smsSent: 0, smsFailed: 0 };
+  },
 
-    // push all failed, no SMS went out and nobody follows the area in the web/app inbox either
-    if (res.status === 'FAILED' && !(res.sms_sent > 0) && !(res.app_subscribers > 0)) {
-      // Không thiết bị nào nhận được: backend đã dùng mã chống trùng này, nên gửi lại phải dùng mã mới.
-      throw Object.assign(
-        new Error(`Gửi thất bại toàn bộ: ${res.recipients_estimated} thiết bị, ${res.sms_recipients || 0} SMS (${res.first_error || res.sms_first_error || 'không rõ lý do'}).`),
-        { retryWithNewKey: true });
-    }
-    return { broadcastId: entry.id, data: entry, sent: res.sent, failed: res.failed, total: res.recipients_estimated, status: res.status,
-      appSubscribers: res.app_subscribers || 0, smsRecipients: res.sms_recipients || 0, smsSent: res.sms_sent || 0, smsFailed: res.sms_failed || 0, smsError: res.sms_first_error || null };
+  // Kết quả hiện tại của một lệnh vừa phát; khi có tin lỗi và đã gửi xong thì kèm lý do của từng kênh.
+  async getBroadcastResult(id) {
+    const row = (await axiosClient.get('/notifications/broadcasts', { params: { limit: 20 } })).find(b => b.broadcastId === id);
+    const { sent, failed, smsSent, smsFailed } = row;
+    const pending = isSending(row);
+    if (pending || failed + smsFailed === 0) return { pending, sent, failed, smsSent, smsFailed };
+    const errors = (await this.getDeliveries(id)).filter(d => d.status === 'failed');
+    const reason = (channel) => errors.find(d => d.channel === channel)?.errorMessage;
+    return { pending, sent, failed, smsSent, smsFailed, pushError: reason('app_push'), smsError: reason('sms') };
   },
 
   // GET /notifications/broadcast/{id}/deliveries - Chi tiết từng người nhận và trạng thái chuyển phát

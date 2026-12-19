@@ -62,7 +62,7 @@ test('the basis list offers only approved, unexpired forecasts; picking one fill
     ];
     if (path === '/notifications/broadcast/preview') return preview(query);
     if (method === 'POST' && path === '/core/notifications/broadcast') {
-      return { broadcast_id: 'b-1', timestamp: new Date().toISOString(), recipients_estimated: 5, sent: 5, failed: 0, status: 'SENT' };
+      return { broadcast_id: 'b-1', timestamp: new Date().toISOString(), recipients_estimated: 5, status: 'QUEUED' };
     }
   });
 
@@ -128,26 +128,41 @@ test('a lost answer is reported as unknown; the same order keeps its id after re
   expect(b).not.toBe(a);
 });
 
-test('the result screen shows the SMS counts and no green heading for a partial result', async ({ page }) => {
-  await mockBackend(page, 'admin', ({ method, path, query }) => {
+test('the result screen says "sending" until every message has a result, then shows the final counts and the SMS error', async ({ page }) => {
+  let rows = [{ sent: 2, failed: 0, smsSent: 0, smsFailed: 0 }, { sent: 5, failed: 0, smsSent: 0, smsFailed: 2 }];
+  const calls = await mockBackend(page, 'admin', ({ method, path, query }) => {
     if (path === '/monitoring-areas') return [{ area_id: 1, name: 'Khu E2E Yên Bái', is_active: true, geometry_geojson: null }];
     if (path === '/notifications/broadcast/preview') return preview(query);
     if (method === 'POST' && path === '/core/notifications/broadcast') {
-      return { broadcast_id: 'b-partial', timestamp: new Date().toISOString(), recipients_estimated: 5, sent: 5, failed: 0,
-        sms_recipients: 2, sms_sent: 0, sms_failed: 2, sms_first_error: 'eSMS 103', status: 'PARTIAL' };
+      return { broadcast_id: 'b-partial-1', timestamp: new Date().toISOString(), recipients_estimated: 5, sms_recipients: 2, status: 'QUEUED' };
     }
+    if (path === '/notifications/broadcasts' && query.limit === '20') {
+      return [{ broadcastId: 'b-partial-1', status: 'active', recipients: 5, smsRecipients: 2, ...(rows.length > 1 ? rows.shift() : rows[0]) }];
+    }
+    if (path === '/notifications/broadcast/b-partial-1/deliveries') return [
+      { channel: 'app_push', status: 'sent', errorMessage: null }, { channel: 'sms', status: 'failed', errorMessage: 'eSMS 103' }];
   });
   await page.goto('/');
   const dialog = await order(page, 'Lệnh C');
+  await expect(dialog).toContainText('ĐANG GỬI CẢNH BÁO');
+  await expect(dialog).not.toContainText('ĐÃ GỬI LỆNH CẢNH BÁO');
+  await expect(dialog).toContainText('Thông báo app: 2/5 thiết bị. SMS: 0/2 tin.'); // live counts, still sending
+  await expect(dialog).toContainText('ĐANG GỬI CẢNH BÁO');
   await expect(dialog).toContainText('CHỈ GỬI ĐƯỢC MỘT PHẦN');
   await expect(dialog).toContainText('SMS: 0/2 tin (2 lỗi: eSMS 103)');
   await expect(dialog).not.toContainText('ĐÃ GỬI LỆNH CẢNH BÁO');
+  // finished: no more polling
+  const polls = () => calls.filter((c) => c.path === '/notifications/broadcasts' && c.query?.limit === '20').length;
+  const done = polls();
+  await page.waitForTimeout(2500);
+  expect(polls()).toBe(done);
 });
 
 test('closing the form while sending keeps the order id until the result was seen, so a resend is not a second alert', async ({ page }) => {
   await mockBackend(page, 'admin', ({ path, query }) => {
     if (path === '/monitoring-areas') return [{ area_id: 1, name: 'Khu E2E Yên Bái', is_active: true, geometry_geojson: null }];
     if (path === '/notifications/broadcast/preview') return preview(query);
+    if (path === '/notifications/broadcasts') return [{ broadcastId: 'b-slow-12', status: 'active', recipients: 5, sent: 5, failed: 0, smsRecipients: 0, smsSent: 0, smsFailed: 0 }];
   });
   const ids = [];
   let release;
@@ -156,7 +171,7 @@ test('closing the form while sending keeps the order id until the result was see
     ids.push(route.request().postDataJSON().eventId);
     if (ids.length === 1) await new Promise((r) => { release = r; });
     await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json',
-      body: JSON.stringify({ broadcast_id: 'b-slow', timestamp: new Date().toISOString(), recipients_estimated: 5, sent: 5, failed: 0, status: 'DISPATCHED' }) });
+      body: JSON.stringify({ broadcast_id: 'b-slow-12', timestamp: new Date().toISOString(), recipients_estimated: 5, status: 'QUEUED' }) });
   });
   await page.goto('/');
   let dialog = await order(page, 'Lệnh D');

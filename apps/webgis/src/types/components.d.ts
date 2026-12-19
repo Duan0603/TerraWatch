@@ -44,12 +44,6 @@ export interface BroadcastModalProps {
   onClose: () => void;
   event?: GeoEvent | null;
   allEvents?: GeoEvent[];
-  currentUser?: {
-    id?: string;
-    fullName?: string;
-    email?: string;
-    role?: 'ADMIN' | 'DISPATCHER' | 'OBSERVER';
-  } | null;
   onBroadcastSuccess?: (result: any) => void;
 }
 

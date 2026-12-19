@@ -12,6 +12,7 @@ export async function testAdminAudit() {
 
   assert.equal(describeEntry({ action: 'USER_ROLE', detail: 'role=officer' }), 'Vai trò mới: Cán bộ');
   assert.equal(describeEntry({ action: 'BROADCAST_SEND', detail: 'status=PARTIAL, area=3, risk=high' }), 'Kết quả: gửi được một phần');
+  assert.equal(describeEntry({ action: 'BROADCAST_SEND', detail: 'status=QUEUED, area=3, risk=high' }), 'Kết quả: đã lưu lệnh, tin gửi ở nền');
   assert.equal(describeEntry({ action: 'USER_LOCK', detail: null }), '');
   console.log('  ✓ câu mô tả cho đổi vai trò, phát cảnh báo, không có chi tiết');
 

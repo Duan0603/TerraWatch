@@ -49,7 +49,7 @@ const PHASE_LABELS = {
 };
 
 // Mã chống trùng theo nội dung lệnh, giữ cả khi đóng form: gửi lại đúng lệnh chưa rõ kết quả thì máy chủ chặn trùng.
-// shortcut: mất khi tải lại trang, chống trùng ở máy chủ làm cùng Story 4.48.
+// shortcut: mất khi tải lại trang, khi đó xem lịch sử trước khi gửi lại.
 const orderIds = new Map();
 
 /**
@@ -58,7 +58,6 @@ const orderIds = new Map();
  * @property {function} onClose - Callback đóng modal
  * @property {Object|null} [event] - Sự cố trọng tâm cần phát thông báo
  * @property {Object[]} [allEvents] - Danh sách tất cả sự cố hiện hành
- * @property {Object|null} [currentUser] - Người dùng đăng nhập có quyền chỉ huy
  * @property {function} [onBroadcastSuccess] - Callback khi phát lệnh thành công
  */
 
@@ -71,7 +70,6 @@ export default function BroadcastModal({
   onClose, 
   event, 
   allEvents = [], 
-  currentUser,
   onBroadcastSuccess 
 }) {
   if (!isOpen) return null;
@@ -99,7 +97,7 @@ export default function BroadcastModal({
     return TEMPLATES[0].text.replace('{location}', locationName);
   });
 
-  // Step state: 1 = Soạn thảo & Xem trước, 2 = Xác nhận an toàn 2 bước, 3 = Đang gửi, 4 = Thành công
+  // Step state: 1 = Soạn thảo & Xem trước, 2 = Xác nhận an toàn 2 bước, 3 = Đang lưu lệnh, 4 = Kết quả
   const [step, setStep] = useState(1);
   const [confirmInput, setConfirmInput] = useState('');
   const [sendError, setSendError] = useState(null);
@@ -129,6 +127,17 @@ export default function BroadcastModal({
 
   // Chỉ bỏ mã khi admin đã thấy kết quả: đóng form lúc đang gửi rồi phát lại vẫn bị máy chủ chặn trùng.
   useEffect(() => { if (sendResult) orderIds.delete(sendResult.orderKey); }, [sendResult]);
+
+  // Máy chủ gửi ở nền: đọc lại kết quả mỗi 2 giây đến khi mọi tin có kết quả (Story 4.48).
+  useEffect(() => {
+    if (!sendResult?.pending) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const now = await broadcastApi.getBroadcastResult(sendResult.id).catch(() => ({})); // lỗi mạng: giữ số cũ, lần sau đọc lại
+      if (!stale) setSendResult({ ...sendResult, ...now });
+    }, 2000);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [sendResult]);
 
   // Câu "sơ tán ngay" chỉ nạp sẵn khi đang xảy ra ở mức cao trở lên; tin admin đã sửa hoặc mẫu khác thì giữ nguyên.
   useEffect(() => {
@@ -184,9 +193,7 @@ export default function BroadcastModal({
       if (!orderIds.has(orderKey)) orderIds.set(orderKey, crypto.randomUUID());
       const result = await broadcastApi.sendBroadcast({
         ...order,
-        requestId: orderIds.get(orderKey),
-        areaName: area.name,
-        issuedBy: currentUser?.fullName || 'Admin'
+        requestId: orderIds.get(orderKey)
       });
       setSendResult({ ...result, orderKey });
       setStep(4);
@@ -195,14 +202,17 @@ export default function BroadcastModal({
         onBroadcastSuccess(result);
       }
     } catch (err) {
-      if (err.retryWithNewKey) orderIds.delete(orderKey);
       setSendError(`Lỗi khi phát lệnh cảnh báo: ${err.message}`);
       setStep(2);
     }
   };
 
-  // Kết quả không trọn vẹn thì không hiện dấu tích xanh
-  const problem = { PARTIAL: 'CHỈ GỬI ĐƯỢC MỘT PHẦN', FAILED: 'PUSH VÀ SMS ĐỀU LỖI, LỆNH CHỈ HIỆN TRÊN WEB / APP' }[sendResult?.status];
+  // Đang gửi hoặc kết quả không trọn vẹn thì không hiện dấu tích xanh
+  const problem = !sendResult ? null
+    : sendResult.pending ? 'ĐANG GỬI CẢNH BÁO...'
+    : sendResult.failed + sendResult.smsFailed === 0 ? null
+    : sendResult.sent + sendResult.smsSent > 0 ? 'CHỈ GỬI ĐƯỢC MỘT PHẦN'
+    : sendResult.appSubscribers > 0 ? 'PUSH VÀ SMS ĐỀU LỖI, LỆNH CHỈ HIỆN TRÊN WEB / APP' : 'GỬI THẤT BẠI TOÀN BỘ';
 
   const handleResetModal = () => {
     setStep(1);
@@ -655,22 +665,19 @@ export default function BroadcastModal({
             </div>
           )}
 
-          {/* STEP 3: ĐANG TRUYỀN TẢI TÍN HIỆU ĐẾN TELCO / FCM */}
+          {/* STEP 3: ĐANG CHỜ MÁY CHỦ LƯU LỆNH */}
           {step === 3 && (
             <div style={{ padding: '40px 20px', textAlign: 'center' }}>
               <div style={{ display: 'inline-block', animation: 'spin 1.2s linear infinite', marginBottom: 16 }}>
                 <RefreshCw size={36} color="#38bdf8" />
               </div>
               <h4 style={{ fontSize: 16, fontWeight: 700, color: '#fff', margin: '0 0 6px 0' }}>
-                Đang gửi lệnh cảnh báo...
+                Đang lưu lệnh cảnh báo...
               </h4>
-              <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>
-                Đang gửi thông báo app (Firebase) và tin SMS
-              </p>
             </div>
           )}
 
-          {/* STEP 4: PHÁT LỆNH THÀNH CÔNG */}
+          {/* STEP 4: KẾT QUẢ, CẬP NHẬT ĐẾN KHI GỬI XONG */}
           {step === 4 && sendResult && (
             <div style={{ padding: '24px 20px', textAlign: 'center' }}>
               <div style={{
@@ -692,7 +699,7 @@ export default function BroadcastModal({
               </h4>
 
               <p style={{ fontSize: 13, color: '#cbd5e1', margin: '0 0 16px 0' }}>
-                Mã điều phối: <strong style={{ color: '#38bdf8', fontFamily: 'monospace' }}>{sendResult.broadcastId}</strong>
+                Mã điều phối: <strong style={{ color: '#38bdf8', fontFamily: 'monospace' }}>BC-{sendResult.id.slice(0, 8)}</strong>
               </p>
 
               <div style={{
@@ -706,6 +713,7 @@ export default function BroadcastModal({
                 marginBottom: 20
               }}>
                 {sendResultText(sendResult)}
+                {sendResult.pending && <div style={{ marginTop: 6 }}>Lệnh đã được lưu. Có thể đóng cửa sổ, tin vẫn được gửi tiếp; xem kết quả trong "Lịch sử lệnh".</div>}
               </div>
 
               <div>

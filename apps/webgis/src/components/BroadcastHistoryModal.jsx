@@ -356,7 +356,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                       // Màu theo kết quả thật: chỉ "ĐÃ GỬI" mới là xanh
                       const isRevoked = selectedEntry.status === 'ĐÃ THU HỒI';
                       const ok = selectedEntry.status === 'ĐÃ GỬI';
-                      const rgb = isRevoked ? '148, 163, 184' : ok ? '34, 197, 94' : selectedEntry.status === 'GỬI MỘT PHẦN' ? '251, 146, 60' : '239, 68, 68';
+                      const rgb = isRevoked ? '148, 163, 184' : ok ? '34, 197, 94' : selectedEntry.status === 'ĐANG GỬI' ? '56, 189, 248' : selectedEntry.status === 'GỬI MỘT PHẦN' ? '251, 146, 60' : '239, 68, 68';
                       return (
                         <span style={{
                           fontSize: 11,
@@ -619,6 +619,7 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                         <tbody>
                           {deliveries.map((d, idx) => {
                             const isSent = d.status === 'sent';
+                            const [rgb, color, label] = isSent ? ['34, 197, 94', '#4ade80', 'Thành công'] : d.status === 'pending' ? ['56, 189, 248', '#38bdf8', 'Đang gửi'] : ['239, 68, 68', '#f87171', 'Thất bại'];
                             return (
                               <tr key={d.deliveryId || idx} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.03)' }}>
                                 <td style={{ padding: '8px 10px', color: '#f8fafc', fontWeight: 600 }}>
@@ -636,12 +637,12 @@ export default function BroadcastHistoryModal({ isOpen, onClose, onOpenNewBroadc
                                     borderRadius: 4,
                                     fontSize: 10,
                                     fontWeight: 700,
-                                    background: isSent ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                                    color: isSent ? '#4ade80' : '#f87171',
-                                    border: `1px solid ${isSent ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+                                    background: `rgba(${rgb}, 0.15)`,
+                                    color,
+                                    border: `1px solid rgba(${rgb}, 0.3)`
                                   }}>
-                                    {isSent ? <CheckCircle2 size={11} /> : <XCircle size={11} />}
-                                    {isSent ? 'Thành công' : 'Thất bại'}
+                                    {isSent ? <CheckCircle2 size={11} /> : d.status === 'failed' && <XCircle size={11} />}
+                                    {label}
                                   </span>
                                   {d.errorMessage && (
                                     <div style={{ color: '#f87171', fontSize: 10, marginTop: 2 }}>{d.errorMessage}</div>

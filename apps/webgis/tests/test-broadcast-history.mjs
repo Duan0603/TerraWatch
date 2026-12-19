@@ -52,6 +52,15 @@ export async function testBroadcastHistory() {
   assert.deepEqual(ok.channels, ['fcm']);
   console.log('  ✓ SMS counts in the status, the totals and the channels');
 
+  // Story 4.48: sent in the background
+  const sending = toHistoryEntry({ ...base, sent: 1, failed: 1 });
+  assert.equal(sending.status, 'ĐANG GỬI');
+  assert.equal(sending.failedCount, 1); // a message still waiting is not a failed one
+  assert.equal(toHistoryEntry({ ...base, smsRecipients: 2, smsSent: 0, smsFailed: 0 }).status, 'ĐANG GỬI');
+  assert.equal(toHistoryEntry({ ...base, sent: 1, failed: 1, status: 'revoked' }).status, 'ĐÃ THU HỒI');
+  assert.equal(toHistoryEntry({ ...base, sent: 0, failed: 0, status: 'expired' }).status, 'GỬI THẤT BẠI'); // cut off before 4.48
+  console.log('  ✓ an unfinished order reads as being sent');
+
   const noArea = toHistoryEntry({ ...base, areaName: null, areaId: 7, senderName: null });
   assert.equal(noArea.location, 'Khu vực #7');
   assert.equal(noArea.issuedBy, 'Không rõ');
