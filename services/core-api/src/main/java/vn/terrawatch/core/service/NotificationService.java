@@ -6,8 +6,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import vn.terrawatch.core.client.FcmSender;
-import vn.terrawatch.core.client.SmsSender;
 import vn.terrawatch.core.client.TwilioSmsSender;
 import vn.terrawatch.core.dto.AlertBroadcastResponse;
 import vn.terrawatch.core.dto.BroadcastAlertRequest;
@@ -17,10 +15,8 @@ import vn.terrawatch.core.repository.BroadcastRepository;
 import vn.terrawatch.core.repository.BroadcastRepository.Area;
 import vn.terrawatch.core.repository.BroadcastRepository.Recipient;
 import vn.terrawatch.core.repository.BroadcastRepository.SmsRecipient;
-import vn.terrawatch.core.repository.DeviceTokenRepository;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -40,18 +36,13 @@ public class NotificationService {
     private static final String DEFAULT_MESSAGE = "Phát hiện nguy cơ sạt lở đồi núi nghiêm trọng. Vui lòng di tản ngay!";
 
     private final BroadcastRepository broadcasts;
-    private final DeviceTokenRepository devices;
-    private final FcmSender fcm;
-    private final SmsSender sms;
+    private final BroadcastDispatcher dispatcher;
     private final String hotline;
 
-    public NotificationService(BroadcastRepository broadcasts, DeviceTokenRepository devices,
-                               FcmSender fcm, SmsSender sms,
+    public NotificationService(BroadcastRepository broadcasts, BroadcastDispatcher dispatcher,
                                @Value("${sms.hotline:112}") String hotline) {
         this.broadcasts = broadcasts;
-        this.devices = devices;
-        this.fcm = fcm;
-        this.sms = sms;
+        this.dispatcher = dispatcher;
         this.hotline = hotline;
     }
 
@@ -98,64 +89,25 @@ public class NotificationService {
         String body = req.message() != null && !req.message().isBlank() ? req.message() : urgent ? DEFAULT_MESSAGE : CAUTION_MESSAGE;
         OffsetDateTime validUntil = run != null ? run.validUntil() : OffsetDateTime.now().plusHours(VALID_HOURS);
         String idempotencyKey = req.eventId() != null && !req.eventId().isBlank() ? req.eventId().trim() : null;
-        BroadcastRepository.Stored stored;
+        String smsBody = TwilioSmsSender.smsBody(phase, area.name(), level, hotline);
+        UUID broadcastId;
         try {
-            stored = broadcasts.insert(senderId, title, body, level, area.id(), validUntil,
-                    pushRecipients.size(), idempotencyKey, run, phase);
+            broadcastId = broadcasts.store(senderId, title, body, smsBody, level, area.id(), validUntil, idempotencyKey, run, phase,
+                    pushRecipients, smsRecipients);
         } catch (org.springframework.dao.DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Duplicate alert broadcast: event_id already processed");
         }
+        // Story 4.48: sent in the background; the counts are read from the history
+        boolean queued = !pushRecipients.isEmpty() || !smsRecipients.isEmpty(); // otherwise web/app inbox only: the stored order is the delivery
+        if (queued) dispatcher.start();
 
-        // ── FCM push delivery ───────────────────────────────────────────
-        Map<String, String> data = new LinkedHashMap<>();
-        data.put("type", "EMERGENCY_ALERT");
-        data.put("broadcastId", stored.broadcastId().toString());
-        data.put("title", title);
-        data.put("message", body);
-        data.put("severity", level);
-        data.put("areaName", area.name());
-        data.put("issuedAt", stored.issuedAt().toString());
-        data.put("validUntil", validUntil.toInstant().toString());
-
-        int pushSent = 0;
-        List<String> pushErrors = new ArrayList<>();
-        for (Recipient to : pushRecipients) {
-            FcmSender.Result outcome = fcm.send(to.fcmToken(), new FcmSender.Message(title, body, data));
-            broadcasts.insertDelivery(stored.broadcastId(), to, outcome.ok(), outcome.error());
-            if (outcome.ok()) pushSent++;
-            else pushErrors.add(outcome.error());
-            if (outcome.unregistered()) devices.forget(to.fcmToken());
-        }
-
-        // ── SMS delivery ────────────────────────────────────────────────
-        String smsBody = TwilioSmsSender.smsBody(phase, area.name(), level, hotline);
-        int smsSent = 0;
-        List<String> smsErrors = new ArrayList<>();
-        for (SmsRecipient to : smsRecipients) {
-            SmsSender.Result outcome = sms.send(to.phoneNumber(), smsBody);
-            broadcasts.insertSmsDelivery(stored.broadcastId(), to, outcome.ok(), outcome.error(), outcome.providerMessageId());
-            if (outcome.ok()) smsSent++;
-            else smsErrors.add(outcome.error());
-        }
-        broadcasts.updateDeliveryCounts(stored.broadcastId(), pushSent, pushRecipients.size() - pushSent,
-                smsRecipients.size(), smsSent, smsRecipients.size() - smsSent);
-
-        // ── Response ────────────────────────────────────────────────────
         result.put("channels", smsRecipients.isEmpty() ? List.of("FCM_PUSH") : List.of("FCM_PUSH", "SMS"));
-        result.put("broadcast_id", stored.broadcastId().toString());
+        result.put("broadcast_id", broadcastId.toString());
         result.put("recipients_estimated", pushRecipients.size());
         result.put("devices", pushRecipients.size());
-        result.put("sent", pushSent);
-        result.put("failed", pushRecipients.size() - pushSent);
-        if (!pushErrors.isEmpty()) result.put("first_error", pushErrors.get(0));
         result.put("app_subscribers", appSubscribers);
         result.put("sms_recipients", smsRecipients.size());
-        result.put("sms_sent", smsSent);
-        result.put("sms_failed", smsRecipients.size() - smsSent);
-        if (!smsErrors.isEmpty()) result.put("sms_first_error", smsErrors.get(0));
-        int attempted = pushRecipients.size() + smsRecipients.size(); // 0 = web/app inbox only: the stored order is the delivery
-        int accepted = pushSent + smsSent;
-        result.put("status", accepted == attempted ? "DISPATCHED" : accepted == 0 ? "FAILED" : "PARTIAL");
+        result.put("status", queued ? "QUEUED" : "DISPATCHED");
         result.put("payload", Map.of("title", title, "body", body, "sms_body", smsBody));
         return result;
     }
@@ -190,6 +142,7 @@ public class NotificationService {
 
     public void revoke(UUID broadcastId) {
         if (!broadcasts.revoke(broadcastId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No active broadcast with that id");
+        broadcasts.closeUnsendable(); // Story 4.48: what still waits is not sent any more
     }
 
     public List<BroadcastRepository.DeliveryItem> deliveries(UUID broadcastId) {

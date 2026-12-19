@@ -121,9 +121,8 @@ class PushAlertsApiTest {
 
         JsonNode result = broadcast(admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1));
 
-        assertEquals("DISPATCHED", result.get("status").asText());
-        assertEquals(1, result.get("sent").asInt());
-        assertEquals(0, result.get("failed").asInt());
+        assertEquals("QUEUED", result.get("status").asText());
+        assertEquals("push 1/0 sms 0/0", jdbc.queryForObject("SELECT format('push %s/%s sms %s/%s', successful_deliveries, failed_deliveries, successful_sms, failed_sms) FROM core_schema.alert_broadcasts", String.class));
         assertNotNull(result.get("broadcast_id"));
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM core_schema.alert_broadcasts", Integer.class));
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM core_schema.alert_deliveries", Integer.class));
@@ -207,10 +206,8 @@ class PushAlertsApiTest {
 
         JsonNode result = broadcast(admin(), Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1));
 
-        assertEquals("FAILED", result.get("status").asText());
-        assertEquals(1, result.get("failed").asInt());
-        assertEquals(0, result.get("sent").asInt());
-        assertTrue(result.get("first_error").asText().contains("UNREGISTERED"));
+        assertEquals("push 0/1 sms 0/0", jdbc.queryForObject("SELECT format('push %s/%s sms %s/%s', successful_deliveries, failed_deliveries, successful_sms, failed_sms) FROM core_schema.alert_broadcasts", String.class));
+        assertTrue(jdbc.queryForObject("SELECT error_message FROM core_schema.alert_deliveries", String.class).contains("UNREGISTERED"));
         assertEquals(0, owners("t-dead"), "an unregistered token is dropped");
         assertEquals("failed", jdbc.queryForObject("SELECT status::text FROM core_schema.alert_deliveries", String.class));
         // the citizen never got the push but can still fetch the alert on the next resync

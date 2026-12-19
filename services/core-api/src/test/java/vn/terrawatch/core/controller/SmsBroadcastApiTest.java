@@ -97,12 +97,9 @@ class SmsBroadcastApiTest {
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString());
 
-        // FCM push delivered
-        assertEquals("DISPATCHED", result.get("status").asText());
-        assertEquals(1, result.get("sent").asInt());
-        // SMS delivered
-        assertEquals(1, result.get("sms_sent").asInt());
-        assertEquals(0, result.get("sms_failed").asInt());
+        assertEquals("QUEUED", result.get("status").asText());
+        // push and SMS delivered
+        assertEquals("push 1/0 sms 1/0", jdbc.queryForObject("SELECT format('push %s/%s sms %s/%s', successful_deliveries, failed_deliveries, successful_sms, failed_sms) FROM core_schema.alert_broadcasts", String.class));
         assertTrue(result.get("channels").toString().contains("SMS"));
         assertEquals("pre_incident", result.get("incident_phase").asText());
 
@@ -156,10 +153,8 @@ class SmsBroadcastApiTest {
             .andReturn().getResponse().getContentAsString());
 
         // Push still went out even though SMS failed
-        assertEquals(1, result.get("sent").asInt());
-        assertEquals("PARTIAL", result.get("status").asText());
-        assertEquals(1, result.get("sms_failed").asInt());
-        assertEquals(0, result.get("sms_sent").asInt());
+        assertEquals("QUEUED", result.get("status").asText());
+        assertEquals("push 1/0 sms 0/1", jdbc.queryForObject("SELECT format('push %s/%s sms %s/%s', successful_deliveries, failed_deliveries, successful_sms, failed_sms) FROM core_schema.alert_broadcasts", String.class));
 
         // DB: SMS delivery row has status=failed and error_message
         String smsStatus = jdbc.queryForObject(

@@ -132,10 +132,8 @@ class AlertSubscriptionLifecycleApiTest extends FlowTestBase {
 
         call(HttpMethod.PUT, "/api/v1/monitoring-areas/" + area, admin, Map.of("isActive", true)).andExpect(status().isOk());
         em.clear();
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.sent").value(push ? 1 : 0))
-            .andExpect(jsonPath("$.sms_sent").value(smsChannel ? 1 : 0));
+        assertThat(counts(read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
+            .andExpect(status().isOk())))).isEqualTo("push " + (push ? 1 : 0) + "/0 sms " + (smsChannel ? 1 : 0) + "/0");
     }
 
     // ---- ST-SUB-018: an SMS-only subscriber ----
@@ -148,10 +146,8 @@ class AlertSubscriptionLifecycleApiTest extends FlowTestBase {
         int area = seedArea();
         seedSubscription(citizen, area, false, true);
 
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.sms_sent").value(1))
-            .andExpect(jsonPath("$.devices").value(0));
+        assertThat(counts(read(call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.devices").value(0))))).isEqualTo("push 0/0 sms 1/0");
 
         verify(sms).send(eq("0912345678"), anyString());
         verifyNoInteractions(fcm);

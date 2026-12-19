@@ -175,12 +175,11 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
         int area = seedArea();
         subscribe(citizen, area, "tok-both-nophone", true);
 
-        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
+        JsonNode answer = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.sent").value(1))
             .andExpect(jsonPath("$.sms_recipients").value(0))
-            .andExpect(jsonPath("$.sms_sent").value(0))
-            .andExpect(jsonPath("$.channels.length()").value(1));
+            .andExpect(jsonPath("$.channels.length()").value(1)));
+        assertThat(counts(answer)).isEqualTo("push 1/0 sms 0/0");
 
         verify(fcm).send(eq("tok-both-nophone"), org.mockito.ArgumentMatchers.any());
         verifyNoInteractions(sms);

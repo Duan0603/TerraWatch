@@ -134,11 +134,8 @@ class BroadcastPairwiseApiTest extends FlowTestBase {
             assertThat(((Number) order.get("hours")).doubleValue()).isBetween(9.98, 10.02); // validity follows the forecast
         }
         // the response
-        assertThat(answer.get("sent").asInt()).isEqualTo(expectedPush);
-        assertThat(answer.get("failed").asInt()).isZero();
         assertThat(answer.get("sms_recipients").asInt()).isEqualTo(expectedSms);
-        assertThat(answer.get("sms_sent").asInt()).isEqualTo(expectedSms);
-        assertThat(answer.get("status").asText()).isEqualTo("DISPATCHED");
+        assertThat(answer.get("status").asText()).isEqualTo("QUEUED");
         assertThat(answer.get("channels").size()).isEqualTo(smsChannel ? 2 : 1);
         // the delivery rows and the senders: each channel only reaches the subscribers who chose it
         assertThat(count("SELECT count(*) FROM core_schema.alert_deliveries WHERE broadcast_id = CAST(? AS uuid) AND channel = 'app_push'", order.get("id")))

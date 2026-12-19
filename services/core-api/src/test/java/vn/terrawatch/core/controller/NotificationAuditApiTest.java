@@ -35,9 +35,9 @@ class NotificationAuditApiTest extends FlowTestBase {
         assertThat(rows.get(0)).containsEntry("actor_email", admin.user().getEmail())
             .containsEntry("target_type", "broadcast")
             .containsEntry("target_id", result.get("broadcast_id").asText())
-            .containsEntry("detail", "status=DISPATCHED, area=" + area + ", risk=high");
+            .containsEntry("detail", "status=QUEUED, area=" + area + ", risk=high");
         assertThat(rows.get(0).get("target_label")).isNull();
-        assertThat(updates(stream)).containsExactly("broadcasts");
+        assertThat(updates(stream)).containsExactly("broadcasts", "broadcasts"); // Story 4.48: sending finished, order stored
     }
 
     @Test
@@ -84,7 +84,7 @@ class NotificationAuditApiTest extends FlowTestBase {
         assertThat(rows).hasSize(1);
         assertThat(rows.get(0)).containsEntry("target_type", "broadcast").containsEntry("target_id", id);
         assertThat(rows.get(0).get("detail")).isNull();
-        assertThat(updates(stream)).containsExactly("broadcasts", "broadcasts"); // the send and the one real revoke
+        assertThat(updates(stream)).containsExactly("broadcasts", "broadcasts", "broadcasts"); // sending finished, the order, the one real revoke
     }
 
     @Test

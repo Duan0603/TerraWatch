@@ -143,6 +143,7 @@ class BroadcastAdminApiTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].recipientName").value("History Test"))
+            .andExpect(jsonPath("$[0].channel").value("app_push"))
             .andExpect(jsonPath("$[0].status").value("sent"))
             .andExpect(jsonPath("$[0].fcmToken").doesNotExist());
     }
