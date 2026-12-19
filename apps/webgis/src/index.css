@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+.nav-model-demo-link { text-decoration: none; white-space: nowrap; }
+.model-demo-login-link { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 18px; padding: 12px 10px; border: 1px solid #3c7066; border-radius: 8px; color: #7ee2c3; font-size: 12px; text-decoration: none; text-align: center; }
+.model-demo-login-link:hover { background: #16483f; color: white; }
+.model-demo-login-link:focus-visible { outline: 3px solid #7ee2c3; outline-offset: 3px; }
+
 :root {
   /* Brand */
   --primary: #087B70;
@@ -71,6 +76,48 @@ body {
   display: flex;
   flex: 1;
   overflow: hidden;
+}
+
+/* ── KPI STRIP ── */
+
+.kpi-strip {
+  display: flex;
+  gap: 10px;
+  padding: 10px 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.kpi-card {
+  flex: 1 0 160px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text-3);
+  border-radius: var(--radius-md);
+}
+
+.kpi-value { font-size: 26px; font-weight: 800; line-height: 1; color: var(--text-1); min-width: 28px; }
+.kpi-card-wide { flex: 1.6 0 250px; }
+.kpi-value-text { font-size: 18px; white-space: nowrap; }
+.kpi-label { font-size: 12px; font-weight: 700; color: var(--text-1); }
+.kpi-sub { font-size: 11px; color: var(--text-2); }
+.kpi-ok { border-left-color: var(--risk-low); }
+.kpi-warn { border-left-color: var(--risk-high); }
+.kpi-warn .kpi-value { color: var(--risk-high); }
+.kpi-danger { border-left-color: var(--risk-extreme); background: var(--risk-extreme-bg); }
+.kpi-danger .kpi-value { color: var(--risk-extreme); }
+
+@media (max-width: 767px) {
+  .kpi-strip { padding: 6px 12px; gap: 8px; scrollbar-width: none; }
+  .kpi-strip::-webkit-scrollbar { display: none; }
+  .kpi-card { flex-basis: 132px; padding: 5px 10px; gap: 8px; }
+  .kpi-value { font-size: 20px; min-width: 22px; }
 }
 
 /* ── TOP NAVIGATION ── */
@@ -191,12 +238,34 @@ body {
   letter-spacing: 0.03em;
 }
 
+.status-chip--error {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #B91C1C;
+}
+
+.status-chip--warning {
+  background: #FEFCE8;
+  border-color: #FEF08A;
+  color: #92400E;
+}
+
 .live-dot {
   width: 7px;
   height: 7px;
   background: #22C55E;
   border-radius: 50%;
   animation: pulse-dot 1.8s infinite;
+}
+
+.live-dot--error {
+  background: #EF4444;
+  animation: none;
+}
+
+.live-dot--warning {
+  background: #F59E0B;
+  animation: none;
 }
 
 @keyframes pulse-dot {
@@ -318,35 +387,6 @@ body {
   margin-bottom: 10px;
 }
 
-.sidebar-overview {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.overview-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-}
-
-.overview-item .ov-num {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
-  margin-bottom: 2px;
-}
-
-.overview-item .ov-label {
-  font-size: 10px;
-  color: var(--text-2);
-  font-weight: 500;
-}
-
 .filter-tabs {
   display: flex;
   gap: 2px;
@@ -455,7 +495,9 @@ body {
   font-weight: 600;
 }
 .event-status.pending { color: var(--risk-high); }
-.event-status.verified { color: var(--risk-low); }
+.event-status.approved { color: var(--risk-low); }
+.event-status.superseded { color: var(--text-3); }
+.risk-tag.unavailable { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
 .event-status.rejected { color: var(--text-3); }
 
 .event-location {
@@ -695,5 +737,266 @@ body {
   background: #FFFFFF !important;
 }
 
+/* ── RESPONSIVE GRID HELPERS ── */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.broadcast-scope-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.broadcast-channels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+/* ── LOGIN PAGE BODY OVERRIDE ── */
+body.page-login {
+  overflow: auto;
+  height: auto;
+  min-height: 100vh;
+}
+
+/* ── MOBILE TAB BAR ── */
+.mobile-tab-bar {
+  display: none;
+}
+
+/* ── NAVBAR TIGHT (≤ 1280px) ──
+   Story 4.37: tools sit in two menus, so the admin bar needs ~1280px with text; below this width only icons show (every button has a title and aria-label) so the bar never wraps or overflows. */
+.btn-ghost, .btn-danger { white-space: nowrap; }
+@media (max-width: 1280px) {
+  .btn-label { display: none; }
+  .btn-ghost { padding: 6px 8px; }
+}
+
+/* ── TABLET (769px – 1024px) ── */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .nav-brand-sub { display: none; }
+  .status-chip { display: none; }
+  .nav-user-info { display: none; }
+  .nav-right { gap: 8px; }
+
+  .sidebar { width: 250px; }
+}
+
+/* ── MOBILE (≤ 768px) ── */
+@media (max-width: 768px) {
+  .top-nav {
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  .nav-brand-sub { display: none; }
+  .nav-links { display: none; }
+  .status-chip { display: none; }
+  .nav-user-info { display: none; }
+  .nav-right { gap: 4px; }
+
+  /* Hide text labels inside buttons, keep icons */
+  .btn-label { display: none; }
+
+  /* Compact buttons on mobile */
+  .btn-ghost { padding: 6px 8px; }
+  .btn-danger { padding: 7px 10px; }
+
+  /* Stack layout vertically */
+  .main-layout { flex-direction: column; overflow: hidden; }
+
+  /* Sidebar becomes full height / width */
+  .sidebar {
+    width: 100%;
+    height: 100%;
+    border-right: none;
+    flex: 1;
+  }
+
+  .sidebar.mobile-hidden { display: none; }
+  /* Trang công dân: danh sách và bản đồ là hai tab (MobileTabBar); danh sách cuộn trong khung của nó */
+  .sidebar.citizen-list { overflow-y: auto; }
+  .map-canvas-area.mobile-hidden { display: none; }
+
+  /* HUD overlay compact */
+  .map-hud-overlay {
+    top: 8px;
+    left: 8px;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .hud-divider { display: none; }
+  .hud-label { font-size: 9px; }
+  .hud-value { font-size: 10px; }
+
+  /* Alert prompt above tab bar */
+  .alert-prompt-wrapper {
+    bottom: 68px;
+    width: calc(100% - 24px);
+  }
+
+  /* Mobile tab bar */
+  .mobile-tab-bar {
+    display: flex;
+    height: 56px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .mobile-tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: none;
+    background: transparent;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .mobile-tab-btn.active { color: var(--primary); }
+
+  /* Sidebar overview grid 2-col → 4-col on mobile for space */
+
+  /* Form grids: stack to 1 column on mobile */
+  .form-grid-2,
+  .broadcast-channels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid-3,
+  .broadcast-scope-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Remove left border separator when channels grid stacks */
+  .broadcast-channels-grid > div + div {
+    border-left: none !important;
+    padding-left: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+}
 
 
+
+
+/* Thanh trên cùng trên điện thoại: bản admin có 6 nút + logo cần ~410px nếu giữ chữ "TerraWatch" và link "Demo mô hình"
+   (link vẫn có ở trang đăng nhập); bỏ hai thứ đó để vừa 360-375px, và ẩn thêm avatar ở máy rất hẹp (320px). */
+@media (max-width: 480px) { .nav-brand-name, .nav-model-demo-link { display: none; } }
+@media (max-width: 340px) { .nav-user { display: none; } }
+
+/* Bảng bằng chứng xếp chồng ở góc dưới phải bản đồ */
+.map-evidence-stack { position: absolute; bottom: 52px; right: 20px; width: min(380px, calc(100% - 32px)); max-height: calc(100% - 178px); /* top stays below the map nav buttons (they end 118px down) */ overflow-y: auto; z-index: 10; display: flex; flex-direction: column; gap: 12px; }
+.map-evidence-stack .live-rain-panel { position: static; width: 100%; max-height: none; flex-shrink: 0; }
+.map-evidence-stack .evidence-panel { flex-shrink: 0; }
+.evidence-tabs { position: sticky; top: 0; z-index: 1; flex-shrink: 0; display: flex; gap: 4px; padding: 4px; background: #fff; border: 1px solid #DCE5E2; border-radius: 12px; box-shadow: 0 4px 16px rgba(23,37,36,0.10); }
+.evidence-tabs [role="tab"] { flex: 1; padding: 8px 6px; border: 0; border-radius: 8px; background: transparent; color: #435C55; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.evidence-tabs [role="tab"][aria-selected="true"] { background: #087B70; color: #fff; }
+.evidence-tabs-toggle { display: inline-flex; align-items: center; padding: 0 8px; border: 1px solid #DCE5E2; border-radius: 8px; background: #F5F8F7; color: #065F57; cursor: pointer; }
+.evidence-tabs button:focus-visible { outline: 3px solid #087B70; outline-offset: 2px; }
+@media (max-width: 600px) { .map-evidence-stack { bottom: 52px; right: 12px; width: calc(100% - 24px); max-height: 60%; } }
+
+/* Trang công dân (Story 4.5): độ rộng danh sách trên máy tính */
+@media (min-width: 769px) { .sidebar.citizen-list { width: 300px; overflow-y: auto; } }
+
+
+/* Story 4.40: the map overlays (info card top-left, controls top-right, popups) must never sit on top of each other.
+   The map area is a size container: below 1800 px its own width (not the window's) decides that the map buttons keep only their icon.
+   Story 4.41: with the GRU and rain-warning buttons the labelled row needs ~1750 px next to the info card. */
+.map-canvas-area { container-type: inline-size; container-name: mapcanvas; }
+.maplibregl-popup { z-index: 20; }
+.map-ctrl-count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: rgba(0,0,0,0.18); font-size: 11px; line-height: 18px; text-align: center; }
+/* Too narrow even for icons next to the info card: the buttons drop to a second row under it. */
+@container mapcanvas (max-width: 1000px) {
+  .map-floating-controls { top: 74px !important; }
+  .rain-warning-card { top: 120px !important; }
+}
+@container mapcanvas (max-width: 1800px) {
+  .map-floating-controls .btn-text { display: none !important; }
+  .map-floating-controls .map-ctrl-btn { padding: 7px !important; }
+  .location-selector-label { display: none !important; }
+}
+
+/* Story 4.41: while the Làng Nủ rain card is open, the selected forecast zone's info box is unrelated: hide it. */
+.map-canvas-area:has(.rain-warning-card) .map-hud-overlay,
+.map-canvas-area:has(.rain-warning-card) .map-evidence-stack { display: none; }
+
+/* Story 4.43: citizen profile dialog */
+.pf-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px); }
+.pf-dialog { width: 100%; max-width: 720px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border-radius: 16px; box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28); color: var(--text-1); }
+.pf-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--primary-light), var(--surface)); }
+.pf-avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--primary); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
+.pf-head-text { flex: 1; min-width: 0; }
+.pf-head-text h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.pf-head-text div { font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-close { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center; cursor: pointer; }
+.pf-close:hover { color: var(--text-1); background: var(--surface-2); }
+.pf-body { flex: 1; overflow-y: auto; padding: 16px 22px 8px; background: var(--surface-2); }
+.pf-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+.pf-note svg { flex: none; margin-top: 2px; color: var(--primary); }
+.pf-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 16px; margin-bottom: 12px; scroll-margin-top: 8px; }
+.pf-section-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
+.pf-icon { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary-light); color: var(--primary); }
+.pf-hint { margin: 4px 0 0 34px; font-size: 12px; color: var(--text-2); }
+.pf-grid { display: grid; gap: 12px 14px; margin-top: 12px; }
+.pf-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf-grid-3 { grid-template-columns: 1.3fr 1fr 0.8fr; }
+.pf-field { min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.pf-field input { width: 100%; min-width: 0; box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--text-1); transition: border-color .15s, box-shadow .15s; }
+.pf-field input::placeholder { color: var(--text-3); font-weight: 400; }
+.pf-field input:hover { border-color: #b9cbc6; }
+.pf-field input:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(8, 123, 112, 0.15); }
+.pf-field input:disabled { background: var(--surface-2); }
+.pf-section .alert-areas-embedded { margin-top: 10px; }
+.pf-foot { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--border); background: var(--surface); }
+.pf-msg { flex: 1; min-width: 0; font-size: 12.5px; }
+.pf-error { color: #B91C1C; }
+.pf-ok { color: #166534; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.pf-btn { height: 38px; padding: 0 18px; font-size: 13px; font-weight: 700; border-radius: 9px; }
+@media (max-width: 640px) {
+  .pf-overlay { padding: 0; align-items: stretch; }
+  .pf-dialog { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  .pf-grid-2, .pf-grid-3 { grid-template-columns: 1fr; }
+  .pf-head, .pf-body, .pf-foot { padding-left: 16px; padding-right: 16px; }
+}
+/* Story 4.42/4.43: area rows with App / SMS toggles */
+.aa-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #EEF2F1; }
+.aa-name { flex: 1; min-width: 0; font-weight: 600; }
+.aa-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--surface); cursor: pointer; user-select: none; }
+.aa-chip input { margin: 0; accent-color: var(--primary); }
+.aa-chip:has(input:checked) { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+.aa-chip:has(input:disabled) { cursor: default; }
+.alert-areas-embedded .aa-row { padding: 10px 0; }
+.alert-areas-embedded .aa-name { font-size: 13.5px; }

@@ -5,6 +5,9 @@ venv/
 .env
 .env.local
 .env.*.local
+# Firebase service account keys and other secrets (never commit)
+secrets/
+*service-account*.json
 __pycache__/
 *.pyc
 
@@ -19,6 +22,7 @@ target/
 # IDE and Editor
 .idea/
 .vscode/
+.claude/
 *.iml
 *.bak
 *.suo
@@ -54,3 +58,28 @@ scratch/
 # AI service: model weights and scene rasters are not committed
 services/ai-service/models/*.onnx
 services/ai-service/scenes/
+
+# Local research archives and training workspace (keep the published checkpoint).
+*.zip
+/gpu-training-kit/**
+!/gpu-training-kit/experiments/
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/outputs/
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/outputs/two_branch_gru_1km.pt
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/train.py
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/training_support.py
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/outputs_with_elevation/
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/outputs_with_elevation/two_branch_gru_1km.pt
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/outputs_with_elevation/metrics.json
+!/gpu-training-kit/experiments/vietnam_1km_two_branch_gru/outputs_with_elevation/history.json
+/services/ai-service/models/gru_live_candidate/
+
+# Firebase service account keys and other secrets (never commit)
+secrets/
+*service-account*.json
+
+# Maven wrapper downloads this jar itself (wrapperUrl in maven-wrapper.properties)
+services/core-api/.mvn/wrapper/maven-wrapper.jar
+
+# Local worktree of the rain-archive branch (see .github/workflows/rain-archive.yml)
+/rain-archive/

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { broadcastReach, sendResultText } from '../utils/broadcastReach';
 import { 
   AlertOctagon, 
   Send, 
@@ -15,25 +16,41 @@ import {
   Info
 } from 'lucide-react';
 import broadcastApi from '../api/broadcastApi';
+import { RISK_LABELS } from './EventCard';
+import { fmtVN } from '../utils/time';
 
 const TEMPLATES = [
   {
     id: 'evacuation',
     title: '🚨 Di Dời & Sơ Tán Khẩn Cấp',
-    text: '[KHẨN CẤP] Ban Chỉ huy PCTT thông báo nguy cơ sạt lở đất nghiêm trọng tại {location}. Đề nghị toàn thể nhân dân khẩn trương sơ tán người già, trẻ nhỏ đến nơi an toàn trước 18h00.'
+    text: '[KHẨN CẤP] Nguy cơ sạt lở đất cao tại {location}. Đề nghị người dân sơ tán ngay người già, trẻ nhỏ đến nơi an toàn.'
   },
   {
     id: 'heavy_rain',
     title: '🌧️ Mưa Lũ & Nguy Cơ Lũ Bùn Đá',
-    text: '[CẢNH BÁO MƯA LŨ] Lượng mưa 24h vượt 150mm tại {location}, nguy cơ cao xảy ra lũ quét và sạt trượt ta-luy dương. Người dân tuyệt đối không ở lại lán trại nương rẫy.'
+    text: '[MƯA LŨ] Mưa lớn tại {location}, nguy cơ lũ quét và sạt ta-luy. Không ở lại lán trại, nương rẫy.'
   },
   {
     id: 'traffic',
     title: '⛔ Cảnh Báo Giao Thông Đèo Dốc',
-    text: '[CẢNH BÁO GIAO THÔNG] Tuyến đường qua {location} xuất hiện cung trượt nguy hiểm. Tạm thời phong tỏa phương tiện qua lại cho đến khi có thông báo an toàn.'
+    text: '[GIAO THÔNG] Đường qua {location} có điểm sạt trượt nguy hiểm. Tạm dừng qua lại đến khi có thông báo mới.'
   }
 ];
 
+/**
+ * @typedef {Object} BroadcastModalProps
+ * @property {boolean} isOpen - Trạng thái hiển thị modal phát tán
+ * @property {function} onClose - Callback đóng modal
+ * @property {Object|null} [event] - Sự cố trọng tâm cần phát thông báo
+ * @property {Object[]} [allEvents] - Danh sách tất cả sự cố hiện hành
+ * @property {Object|null} [currentUser] - Người dùng đăng nhập có quyền chỉ huy
+ * @property {function} [onBroadcastSuccess] - Callback khi phát lệnh thành công
+ */
+
+/**
+ * Component BroadcastModal - Cửa sổ điều hành phát lệnh khẩn cấp qua đa kênh (SMS, FCM, Loa còi)
+ * @param {BroadcastModalProps} props
+ */
 export default function BroadcastModal({ 
   isOpen, 
   onClose, 
@@ -44,13 +61,23 @@ export default function BroadcastModal({
 }) {
   if (!isOpen) return null;
 
+  // Căn cứ phát lệnh: chỉ dự báo cán bộ đã duyệt, còn hiệu lực và có dữ liệu (backend kiểm tra lại, sai thì 409).
+  const approved = allEvents.filter(e => e.status === 'approved' && !e.expired && e.risk !== 'unavailable');
+  const [basisId, setBasisId] = useState(() => (event && approved.some(e => e.id === event.id) ? event.id : ''));
+  const basis = approved.find(e => e.id === basisId) || null;
+
   // Trọng tâm khu vực phát lệnh
-  const activeEvent = event || (allEvents.length > 0 ? allEvents[0] : null);
+  const activeEvent = basis || event;
   const locationName = activeEvent ? activeEvent.location : 'Vùng Tây Bắc (Yên Bái - Lào Cai)';
 
   // Form states
-  const [scope, setScope] = useState('buffer_1000m');
-  const [channels, setChannels] = useState(['sms', 'fcm']);
+  // Khu vực phát lệnh lấy từ backend (người nhận = thuê bao đăng ký khu vực đó). Kênh duy nhất đang chạy: FCM.
+  const [areas, setAreas] = useState([]);
+  const [areaId, setAreaId] = useState('');
+  const [areasError, setAreasError] = useState(null);
+  const requestIdRef = useRef(null);
+  const area = areas.find(a => String(a.id) === String(areaId));
+  const channels = ['fcm'];
   const [selectedTemplate, setSelectedTemplate] = useState('evacuation');
   const [message, setMessage] = useState(() => {
     return TEMPLATES[0].text.replace('{location}', locationName);
@@ -60,68 +87,74 @@ export default function BroadcastModal({
   const [step, setStep] = useState(1);
   const [confirmInput, setConfirmInput] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState(null);
   const [sendResult, setSendResult] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [previewError, setPreviewError] = useState(null);
+
+  useEffect(() => {
+    setPreview(null);
+    setPreviewError(null);
+    if (!areaId) return;
+    let stale = false;
+    broadcastApi.getPreview(areaId)
+      .then((p) => { if (!stale) setPreview(p); })
+      .catch((err) => { if (!stale) setPreviewError(err.message); });
+    return () => { stale = true; };
+  }, [areaId]);
 
   // Cập nhật nội dung khi thay đổi template hoặc sự cố
-  const handleSelectTemplate = (tplId) => {
+  const handleSelectTemplate = (tplId, location = locationName) => {
     setSelectedTemplate(tplId);
     const tpl = TEMPLATES.find(t => t.id === tplId);
     if (tpl) {
-      setMessage(tpl.text.replace('{location}', locationName));
+      setMessage(tpl.text.replace('{location}', location));
     }
   };
 
-  // Toggle kênh phát sóng (phải giữ ít nhất 1 kênh)
-  const toggleChannel = (channelId) => {
-    if (channels.includes(channelId)) {
-      if (channels.length === 1) {
-        alert('Phải chọn ít nhất 1 kênh phát sóng (SMS hoặc App Push)!');
-        return;
-      }
-      setChannels(channels.filter(c => c !== channelId));
-    } else {
-      setChannels([...channels, channelId]);
-    }
+  // Chọn ô đã duyệt: điền sẵn vùng chứa ô và nạp lại mẫu tin theo tên ô (admin vẫn sửa được).
+  const handleSelectBasis = (id) => {
+    setBasisId(id);
+    const next = approved.find(e => e.id === id);
+    if (!next) return;
+    if (areas.some(a => a.id === next.unit?.areaId)) setAreaId(String(next.unit.areaId));
+    handleSelectTemplate(selectedTemplate, next.location);
   };
 
-  // Đếm ký tự SMS (160 ký tự / tin)
+  useEffect(() => {
+    broadcastApi.getAreas()
+      .then((list) => {
+        setAreas(list);
+        // Điền sẵn khu vực của dự báo đang chọn (nếu có); admin vẫn đổi được.
+        const preset = activeEvent?.unit?.areaId;
+        if (preset != null && list.some(a => a.id === preset)) setAreaId(String(preset));
+      })
+      .catch(() => setAreasError('Không tải được danh sách khu vực. Không thể phát lệnh lúc này.'));
+  }, []);
+
+  // Giới hạn 160 ký tự của tin cảnh báo (FR4): một tin SMS không dấu
   const charCount = message.length;
-  const smsSegments = Math.ceil(charCount / 160) || 1;
-  const isOverSingleSms = charCount > 160;
-
-  // Tính toán người nhận ước tính
-  const recipientPreview = useMemo(() => {
-    return broadcastApi.getRecipientPreview(scope);
-  }, [scope]);
-
-  // Nhãn phạm vi
-  const scopeLabels = {
-    buffer_500m: 'Vùng đệm bán kính 500m (Khẩn cấp)',
-    buffer_1000m: 'Vùng đệm bán kính 1.000m (Khu dân cư)',
-    buffer_2000m: 'Vùng đệm bán kính 2.000m (Toàn xã/bản)',
-    aoi: 'Toàn bộ vùng giám sát trọng điểm AOI',
-    all: 'Toàn bộ thuê bao đã đăng ký trong huyện'
-  };
+  const isOverLimit = charCount > 160;
+  const reach = broadcastReach(preview);
+  const canConfirm = confirmInput.trim().toUpperCase() === 'XAC NHAN' && !!reach?.canSend;
 
   // Thực hiện phát lệnh
   const handleExecuteBroadcast = async () => {
     try {
       setIsSending(true);
+      setSendError(null);
       setStep(3);
 
-      const payload = {
-        landslideId: activeEvent?.id,
-        location: locationName,
-        scope,
-        scopeLabel: scopeLabels[scope],
-        channels,
+      requestIdRef.current ??= crypto.randomUUID();
+      const result = await broadcastApi.sendBroadcast({
+        requestId: requestIdRef.current,
+        areaId: area.id,
+        areaName: area.name,
+        runId: basis ? basis.id : null,
         message,
-        templateId: selectedTemplate,
-        issuedBy: currentUser?.fullName || 'Admin Tổng Chỉ Huy',
+        issuedBy: currentUser?.fullName || 'Admin',
         urgency: activeEvent?.risk === 'extreme' ? 'EXTREME' : 'HIGH'
-      };
-
-      const result = await broadcastApi.sendBroadcast(payload);
+      });
       setSendResult(result);
       setStep(4);
 
@@ -129,7 +162,8 @@ export default function BroadcastModal({
         onBroadcastSuccess(result);
       }
     } catch (err) {
-      alert(`Lỗi khi phát lệnh cảnh báo: ${err.message}`);
+      if (err.retryWithNewKey) requestIdRef.current = null;
+      setSendError(`Lỗi khi phát lệnh cảnh báo: ${err.message}`);
       setStep(2);
     } finally {
       setIsSending(false);
@@ -138,8 +172,10 @@ export default function BroadcastModal({
 
   const handleResetModal = () => {
     setStep(1);
+    setSendError(null);
     setConfirmInput('');
     setSendResult(null);
+    requestIdRef.current = null;
     onClose();
   };
 
@@ -158,7 +194,11 @@ export default function BroadcastModal({
       zIndex: 1000,
       padding: 20
     }}>
-      <div style={{
+      <div 
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="broadcast-modal-heading"
+        style={{
         maxWidth: 720,
         width: '100%',
         background: 'rgba(13, 19, 34, 0.98)',
@@ -232,98 +272,62 @@ export default function BroadcastModal({
           {/* STEP 1: SOẠN THẢO VÀ CẤU HÌNH PHÁT SÓNG */}
           {step === 1 && (
             <div>
-              {/* 1. Chọn Phạm Vi Phát Sóng (Scope) */}
+              {/* Căn cứ: ô cán bộ đã duyệt (không bắt buộc: lệnh thủ công khi chưa có dự báo vẫn được, và vẫn ghi nhật ký) */}
               <div style={{ marginBottom: 18 }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 8 }}>
-                  <Radio size={14} color="#38bdf8" /> 1. PHẠM VI PHÁT CẢNH BÁO (GEOFENCING & AOI):
+                <label htmlFor="broadcast-basis" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 8 }}>
+                  <CheckCircle2 size={14} color="#4ade80" /> CĂN CỨ PHÁT LỆNH: Ô ĐÃ ĐƯỢC CÁN BỘ DUYỆT
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                  {[
-                    { id: 'buffer_500m', title: 'Vòng đệm 500m', desc: 'Bán kính khẩn cấp ta-luy' },
-                    { id: 'buffer_1000m', title: 'Vòng đệm 1.000m', desc: 'Khu dân cư xung quanh' },
-                    { id: 'buffer_2000m', title: 'Vòng đệm 2.000m', desc: 'Toàn bộ địa bàn xã/bản' },
-                    { id: 'aoi', title: 'Vùng AOI Trọng Điểm', desc: 'Mù Cang Chải / Bắc Hà' },
-                    { id: 'all', title: 'Toàn Bộ Thuê Bao', desc: 'Tất cả người dân đăng ký' }
-                  ].map(s => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setScope(s.id)}
-                      style={{
-                        background: scope === s.id ? 'rgba(2, 132, 199, 0.25)' : 'rgba(255, 255, 255, 0.03)',
-                        border: `1px solid ${scope === s.id ? '#38bdf8' : 'rgba(255, 255, 255, 0.08)'}`,
-                        borderRadius: 8,
-                        padding: '10px 12px',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        color: scope === s.id ? '#fff' : '#94a3b8',
-                        transition: 'all 0.15s ease'
-                      }}
-                    >
-                      <div style={{ fontSize: 12, fontWeight: 700, color: scope === s.id ? '#38bdf8' : '#f8fafc' }}>
-                        {s.title}
-                      </div>
-                      <div style={{ fontSize: 10, color: '#64748b', marginTop: 2 }}>
-                        {s.desc}
-                      </div>
-                    </button>
+                <select
+                  id="broadcast-basis"
+                  value={basisId}
+                  onChange={(e) => handleSelectBasis(e.target.value)}
+                  style={{ width: '100%', background: 'rgba(6, 9, 17, 0.95)', color: '#fff', border: '1px solid rgba(74, 222, 128, 0.4)', borderRadius: 8, padding: '10px 12px', fontSize: 13 }}
+                >
+                  <option value="">-- Không gắn dự báo (phát lệnh thủ công) --</option>
+                  {approved.map(e => (
+                    <option key={e.id} value={e.id}>
+                      {e.location} · {RISK_LABELS[e.risk] || e.risk} · hiệu lực đến {fmtVN(e.validUntil)}
+                    </option>
                   ))}
+                </select>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 6 }}>
+                  {approved.length === 0
+                    ? 'Chưa có ô nào được duyệt và còn hiệu lực.'
+                    : basis
+                      ? 'Lệnh sẽ lưu dự báo này làm căn cứ và có hiệu lực theo dự báo. Chọn ô sẽ điền sẵn vùng chứa ô và nội dung tin.'
+                      : `${approved.length} ô đã duyệt còn hiệu lực. Không gắn dự báo thì lệnh vẫn được ghi nhật ký nhưng không có căn cứ đính kèm.`}
                 </div>
               </div>
 
-              {/* 2. Chọn Kênh Phát Tin & Xem Trước Người Nhận */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: 16,
-                background: 'rgba(0, 0, 0, 0.35)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-                borderRadius: 10,
-                padding: 14,
-                marginBottom: 18
-              }}>
-                {/* Checkbox Kênh truyền */}
-                <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>
-                    2. Kênh phát sóng viễn thông:
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 12, color: '#cbd5e1' }}>
-                      <input
-                        type="checkbox"
-                        checked={channels.includes('sms')}
-                        onChange={() => toggleChannel('sms')}
-                        style={{ width: 16, height: 16, accentColor: '#0284c7' }}
-                      />
-                      <MessageSquare size={15} color="#38bdf8" />
-                      <span>Tin nhắn <strong>SMS Khẩn Cấp</strong> (Telco Gateway)</span>
-                    </label>
+              {/* 1. Khu vực phát lệnh (người nhận = thuê bao đăng ký khu vực này) */}
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 8 }}>
+                  <Radio size={14} color="#38bdf8" /> 1. KHU VỰC PHÁT CẢNH BÁO:
+                </label>
+                <select
+                  aria-label="Khu vực phát cảnh báo"
+                  value={areaId}
+                  onChange={(e) => setAreaId(e.target.value)}
+                  style={{ width: '100%', background: 'rgba(6, 9, 17, 0.95)', color: '#fff', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: 8, padding: '10px 12px', fontSize: 13 }}
+                >
+                  <option value="">-- Chọn khu vực giám sát --</option>
+                  {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+                {areasError && <div style={{ fontSize: 11, color: '#f87171', marginTop: 6 }}>{areasError}</div>}
+              </div>
 
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 12, color: '#cbd5e1' }}>
-                      <input
-                        type="checkbox"
-                        checked={channels.includes('fcm')}
-                        onChange={() => toggleChannel('fcm')}
-                        style={{ width: 16, height: 16, accentColor: '#ea580c' }}
-                      />
-                      <Smartphone size={15} color="#fb923c" />
-                      <span>Thông báo đẩy <strong>FCM App Push</strong> (Mobile)</span>
-                    </label>
-                  </div>
+              {/* 2. Kênh phát: chỉ FCM đang hoạt động */}
+              <div style={{ marginBottom: 18 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>
+                  2. Kênh phát sóng:
                 </div>
-
-                {/* Recipient Preview */}
-                <div style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.08)', paddingLeft: 16 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <Users size={13} color="#22c55e" /> Ước tính người nhận:
-                  </div>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: '#4ade80' }}>
-                    ~{recipientPreview.total.toLocaleString()} <span style={{ fontSize: 12, fontWeight: 500, color: '#94a3b8' }}>người dân</span>
-                  </div>
-                  <div style={{ fontSize: 10, color: '#64748b', marginTop: 4, lineHeight: 1.5 }}>
-                    • Dân cư thường trú: <strong>{recipientPreview.residents}</strong> | Cứu nạn tại chỗ: <strong>{recipientPreview.responders}</strong><br />
-                    • Độ trễ truyền phát dự kiến: <strong>&lt; {recipientPreview.estimatedLatencySec}s</strong>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#cbd5e1' }}>
+                  <Smartphone size={15} color="#fb923c" />
+                  <span>Thông báo đẩy <strong>FCM App Push</strong> tới người dân đã đăng ký khu vực</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: '#64748b', marginTop: 6 }}>
+                  <MessageSquare size={14} />
+                  <span>Tin nhắn <strong>SMS</strong> tới người dân bật nhận SMS cho khu vực (không cần cài app; cước khoảng 450 đ/tin).</span>
                 </div>
               </div>
 
@@ -364,13 +368,12 @@ export default function BroadcastModal({
                   <label style={{ fontSize: 12, fontWeight: 700, color: '#cbd5e1' }}>
                     4. NỘI DUNG PHÁT CẢNH BÁO:
                   </label>
-                  {/* SMS Counter */}
                   <span style={{
                     fontSize: 11,
                     fontWeight: 600,
-                    color: isOverSingleSms ? '#fb923c' : '#38bdf8'
+                    color: isOverLimit ? '#fb923c' : '#38bdf8'
                   }}>
-                    {charCount}/160 ký tự ({smsSegments} SMS {isOverSingleSms && '⚠️'})
+                    {charCount}/160 ký tự {isOverLimit && '⚠️'}
                   </span>
                 </div>
 
@@ -395,10 +398,18 @@ export default function BroadcastModal({
                   placeholder="Nhập nội dung cảnh báo khẩn cấp gửi tới người dân..."
                 />
 
-                {isOverSingleSms && (
-                  <div style={{ fontSize: 10, color: '#fb923c', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                {isOverLimit && (
+                  <div role="alert" style={{ fontSize: 10, color: '#fb923c', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Info size={12} />
-                    Nội dung vượt 160 ký tự sẽ được gửi dưới dạng tin nhắn ghép (2 SMS). Khuyến nghị rút gọn để tối ưu tốc độ nhận tin.
+                    Nội dung vượt giới hạn 160 ký tự của tin cảnh báo. Hãy rút gọn trước khi phát.
+                  </div>
+                )}
+                {area && (
+                  <div style={{ fontSize: 11, color: previewError ? '#f87171' : '#94a3b8', marginTop: 6 }}>
+                    {previewError
+                      || (preview
+                        ? reach.summary
+                        : 'Đang đếm người nhận…')}
                   </div>
                 )}
               </div>
@@ -423,7 +434,7 @@ export default function BroadcastModal({
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  disabled={!message.trim()}
+                  disabled={!message.trim() || !area || isOverLimit}
                   style={{
                     background: '#dc2626',
                     color: '#fff',
@@ -468,17 +479,37 @@ export default function BroadcastModal({
                 <ShieldAlert size={34} color="#ef4444" />
               </div>
 
+              {sendError && (
+                <div role="alert" style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.4)',
+                  borderRadius: 8, padding: 10, color: '#fca5a5', fontSize: 13, marginBottom: 16, textAlign: 'left' }}>
+                  {sendError}
+                </div>
+              )}
+
               <h3 style={{ fontSize: 18, fontWeight: 800, color: '#f87171', margin: '0 0 8px 0' }}>
                 XÁC NHẬN BÁO ĐỘNG ĐỎ KHẨN CẤP
               </h3>
 
               <p style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.6, maxWidth: 540, margin: '0 auto 16px' }}>
-                Đồng chí đang chuẩn bị phát lệnh di dời/cảnh báo khẩn cấp tới{' '}
+                Đồng chí đang chuẩn bị phát lệnh cảnh báo khẩn cấp tới{' '}
                 <strong style={{ color: '#fff', textDecoration: 'underline' }}>
-                  ~{recipientPreview.total.toLocaleString()} người dân
+                  toàn bộ người dân đã đăng ký khu vực
                 </strong>{' '}
-                tại khu vực <strong>{locationName}</strong> qua các kênh{' '}
-                <strong>[{channels.join(', ').toUpperCase()}]</strong>.
+                <strong>{area?.name}</strong> qua kênh{' '}
+                <strong>[{reach?.channels.length ? reach.channels.join(' + ') : 'FCM APP PUSH + SMS'}]</strong>.
+              </p>
+
+              <p style={{ fontSize: 12, color: basis ? '#4ade80' : '#94a3b8', margin: '0 auto 16px' }}>
+                {basis
+                  ? `Căn cứ: dự báo đã duyệt ${basis.location} (${RISK_LABELS[basis.risk] || basis.risk}), hiệu lực đến ${fmtVN(basis.validUntil)}.`
+                  : 'Căn cứ: không gắn dự báo (lệnh thủ công).'}
+              </p>
+
+              <p role="status" style={{ fontSize: 13, color: reach?.canSend ? '#fbbf24' : '#f87171', margin: '0 auto 16px', fontWeight: 700 }}>
+                {previewError
+                  || (!preview
+                    ? 'Đang đếm người nhận…'
+                    : reach.sendText)}
               </p>
 
               <div style={{
@@ -540,20 +571,20 @@ export default function BroadcastModal({
                 <button
                   type="button"
                   onClick={handleExecuteBroadcast}
-                  disabled={confirmInput.trim().toUpperCase() !== 'XAC NHAN'}
+                  disabled={!canConfirm}
                   style={{
-                    background: confirmInput.trim().toUpperCase() === 'XAC NHAN' ? '#dc2626' : 'rgba(220, 38, 38, 0.3)',
+                    background: canConfirm ? '#dc2626' : 'rgba(220, 38, 38, 0.3)',
                     color: '#fff',
                     border: 'none',
                     padding: '10px 26px',
                     borderRadius: 8,
                     fontSize: 12,
                     fontWeight: 800,
-                    cursor: confirmInput.trim().toUpperCase() === 'XAC NHAN' ? 'pointer' : 'not-allowed',
+                    cursor: canConfirm ? 'pointer' : 'not-allowed',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    boxShadow: confirmInput.trim().toUpperCase() === 'XAC NHAN' ? '0 0 25px rgba(220, 38, 38, 0.7)' : 'none'
+                    boxShadow: canConfirm ? '0 0 25px rgba(220, 38, 38, 0.7)' : 'none'
                   }}
                 >
                   <Send size={15} /> XÁC NHẬN PHÁT LỆNH NGAY
@@ -569,10 +600,10 @@ export default function BroadcastModal({
                 <RefreshCw size={36} color="#38bdf8" />
               </div>
               <h4 style={{ fontSize: 16, fontWeight: 700, color: '#fff', margin: '0 0 6px 0' }}>
-                Đang truyền tải lệnh cảnh báo đến Gateway...
+                Đang gửi lệnh cảnh báo...
               </h4>
               <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>
-                Đang kích hoạt hạ tầng Viettel/VNPT SMS Gateway và Firebase Cloud Messaging
+                Đang gửi qua Firebase Cloud Messaging
               </p>
             </div>
           )}
@@ -595,7 +626,7 @@ export default function BroadcastModal({
               </div>
 
               <h4 style={{ fontSize: 18, fontWeight: 800, color: '#4ade80', margin: '0 0 8px 0' }}>
-                PHÁT LỆNH BÁO ĐỘNG THÀNH CÔNG!
+                ĐÃ GỬI LỆNH CẢNH BÁO
               </h4>
 
               <p style={{ fontSize: 13, color: '#cbd5e1', margin: '0 0 16px 0' }}>
@@ -612,7 +643,7 @@ export default function BroadcastModal({
                 color: '#94a3b8',
                 marginBottom: 20
               }}>
-                {sendResult.summary}
+                {sendResultText(sendResult)}
               </div>
 
               <div>

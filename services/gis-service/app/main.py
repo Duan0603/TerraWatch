@@ -1,4 +1,5 @@
 import os
+import uuid
 import logging
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
@@ -15,6 +16,8 @@ from app.pipeline.terrain_client import OpenMeteoElevationClient
 from app.pipeline.terrain_repository import TerrainRepository
 from app.pipeline.snapshot_processor import SnapshotProcessor
 from app.pipeline.snapshot_repository import SnapshotRepository
+from app.pipeline.live_rainfall import LiveRainfallService, load_climatology, location_key
+from app.pipeline import rain_warning
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("gis-service")
@@ -41,6 +44,92 @@ terrain_client = OpenMeteoElevationClient()
 terrain_repo = TerrainRepository()
 snapshot_processor = SnapshotProcessor()
 snapshot_repo = SnapshotRepository()
+live_rainfall = LiveRainfallService()
+
+
+@app.on_event("startup")
+def start_live_weather():
+    live_rainfall.start()
+
+
+@app.on_event("shutdown")
+def stop_live_weather():
+    live_rainfall.stop()
+
+
+@app.get("/api/v1/gis/rainfall/live/status")
+def live_weather_status():
+    return {"success": True, **live_rainfall.state}
+
+
+@app.get("/api/v1/gis/rainfall/live/map")
+def live_weather_map():
+    """All cached locations as GeoJSON for the staff-only experimental GRU map layer. Reads the cache only."""
+    try:
+        return live_rainfall.map_collection()
+    except Exception:
+        raise HTTPException(status_code=503, detail="Kho dữ liệu mưa tạm thời chưa sẵn sàng. Vui lòng thử lại.")
+
+
+@app.get("/api/v1/gis/rainfall/live")
+def live_weather(latitude: float = Query(..., ge=-90, le=90), longitude: float = Query(..., ge=-180, le=180)):
+    """Read scheduled snapshots only; arbitrary browser requests never trigger upstream calls."""
+    try:
+        result = live_rainfall.read(latitude, longitude)
+    except Exception:
+        raise HTTPException(status_code=503, detail="Kho dữ liệu mưa tạm thời chưa sẵn sàng. Vui lòng thử lại.")
+    if result is None:
+        raise HTTPException(status_code=404, detail="Điểm chưa có dữ liệu. Tác vụ tự động đang khởi tạo hoặc điểm chưa đăng ký theo dõi.")
+    return {"success": True, **result}
+
+
+@app.get("/api/v1/gis/rainfall/simulate/locations")
+def rain_simulation_locations():
+    """Points the demo rain simulator can score (terrain/soil ready). Reads a config file only."""
+    return {"success": True, "items": live_rainfall.simulation_locations()}
+
+
+@app.get("/api/v1/gis/rainfall/simulate")
+def rain_simulation(key: str = Query(..., max_length=40), past_7d_mm: float = Query(..., ge=0, le=2000),
+                    next_24h_mm: float = Query(..., ge=0, le=1000)):
+    """Demo: synthetic rain through the real GRU. GET because it stores nothing (the gateway only passes GET)."""
+    result = live_rainfall.simulate(key, past_7d_mm, next_24h_mm)
+    if not result.get("ready"):
+        status = 404 if result.get("reason") == "STATIC_FEATURES_UNAVAILABLE" else 503
+        raise HTTPException(status_code=status, detail="Không mô phỏng được cho điểm này." if status == 404
+                            else "Mô hình chưa trả kết quả. Vui lòng thử lại.")
+    return {"success": True, "simulated": True, "past_7d_mm": past_7d_mm, "next_24h_mm": next_24h_mm, **result}
+
+
+@app.get("/api/v1/gis/rainfall/live/history")
+def live_weather_history(latitude: float = Query(..., ge=-90, le=90), longitude: float = Query(..., ge=-180, le=180),
+                         days: int = Query(7, ge=1, le=90)):
+    """Hourly as-issued rainfall snapshots kept by the scheduler, oldest first. Reads the database only."""
+    try:
+        rows = live_rainfall.history(latitude, longitude, days)
+    except Exception:
+        raise HTTPException(status_code=503, detail="Kho dữ liệu mưa tạm thời chưa sẵn sàng. Vui lòng thử lại.")
+    climate = load_climatology(location_key(latitude, longitude))
+    thresholds = climate and {"period": climate["period"], **{k: climate["windows"]["24"][k] for k in ("p95", "p99")}}
+    return {"success": True, "source_kind": "WEATHER_MODEL_ESTIMATE", "experimental": True,
+            "thresholds_24h": thresholds, "items": rows}
+
+@app.get("/api/v1/gis/rainfall/warning/sites")
+def rain_warning_sites():
+    """Story 4.41: warning sites with thresholds, impact zone and replay list. Reads a config file only."""
+    data = rain_warning.sites()
+    if not data:
+        raise HTTPException(status_code=503, detail="Chưa có cấu hình cảnh báo theo mưa.")
+    return data
+
+
+@app.get("/api/v1/gis/rainfall/warning/replay/{replay_id}")
+def rain_warning_replay(replay_id: str):
+    """Story 4.41: hour-by-hour warning level through a recorded event (observed rain only)."""
+    data = rain_warning.replay(replay_id)
+    if not data:
+        raise HTTPException(status_code=404, detail="Không có dữ liệu phát lại này.")
+    return data
 
 # --- Request / Response Models ---
 class IngestRainfallRequest(BaseModel):
@@ -90,7 +179,7 @@ def trigger_rainfall_ingestion(req: IngestRainfallRequest):
         units = rainfall_repo.get_assessment_units(area_id=req.area_id, unit_id=req.unit_id)
     except Exception as e:
         logger.error(f"Database error while querying assessment units: {e}")
-        raise HTTPException(status_code=500, detail=f"Database connection error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Database connection error.")
 
     if not units:
         raise HTTPException(status_code=404, detail="No active assessment units found for the specified filter.")
@@ -143,8 +232,9 @@ def trigger_rainfall_ingestion(req: IngestRainfallRequest):
             logger.error(f"Unexpected error processing unit {u_id}: {e}")
             unit_results.append({"unit_id": u_id, "status": "failed", "error": str(e)})
 
+    all_failed = bool(unit_results) and all(r["status"] == "failed" for r in unit_results)
     return {
-        "success": True,
+        "success": not all_failed,
         "total_units_evaluated": len(units),
         "total_observations_saved": total_obs_saved,
         "total_forecasts_saved": total_fcst_saved,
@@ -186,14 +276,17 @@ def get_rainfall_summary(unit_id: str):
         return {"success": True, "data": summary}
     except HTTPException:
         raise
+    except RainfallClientError as e:
+        logger.error(f"Weather provider error for {unit_id}: {e}")
+        raise HTTPException(status_code=502, detail="Weather provider unavailable.")
     except Exception as e:
         logger.error(f"Error fetching rainfall summary for {unit_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 @app.get("/api/v1/gis/rainfall/live-sample")
 def get_live_rainfall_sample(
-    lat: float = Query(22.525, description="Vĩ độ (Mặc định: Bát Xát, Lào Cai)"),
-    lon: float = Query(103.855, description="Kinh độ (Mặc định: Bát Xát, Lào Cai)")
+    lat: float = Query(22.525, ge=-90, le=90, description="Vĩ độ (Mặc định: Bát Xát, Lào Cai)"),
+    lon: float = Query(103.855, ge=-180, le=180, description="Kinh độ (Mặc định: Bát Xát, Lào Cai)")
 ):
     """
     Endpoint chẩn đoán: Gọi trực tiếp Open-Meteo và tính toán mẫu cho một tọa độ GPS bất kỳ.
@@ -207,7 +300,8 @@ def get_live_rainfall_sample(
             "summary": processed["summary"]
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error("Live rainfall sample failed: %s", e)
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 # --- Terrain Endpoints (Story 2.2) ---
 
@@ -274,7 +368,7 @@ def extract_terrain(req: TerrainExtractRequest):
         raise
     except Exception as e:
         logger.error("Terrain extraction failed: %s", e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 
 @app.get("/api/v1/gis/terrain/{unit_id}")
@@ -295,7 +389,7 @@ def get_terrain_summary(unit_id: str):
         raise
     except Exception as e:
         logger.error("Error retrieving terrain summary for %s: %s", unit_id, e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 # --- Feature Snapshot Endpoints (Story 2.3) ---
 
@@ -311,7 +405,10 @@ def create_feature_snapshots(req: CreateSnapshotRequest):
         if not units:
             raise HTTPException(status_code=404, detail="No active assessment units found.")
 
-        as_of_dt = SnapshotProcessor.parse_iso_utc(req.as_of_time) if req.as_of_time else None
+        try:
+            as_of_dt = SnapshotProcessor.parse_iso_utc(req.as_of_time) if req.as_of_time else None
+        except ValueError:
+            raise HTTPException(status_code=422, detail="as_of_time is not a valid ISO-8601 timestamp.")
 
         created_snapshots = []
         for u in units:
@@ -353,7 +450,7 @@ def create_feature_snapshots(req: CreateSnapshotRequest):
         raise
     except Exception as e:
         logger.error("Error creating feature snapshots: %s", e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 
 @app.get("/api/v1/gis/snapshots/latest/{unit_id}")
@@ -374,7 +471,7 @@ def get_latest_feature_snapshot(unit_id: str):
         raise
     except Exception as e:
         logger.error("Error retrieving latest snapshot for %s: %s", unit_id, e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 
 @app.get("/api/v1/gis/snapshots/{snapshot_id}")
@@ -382,6 +479,10 @@ def get_feature_snapshot_by_id(snapshot_id: str):
     """
     Truy vấn bản ghi feature snapshot theo UUID định danh duy nhất.
     """
+    try:
+        uuid.UUID(snapshot_id)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="snapshot_id must be a UUID.")
     try:
         snapshot = snapshot_repo.get_snapshot_by_id(snapshot_id)
         if not snapshot:
@@ -395,7 +496,7 @@ def get_feature_snapshot_by_id(snapshot_id: str):
         raise
     except Exception as e:
         logger.error("Error retrieving snapshot %s: %s", snapshot_id, e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
 # --- Legacy & Tiling Endpoints (Retained for Compatibility) ---
 

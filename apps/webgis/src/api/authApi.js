@@ -1,8 +1,10 @@
 import axiosClient from './axiosClient';
-import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
-import { auth } from '../config/firebase';
-
-let confirmationResult = null;
+import { registerErrorMessage, resetErrorMessage } from './registerError';
+// Story 4.44: the phone code is made and texted by our own server (SMS Gateway on a phone), not Firebase:
+// no reCAPTCHA and no Firebase billing. The last right code is remembered so a retry after a failed sign-up
+// (e.g. weak password) does not need a new SMS.
+let lastVerified = null;
+const otpError = (err, fallback) => err.response?.data?.message || (err.response ? fallback : 'Không kết nối được máy chủ. Thử lại sau.');
 
 // Chuyển đổi định dạng số điện thoại Việt Nam sang chuẩn quốc tế E.164 (+84...)
 export const formatToE164 = (phone) => {
@@ -15,39 +17,6 @@ export const formatToE164 = (phone) => {
   return cleaned;
 };
 
-// Khởi tạo reCAPTCHA ẩn cho Firebase Phone Auth
-export const getOrCreateRecaptcha = async (containerId = 'recaptcha-container') => {
-  let element = document.getElementById(containerId);
-  if (!element) {
-    element = document.createElement('div');
-    element.id = containerId;
-    element.style.position = 'fixed';
-    element.style.bottom = '0';
-    element.style.left = '0';
-    element.style.zIndex = '-1';
-    document.body.appendChild(element);
-  }
-
-  if (window.recaptchaVerifier) {
-    try {
-      window.recaptchaVerifier.clear();
-    } catch (e) {
-      // bỏ qua lỗi nếu đã giải phóng
-    }
-    window.recaptchaVerifier = null;
-  }
-
-  window.recaptchaVerifier = new RecaptchaVerifier(auth, element, {
-    size: 'invisible',
-    callback: () => {
-      // reCAPTCHA hoàn tất tự động
-    }
-  });
-
-  await window.recaptchaVerifier.render();
-  return window.recaptchaVerifier;
-};
-
 export const authApi = {
   // Đăng nhập cán bộ / admin — xác thực thật qua Core API, trả về role thật từ JWT
   async login({ email, password }) {
@@ -55,41 +24,8 @@ export const authApi = {
       const data = await axiosClient.post('/auth/login', { email, password });
       return data;
     } catch (err) {
-      // Backend Core API đã trả lời (sai mật khẩu, tài khoản không tồn tại, v.v.) — đây là lỗi
-      // THẬT, không được nuốt và giả vờ đăng nhập thành công. Trước đây code che hết lỗi 401
-      // bằng một JWT giả đoán role qua chuỗi email, khiến phân quyền admin/officer vô nghĩa.
-      if (err.response) {
-        throw err;
-      }
-      // Chỉ rơi vào chế độ Demo khi THỰC SỰ không gọi được Backend (mất mạng / server chưa chạy),
-      // phục vụ dev offline. Gắn rõ cờ `isMock` để UI có thể cảnh báo đây không phải phiên thật.
-      console.warn('Không kết nối được Core API, chuyển sang chế độ Demo Auth (offline):', err.message);
-      const lowerEmail = email.toLowerCase();
-      let role = 'admin';
-      let fullName = 'Admin Tổng Chỉ Huy TerraWatch';
-      let id = 'user-admin-01';
-
-      if (lowerEmail.includes('citizen')) {
-        role = 'citizen';
-        fullName = 'Anh Giàng A Páo (Người dân Bản Lìm Mông)';
-        id = 'user-citizen-01';
-      } else if (lowerEmail.includes('officer')) {
-        role = 'officer';
-        fullName = 'Đ/c Nguyễn Văn Huy (Cán bộ Phòng chống Thiên tai)';
-        id = 'user-officer-01';
-      }
-
-      return {
-        token: `mock_jwt_token_${role}_${Date.now()}`,
-        role,
-        isMock: true,
-        user: {
-          id,
-          fullName,
-          email,
-          role,
-        }
-      };
+      // Mọi lỗi (sai mật khẩu, mất kết nối...) là lỗi thật: không giả lập phiên đăng nhập.
+      throw err;
     }
   },
 
@@ -109,122 +45,111 @@ export const authApi = {
     }
   },
 
-  // Gửi mã OTP xác thực số điện thoại THẬT qua Firebase Phone Auth
-  async sendSmsOtp(phoneNumber, containerId = 'recaptcha-container') {
+  // Gửi mã OTP 6 số tới số điện thoại thật (Story 4.44: máy chủ tự gửi SMS)
+  async sendSmsOtp(phoneNumber) {
     const formatted = formatToE164(phoneNumber);
     try {
-      const verifier = await getOrCreateRecaptcha(containerId);
-      const conf = await signInWithPhoneNumber(auth, formatted, verifier);
-      confirmationResult = conf;
-      window.confirmationResult = conf;
-
-      return {
-        success: true,
-        isRealSms: true,
-        formattedPhone: formatted,
-        message: `Mã OTP đã được Google Firebase gửi về số điện thoại thực tế: ${formatted}`
-      };
+      await axiosClient.post('/auth/phone-otp/request', { phoneNumber: formatted });
     } catch (err) {
-      console.error('Firebase Phone Auth báo lỗi chi tiết:', err);
-      let humanMsg = err.message;
-      if (err.code === 'auth/invalid-phone-number') {
-        humanMsg = 'Số điện thoại không đúng định dạng quốc tế (VD: 0865396352).';
-      } else if (err.code === 'auth/too-many-requests') {
-        humanMsg = 'Đã đạt hạn mức SMS tối đa trong ngày của Firebase (10 SMS/ngày).';
-      } else if (err.code === 'auth/quota-exceeded') {
-        humanMsg = 'Dự án đã sử dụng hết hạn mức SMS.';
-      } else if (err.code === 'auth/argument-error') {
-        humanMsg = 'Lỗi cấu hình phần tử reCAPTCHA: ' + err.message;
-      }
+      throw new Error(otpError(err, 'Chưa gửi được mã xác thực.'));
+    }
+    lastVerified = null;
+    return { success: true, isRealSms: true, formattedPhone: formatted, message: `Mã xác thực đã được gửi tới ${formatted}` };
+  },
 
-      // Nếu gặp lỗi mạng hoặc quota, fallback sang chế độ mock để không gián đoạn
-      const mockOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      return {
-        success: true,
-        isRealSms: false,
-        otp: mockOtp,
-        formattedPhone: formatted,
-        warning: humanMsg,
-        message: `Chế độ dự phòng: Mã OTP mô phỏng là ${mockOtp}`
-      };
+  // Kiểm tra mã trong SMS; đúng thì máy chủ trả phoneToken dùng một lần để đăng ký / đặt lại mật khẩu.
+  async verifySmsOtp(phoneNumber, otpCode) {
+    const phone = formatToE164(phoneNumber);
+    const code = String(otpCode || '').trim();
+    if (lastVerified?.phone === phone && lastVerified.code === code) return { success: true, idToken: lastVerified.token };
+    try {
+      const res = await axiosClient.post('/auth/phone-otp/verify', { phoneNumber: phone, code });
+      lastVerified = { phone, code, token: res.phoneToken };
+      return { success: true, idToken: res.phoneToken, message: 'Đã xác thực số điện thoại.' };
+    } catch (err) {
+      throw new Error(otpError(err, 'Mã OTP không chính xác hoặc đã hết hạn.'));
     }
   },
 
-  // Xác thực mã OTP số điện thoại (Hỗ trợ xác thực tin nhắn thật từ Firebase)
-  async verifySmsOtp(phoneNumber, otpCode, expectedOtp) {
-    if (confirmationResult || window.confirmationResult) {
-      try {
-        const conf = confirmationResult || window.confirmationResult;
-        const res = await conf.confirm(otpCode);
-        return {
-          success: true,
-          user: res.user,
-          isRealSms: true,
-          message: 'Xác thực số điện thoại thật qua SMS Firebase thành công!'
-        };
-      } catch (err) {
-        if (err.code === 'auth/invalid-verification-code') {
-          throw new Error('Mã OTP không đúng với tin nhắn SMS gửi về điện thoại của bạn.');
-        } else if (err.code === 'auth/code-expired') {
-          throw new Error('Mã OTP trong tin nhắn SMS đã hết hạn. Vui lòng bấm gửi lại mã mới.');
-        }
-        if (expectedOtp && otpCode === expectedOtp) {
-          return { success: true, isRealSms: false, message: 'Xác thực thành công qua mã dự phòng.' };
-        }
-        throw new Error(err.message || 'Mã OTP không chính xác.');
-      }
+  // Story 4.19: báo trùng email ngay ở bước nhập thông tin, trước khi tốn một tin nhắn OTP.
+  // Lỗi mạng thì coi như "chưa biết" (false): lúc đăng ký máy chủ vẫn chặn email trùng bằng 409.
+  async emailExists(email) {
+    try {
+      const data = await axiosClient.get('/auth/email-exists', { params: { email: email.trim() } });
+      return data?.exists === true;
+    } catch {
+      return false;
     }
-
-    if (otpCode === expectedOtp || otpCode === '123456') {
-      return { success: true, isRealSms: false, message: 'Xác thực số điện thoại thành công.' };
-    }
-    throw new Error('Mã OTP không chính xác hoặc đã hết hạn. Vui lòng kiểm tra lại.');
   },
 
-  // Đăng ký tài khoản Cán bộ (Yêu cầu Admin xét duyệt - UC06)
-  // LƯU Ý: `POST /auth/register-officer-request` KHÔNG tồn tại trên Core API — tạo tài khoản
-  // officer/admin công khai nằm ngoài phạm vi Story 1.1 (xem AC1: "no public way to create
-  // officer/admin account"). Luồng này luôn rơi vào nhánh mô phỏng bên dưới cho mọi môi trường,
-  // không chỉ khi offline. Hồ sơ KHÔNG được lưu ở đâu cả — đây là UI demo, chưa có hàng đợi
-  // phê duyệt thật phía backend.
+  // Story 4.21: quên mật khẩu bằng mã 6 số gửi qua email (không tốn SMS, không cần Firebase Blaze).
+  async requestEmailCode(email) {
+    try {
+      await axiosClient.post('/auth/password-reset/email/request', { email: email.trim() });
+    } catch (err) {
+      throw new Error(resetErrorMessage(err));
+    }
+  },
+
+  async verifyEmailCode(email, code) {
+    try {
+      const data = await axiosClient.post('/auth/password-reset/email/verify', { email: email.trim(), code });
+      return data.resetToken;
+    } catch (err) {
+      throw new Error(resetErrorMessage(err));
+    }
+  },
+
+  async completeEmailReset({ email, resetToken, newPassword }) {
+    try {
+      await axiosClient.post('/auth/password-reset/email/complete', { email: email.trim(), resetToken, newPassword });
+    } catch (err) {
+      throw new Error(resetErrorMessage(err));
+    }
+  },
+
+  // Story 4.20: quên mật khẩu bằng OTP của số điện thoại đã đăng ký.
+  // Hỏi trước xem email + SĐT có khớp một tài khoản không, để sai thì không tốn tin nhắn OTP.
+  async canResetPassword(email, phoneNumber) {
+    try {
+      const data = await axiosClient.post('/auth/password-reset/check', { email: email.trim(), phoneNumber });
+      return data?.eligible === true;
+    } catch {
+      return false;
+    }
+  },
+
+  async resetPassword({ email, phoneNumber, phoneToken, newPassword }) {
+    try {
+      await axiosClient.post('/auth/password-reset', { email: email.trim(), phoneNumber, phoneToken, newPassword });
+    } catch (err) {
+      const status = err.response?.status;
+      const message = err.response?.data?.message || '';
+      if (!err.response) throw new Error('Không kết nối được máy chủ. Thử lại sau.');
+      if (/token/i.test(message)) throw new Error('Mã OTP không hợp lệ hoặc đã hết hạn. Hãy gửi lại mã.');
+      if (status === 400) throw new Error(message || 'Thông tin chưa hợp lệ.');
+      throw new Error(`Không đặt lại được mật khẩu (mã lỗi ${status}).`);
+    }
+  },
+
+  // Story 4.8: gửi hồ sơ cán bộ (cần SĐT đã xác minh OTP). Tài khoản ở trạng thái "chờ duyệt"
+  // cho tới khi quản trị viên phê duyệt; requestId là mã thật do máy chủ trả về.
   async registerOfficerRequest(data) {
     try {
-      const res = await axiosClient.post('/auth/register-officer-request', data);
-      return res;
+      return await axiosClient.post('/auth/officer-requests', data);
     } catch (err) {
-      await new Promise((r) => setTimeout(r, 600));
-      return {
-        success: true,
-        isMock: true,
-        requestId: `REG-OFFICER-${Date.now().toString().slice(-6)}`,
-        message: 'Hồ sơ đã được ghi nhận (chế độ demo — tính năng duyệt cán bộ thật chưa triển khai ở backend).',
-        status: 'pending_approval'
-      };
+      throw new Error(registerErrorMessage(err));
     }
   },
 
   // Đăng ký tài khoản Công dân (Nhận cảnh báo SMS/Push - UC07)
-  // Backend luôn ép role = citizen bất kể truyền gì (xem AC1 Story 1.1) — gửi `role` ở đây
-  // chỉ để tương thích payload cũ, backend sẽ bỏ qua trường này.
+  // Backend luôn tạo role = citizen (Story 1.1 AC1) nên web không gửi `role`.
   async registerCitizen(data) {
+    // Mọi lỗi (409 email trùng, 400 dữ liệu sai, mất mạng) đều báo rõ cho người dùng: không có tài khoản giả.
     try {
-      const res = await axiosClient.post('/auth/register', { ...data, role: 'citizen' });
-      return res;
+      return await axiosClient.post('/auth/register', data);
     } catch (err) {
-      // Lỗi thật từ backend (email đã tồn tại -> 409, mật khẩu < 8 ký tự -> 400, v.v.) phải
-      // được báo cho người dùng, không được giả vờ đăng ký thành công.
-      if (err.response) {
-        throw err;
-      }
-      // Chỉ mô phỏng khi backend không gọi được (offline dev).
-      await new Promise((r) => setTimeout(r, 600));
-      return {
-        success: true,
-        isMock: true,
-        userId: `citizen-${Date.now().toString().slice(-6)}`,
-        message: 'Đăng ký tài khoản công dân thành công (chế độ demo offline).',
-        role: 'citizen'
-      };
+      throw new Error(registerErrorMessage(err));
     }
   },
 

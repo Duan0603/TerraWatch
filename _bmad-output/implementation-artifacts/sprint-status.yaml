@@ -1,5 +1,5 @@
 # generated: 2026-10-02
-# last_updated: 2026-10-23
+# last_updated: 2026-11-10
 # project: SECapstone
 # project_key: TERRA
 # tracking_system: file-system
@@ -33,14 +33,55 @@ development_status:
   epic-3-retrospective: optional
 
   epic-4: in-progress
-  4-1-persisted-forecast-jobs-redis-events-resilience: backlog
-  4-2-webgis-forecast-review-queue: done
-  4-3-rainfall-terrain-24h-hazard-dashboard: done
-  4-4-admin-emergency-alert-broadcast-sms-app-push-notification: done
+  4-1-persisted-forecast-jobs-redis-events-resilience: done
+  4-2-webgis-forecast-review-queue: review
+  4-3-rainfall-terrain-24h-hazard-dashboard: review
+  4-4-admin-emergency-alert-broadcast-sms-app-push-notification: review
+  4-4-backend-admin-broadcast-persistence-delivery: done
+  4-5-webgis-p0-fixes-after-live-review: review
+  4-6-webgis-honesty-fixes: review
+  4-7-review-fixes-security-and-honesty: review
+  4-8-officer-registration-request-flow: review
+  4-9-field-report-photos-need-login: review
+  4-10-admin-user-management: review
+  4-11-aoi-management: review
+  4-12-field-report-status: review
+  4-13-forecast-run-comparison: review
+  4-14-review-audit-log: review
+  4-15-broadcast-revoke-and-deliveries: review
+  4-16-webgis-login-redesign: review
+  4-17-registration-dialogs-redesign: review
+  4-18-login-transition-animation: review
+  4-19-register-email-check: review
+  4-20-forgot-password: review
+  4-21-forgot-password-email-code: review
+  4-22-login-preload-home: review
+  4-23-security-review-round-2: review
+  4-24-webgis-maintenance-batch-1: review
+  4-27-admin-audit-log: review
+  4-26-webgis-system-health-panel: review
+  4-25-aoi-draw-polish: review
+  4-28-webgis-e2e-playwright: review
+  4-29-model-card-page: review
+  4-31-navbar-and-health-label: review
+  4-33-navbar-aria-labels: review
+  4-34-review-kpi: review
+  4-35-live-updates-sse: review
+  4-36-split-dashboard: review
+  4-37-navbar-tools-menu: review
+  4-38-confirmed-landslides-layer: review
+  4-39-confirmed-layer-fixes: review
+  4-40-map-overlay-layout: review
+  4-41-rain-warning-lang-nu: review
+  4-30-demo-seed-availability: review
+  4-39-core-multi-phase-sms-alert-system: review
+  4-42-webgis-citizen-alert-subscriptions: review
+  4-43-citizen-today-status-and-profile: review
+  4-44-phone-otp-via-own-sms: review
   epic-4-retrospective: optional
 
   epic-5: backlog
-  5-1-citizen-alert-subscription-emergency-alert-reception-push-sms: backlog
+  5-1-citizen-alert-subscription-emergency-alert-reception-push-sms: review
   5-2-mobile-community-field-report-photo-gps: review
   5-3-expiry-aware-offline-geofencing-sqlite: review
   5-9-mobile-hazard-map: done

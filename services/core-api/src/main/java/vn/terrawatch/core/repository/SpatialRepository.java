@@ -44,7 +44,7 @@ public class SpatialRepository {
             UPDATE core_schema.landslide_events
             SET 
                 status = CAST(? AS core_schema.verification_status),
-                risk_level = CASE WHEN ? IS NOT NULL THEN CAST(? AS core_schema.risk_level) ELSE risk_level END,
+                risk_level = COALESCE(CAST(? AS core_schema.risk_level), risk_level), -- null keeps the old level (was a 500: untyped parameter)
                 officer_note = ?,
                 verified_by = ?,
                 verified_at = CURRENT_TIMESTAMP
@@ -56,7 +56,7 @@ public class SpatialRepository {
                 affected_area_m2,
                 verified_at
             """;
-        return jdbcTemplate.queryForMap(sql, status, riskLevel, riskLevel, officerNote, officerId, eventId);
+        return jdbcTemplate.queryForMap(sql, status, riskLevel, officerNote, officerId, eventId);
     }
 
     // UC05: Bản đồ WebGIS các điểm đã thẩm định
@@ -144,6 +144,12 @@ public class SpatialRepository {
         return jdbcTemplate.queryForList(sql);
     }
 
+    /** False for e.g. a self-intersecting ring; PostGIS would still store it, but areas and overlaps come out wrong. */
+    public Boolean isValidGeometry(String geoJsonGeometry) {
+        return jdbcTemplate.queryForObject(
+            "SELECT ST_IsValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326))", Boolean.class, geoJsonGeometry);
+    }
+
     public Map<String, Object> createMonitoringArea(String name, String description, String geoJsonGeometry) {
         String sql = """
             INSERT INTO gis_schema.monitoring_areas (name, description, geom)
@@ -151,6 +157,31 @@ public class SpatialRepository {
             RETURNING area_id, name, description, is_active, created_at
             """;
         return jdbcTemplate.queryForMap(sql, name, description, geoJsonGeometry);
+    }
+
+    public Map<String, Object> updateMonitoringArea(int areaId, String name, String description, Boolean isActive, String geoJsonGeometry) {
+        if (geoJsonGeometry != null && !geoJsonGeometry.isBlank()) {
+            String sql = """
+                UPDATE gis_schema.monitoring_areas
+                SET name = COALESCE(?, name),
+                    description = COALESCE(?, description),
+                    is_active = COALESCE(?, is_active),
+                    geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326))
+                WHERE area_id = ?
+                RETURNING area_id, name, description, is_active, created_at, ST_AsGeoJSON(geom) AS geometry_geojson
+                """;
+            return jdbcTemplate.queryForMap(sql, name, description, isActive, geoJsonGeometry, areaId);
+        } else {
+            String sql = """
+                UPDATE gis_schema.monitoring_areas
+                SET name = COALESCE(?, name),
+                    description = COALESCE(?, description),
+                    is_active = COALESCE(?, is_active)
+                WHERE area_id = ?
+                RETURNING area_id, name, description, is_active, created_at, ST_AsGeoJSON(geom) AS geometry_geojson
+                """;
+            return jdbcTemplate.queryForMap(sql, name, description, isActive, areaId);
+        }
     }
 
     // Community Reports (core_schema)
@@ -165,11 +196,19 @@ public class SpatialRepository {
                 r.observed_at,
                 ST_X(r.location) AS longitude,
                 ST_Y(r.location) AS latitude,
-                u.full_name AS submitter_name
+                u.full_name AS submitter_name,
+                u.phone_number AS submitter_phone
             FROM core_schema.community_reports r
             LEFT JOIN core_schema.users u ON r.user_id = u.user_id
             ORDER BY r.report_time DESC
             """;
         return jdbcTemplate.queryForList(sql);
+    }
+
+    public int updateReportStatus(Integer reportId, String status) {
+        return jdbcTemplate.update(
+            "UPDATE core_schema.community_reports SET status = CAST(? AS core_schema.report_status) WHERE report_id = ?",
+            status, reportId
+        );
     }
 }

@@ -1,0 +1,71 @@
+.live-rain-panel { position: absolute; bottom: 20px; right: 20px; width: min(380px, calc(100% - 32px)); max-height: calc(100% - 100px); overflow-y: auto; z-index: 10; background: var(--surface); border-radius: 14px; box-shadow: 0 8px 28px #17252426; color: var(--text-1); scrollbar-width: thin; scrollbar-color: #9cb9b0 transparent; }
+.live-rain-panel header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.live-rain-panel header > div { display: flex; gap: 8px; align-items: center; color: var(--primary-dark); }
+.live-rain-panel h2 { font-size: 13px; }
+.live-rain-panel button { background: var(--surface-2); border: 1px solid var(--border); color: var(--primary-dark); border-radius: 6px; padding: 7px; display: inline-flex; cursor: pointer; }
+.live-rain-panel :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.live-rain-body { padding: 12px 16px 16px; }
+.live-rain-location { font-size: 11px; line-height: 1.7; color: #435c55; }
+.live-rain-source { font-size: 10px; color: #435c55; line-height: 1.7; margin-top: 8px; }
+.live-rain-status { font-size: 11px; font-weight: 600; margin: 12px 0; padding: 9px; background: var(--surface-2); border-radius: 6px; color: var(--primary-dark); }
+.live-rain-error { color: #8a3b22; font-size: 11px; line-height: 1.7; margin: 8px 0; overflow-wrap: anywhere; }
+.live-rain-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.live-rain-values > div { padding: 10px 4px; background: var(--surface-2); border-radius: 6px; text-align: center; }
+.live-rain-values dt { font-size: 9px; color: #435c55; line-height: 1.5; }
+.live-rain-values dd { font-size: 13px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.live-rain-coverage { color: #435c55; font-size: 10px; line-height: 1.7; margin: 12px 0; }
+.live-rain-chart { border-top: 1px solid var(--border); padding-top: 12px; }
+.live-rain-chart figcaption { font-size: 11px; font-weight: 600; }
+.live-rain-chart figcaption span { display: block; font-size: 10px; font-weight: 400; color: #435c55; margin-top: 5px; }
+.live-rain-chart svg { width: 100%; margin-top: 8px; }
+.live-rain-chart text { font-size: 9px; fill: #435c55; font-family: inherit; }
+.live-rain-chart-key { display: flex; justify-content: space-between; font-size: 9px; color: #435c55; }
+.live-rain-model-hold { margin: 14px 0; font-size: 10px; line-height: 1.7; color: #6d4b20; background: #fff6e7; padding: 9px; border-radius: 6px; }
+.live-gru-result { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.live-gru-result h3 { font-size: 12px; }
+.live-gru-equation { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 14px 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.live-gru-equation > span { text-align: center; }
+.live-gru-equation small { display: block; font-size: 9px; color: #435c55; margin-top: 5px; }
+.live-gru-equation strong { color: var(--primary-dark); }
+.live-gru-equation > b { font-size: 11px; color: #435c55; }
+.live-gru-period { font-size: 10px; line-height: 1.7; color: #435c55; overflow-wrap: anywhere; }
+.live-gru-result details { font-size: 10px; margin: 12px 0; }
+.live-gru-result summary { cursor: pointer; color: var(--primary-dark); font-weight: 600; margin-bottom: 8px; }
+.live-rain-panel footer { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-top: 12px; font-size: 9px; line-height: 1.8; color: #435c55; border-top: 1px solid var(--border); padding-top: 10px; }
+.live-rain-panel a { display: inline-block; margin-top: 10px; font-size: 10px; color: var(--primary-dark); text-underline-offset: 3px; }
+@media (max-width: 600px) { .live-rain-panel { bottom: 12px; right: 12px; width: calc(100% - 24px); max-height: 60%; } }
+.live-weather { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.live-weather h3 { font-size: 12px; }
+.live-weather-now { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 10px; background: var(--surface-2); border-radius: 6px; color: var(--primary-dark); }
+.live-weather-now strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.live-weather-now p { font-size: 10px; line-height: 1.6; color: #435c55; }
+.live-weather-days { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.live-weather-days th, .live-weather-days td { padding: 6px 2px; text-align: center; border-bottom: 1px solid var(--border); }
+.live-weather-days thead th { font-size: 9px; font-weight: 600; color: #435c55; }
+.live-weather-days tbody th { text-align: left; font-weight: 600; white-space: nowrap; }
+.live-weather-days svg { color: var(--primary-dark); vertical-align: middle; }
+.live-rain-values dt small { display: block; font-size: 8px; color: #6b807a; margin-top: 2px; white-space: nowrap; }
+.live-rain-level { display: inline-block; margin-top: 6px; padding: 2px 6px; border-radius: 999px; font-size: 9px; font-weight: 600; background: #e6efec; color: #435c55; }
+.live-rain-level-heavy { background: #fdecd8; color: #8a4b0f; }
+.live-rain-level-very-heavy { background: #fbe0dc; color: #9b1c1c; }
+td.live-rain-level-heavy, td.live-rain-level-very-heavy { font-weight: 700; }
+.live-rain-now line { stroke: #172524; stroke-width: 1; stroke-dasharray: 3 2; }
+.live-rain-chart .live-rain-now text { font-weight: 600; fill: #172524; }
+.live-rain-chart-key { gap: 10px; flex-wrap: wrap; }
+.live-rain-chart-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.live-rain-chart-key i.past { background: #087b70; }
+.live-rain-chart-key i.forecast { background: #b45b17; }
+.live-rain-tabs { display: flex; gap: 6px; margin-top: 10px; }
+.live-rain-panel .live-rain-tabs button { flex: 1; justify-content: center; font-size: 11px; padding: 6px; }
+.live-rain-panel .live-rain-tabs button[aria-selected="true"] { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+.rain-history-gap, .live-rain-chart-key i.gap { fill: #e3e8e6; background: #e3e8e6; }
+.rain-history-threshold line { stroke: #8a3b22; stroke-width: .8; stroke-dasharray: 3 3; }
+.live-rain-chart .rain-history-threshold text { fill: #8a3b22; }
+.rain-history-line { fill: none; stroke: #087b70; stroke-width: 1.5; }
+.rain-history-dot { fill: #087b70; }
+.rain-history-axis { stroke: #9cb9b0; }
+.rain-history-score { fill: none; stroke: #b45b17; stroke-width: 1.2; }
+.rain-history-h { font-size: 12px; margin: 16px 0 6px; }
+.live-rain-panel .rain-history-csv { margin-top: 10px; gap: 6px; align-items: center; font-size: 11px; }
+.rain-history-dot.is-backfill { fill: var(--surface); stroke: #087b70; stroke-width: 1; }
+.live-rain-chart-key i.backfill { background: transparent; border: 1px solid #087b70; border-radius: 50%; }
