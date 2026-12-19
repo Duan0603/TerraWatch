@@ -81,6 +81,12 @@ test('the basis list offers only approved, unexpired forecasts; picking one fill
   await expect(dialog.locator('textarea')).toHaveValue(/Ô Thứ Hai E2E/);
   await expect(dialog.getByLabel('Mức nguy cơ')).toHaveValue('medium');
   await dialog.getByLabel('Giai đoạn').selectOption('during_incident');
+  // the ready-made app text only says "evacuate now" at high risk while it is happening
+  await expect(dialog.locator('textarea')).toHaveValue(/THEO DÕI.*Ô Thứ Hai E2E/);
+  await dialog.getByLabel('Mức nguy cơ').selectOption('high');
+  await expect(dialog.locator('textarea')).toHaveValue(/sơ tán ngay/);
+  await dialog.getByLabel('Mức nguy cơ').selectOption('medium');
+  await expect(dialog.locator('textarea')).toHaveValue(/THEO DÕI/);
 
   await dialog.getByRole('button', { name: /Tiếp Tục Xác Nhận Phát Lệnh/ }).click();
   await expect(dialog).toContainText('Căn cứ: dự báo đã duyệt Ô Thứ Hai E2E');
@@ -136,4 +142,36 @@ test('the result screen shows the SMS counts and no green heading for a partial 
   await expect(dialog).toContainText('CHỈ GỬI ĐƯỢC MỘT PHẦN');
   await expect(dialog).toContainText('SMS: 0/2 tin (2 lỗi: eSMS 103)');
   await expect(dialog).not.toContainText('ĐÃ GỬI LỆNH CẢNH BÁO');
+});
+
+test('closing the form while sending keeps the order id until the result was seen, so a resend is not a second alert', async ({ page }) => {
+  await mockBackend(page, 'admin', ({ path, query }) => {
+    if (path === '/monitoring-areas') return [{ area_id: 1, name: 'Khu E2E Yên Bái', is_active: true, geometry_geojson: null }];
+    if (path === '/notifications/broadcast/preview') return preview(query);
+  });
+  const ids = [];
+  let release;
+  await page.route('**/api/v1/core/notifications/broadcast', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fallback();
+    ids.push(route.request().postDataJSON().eventId);
+    if (ids.length === 1) await new Promise((r) => { release = r; });
+    await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json',
+      body: JSON.stringify({ broadcast_id: 'b-slow', timestamp: new Date().toISOString(), recipients_estimated: 5, sent: 5, failed: 0, status: 'DISPATCHED' }) });
+  });
+  await page.goto('/');
+  let dialog = await order(page, 'Lệnh D');
+  await expect.poll(() => ids.length).toBe(1);
+  await dialog.getByRole('button').first().click();
+  await expect(dialog).toHaveCount(0);
+  const answered = page.waitForResponse((r) => r.url().endsWith('/core/notifications/broadcast') && r.request().method() === 'POST');
+  release();
+  await answered;
+
+  for (let i = 0; i < 2; i++) {
+    dialog = await order(page, 'Lệnh D');
+    await expect(dialog).toContainText('ĐÃ GỬI LỆNH CẢNH BÁO');
+    await dialog.getByRole('button', { name: 'Hoàn Tất & Đóng' }).click();
+  }
+  expect(ids[1]).toBe(ids[0]); // result never seen: same order
+  expect(ids[2]).not.toBe(ids[1]); // result seen: a deliberate new order
 });

@@ -5,7 +5,7 @@ import { mockBackend, forecastItem } from './helpers.js';
 // the admin can broadcast to them although no phone is registered, and the citizen's page pops the alert up.
 
 const ALERT = (id, extra = {}) => ({
-  broadcastId: id, title: 'CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (HIGH)', message: 'Sơ tán ngay khỏi khu vực Ô 002.', severity: 'high',
+  broadcastId: id, title: 'CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (MỨC CAO)', message: 'Sơ tán ngay khỏi khu vực Ô 002.', severity: 'high',
   areaName: 'Vùng trọng điểm 2: Sa Pa & Bát Xát (Lào Cai)', issuedAt: new Date().toISOString(),
   validUntil: new Date(Date.now() + 6 * 3600e3).toISOString(), status: 'active', expired: false, ...extra
 });
@@ -45,7 +45,7 @@ test('citizen: an active alert pops up once; "Tôi đã biết" closes it for go
     if (path === '/alerts/broadcasts') return [ALERT('b-live'), ALERT('b-old', { status: 'revoked' }), ALERT('b-exp', { expired: true })];
   });
   await page.goto('/');
-  const popup = page.getByRole('alertdialog', { name: 'CẢNH BÁO SẠT LỞ KHẨN CẤP' });
+  const popup = page.getByRole('alertdialog', { name: 'CẢNH BÁO SẠT LỞ ĐẤT KHẨN CẤP (MỨC CAO)' });
   await expect(popup).toContainText('Sơ tán ngay khỏi khu vực Ô 002.');
   await expect(popup).toContainText('Vùng trọng điểm 2: Sa Pa & Bát Xát (Lào Cai)');
   await expect(popup.getByRole('link', { name: /Gọi 112/ })).toHaveAttribute('href', 'tel:112');

@@ -26,6 +26,11 @@ const TEMPLATES = [
     text: '[KHẨN CẤP] Nguy cơ sạt lở đất cao tại {location}. Đề nghị người dân sơ tán ngay người già, trẻ nhỏ đến nơi an toàn.'
   },
   {
+    id: 'advisory',
+    title: '👁️ Theo Dõi & Phòng Tránh',
+    text: '[THEO DÕI] Có nguy cơ sạt lở đất tại {location}. Tránh sườn dốc, khe suối và theo dõi chỉ dẫn của địa phương.'
+  },
+  {
     id: 'heavy_rain',
     title: '🌧️ Mưa Lũ & Nguy Cơ Lũ Bùn Đá',
     text: '[MƯA LŨ] Mưa lớn tại {location}, nguy cơ lũ quét và sạt ta-luy. Không ở lại lán trại, nương rẫy.'
@@ -97,7 +102,6 @@ export default function BroadcastModal({
   // Step state: 1 = Soạn thảo & Xem trước, 2 = Xác nhận an toàn 2 bước, 3 = Đang gửi, 4 = Thành công
   const [step, setStep] = useState(1);
   const [confirmInput, setConfirmInput] = useState('');
-  const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState(null);
   const [sendResult, setSendResult] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -122,6 +126,16 @@ export default function BroadcastModal({
       setMessage(tpl.text.replace('{location}', location));
     }
   };
+
+  // Chỉ bỏ mã khi admin đã thấy kết quả: đóng form lúc đang gửi rồi phát lại vẫn bị máy chủ chặn trùng.
+  useEffect(() => { if (sendResult) orderIds.delete(sendResult.orderKey); }, [sendResult]);
+
+  // Câu "sơ tán ngay" chỉ nạp sẵn khi đang xảy ra ở mức cao trở lên; tin admin đã sửa hoặc mẫu khác thì giữ nguyên.
+  useEffect(() => {
+    const urgent = incidentPhase === 'during_incident' && ['high', 'extreme'].includes(riskLevel);
+    const [from, to] = urgent ? ['advisory', 'evacuation'] : ['evacuation', 'advisory'];
+    if (message === TEMPLATES.find(t => t.id === from).text.replace('{location}', locationName)) handleSelectTemplate(to);
+  }, [riskLevel, incidentPhase, basisId]);
 
   // Chọn ô đã duyệt: điền sẵn vùng chứa ô và nạp lại mẫu tin theo tên ô (admin vẫn sửa được).
   const handleSelectBasis = (id) => {
@@ -152,7 +166,7 @@ export default function BroadcastModal({
   const smsBox = preview?.smsText && (
     <div style={{ background: 'rgba(2, 132, 199, 0.12)', border: '1px solid rgba(56, 189, 248, 0.35)', borderRadius: 8, padding: '10px 14px', marginBottom: 18, textAlign: 'left' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#38bdf8', marginBottom: 6 }}>
-        <span>TIN SMS NGƯỜI DÂN SẼ NHẬN (ĐÚNG NGUYÊN VĂN)</span>
+        <span>{preview.smsSubscribers > 0 ? 'TIN SMS NGƯỜI DÂN SẼ NHẬN (ĐÚNG NGUYÊN VĂN)' : 'KHU VỰC NÀY CHƯA CÓ AI ĐĂNG KÝ SMS, TIN DƯỚI ĐÂY KHÔNG ĐƯỢC GỬI'}</span>
         <span>{preview.smsText.length}/160 ký tự</span>
       </div>
       <div data-testid="sms-text" style={{ fontSize: 12, color: '#e2e8f0', fontFamily: 'monospace' }}>{preview.smsText}</div>
@@ -164,7 +178,6 @@ export default function BroadcastModal({
     const order = { areaId: area.id, runId: basis ? basis.id : null, riskLevel, incidentPhase, message };
     const orderKey = JSON.stringify(order);
     try {
-      setIsSending(true);
       setSendError(null);
       setStep(3);
 
@@ -175,8 +188,7 @@ export default function BroadcastModal({
         areaName: area.name,
         issuedBy: currentUser?.fullName || 'Admin'
       });
-      orderIds.delete(orderKey);
-      setSendResult(result);
+      setSendResult({ ...result, orderKey });
       setStep(4);
 
       if (onBroadcastSuccess) {
@@ -186,8 +198,6 @@ export default function BroadcastModal({
       if (err.retryWithNewKey) orderIds.delete(orderKey);
       setSendError(`Lỗi khi phát lệnh cảnh báo: ${err.message}`);
       setStep(2);
-    } finally {
-      setIsSending(false);
     }
   };
 
