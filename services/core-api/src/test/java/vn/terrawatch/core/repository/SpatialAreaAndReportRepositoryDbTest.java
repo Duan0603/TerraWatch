@@ -185,19 +185,23 @@ class SpatialAreaAndReportRepositoryDbTest {
         int older = report(reporter, 105.5, 21.25, t, "submitted", "older");
         int newer = report(null, 104.0, 20.0, t.plusHours(1), "processed", "newer, anonymous");
 
+        jdbc.update("UPDATE core_schema.community_reports SET location_accuracy_m = 2000, source = 'mobile', observed_until = ? WHERE report_id = ?", t, older);
+
         List<Map<String, Object>> rows = spatial.listCommunityReports();
 
         assertThat(rows.get(0).get("report_id")).isEqualTo(newer);
         assertThat(rows.get(1).get("report_id")).isEqualTo(older);
         Map<String, Object> newerRow = rows.get(0);
         assertThat(newerRow.keySet()).containsExactlyInAnyOrder("report_id", "report_time", "image_url", "description", "status",
-            "observed_at", "longitude", "latitude", "submitter_name", "submitter_phone");
+            "observed_at", "observed_until", "location_accuracy_m", "source", "longitude", "latitude", "submitter_name", "submitter_phone");
         assertThat(newerRow.get("submitter_name")).as("report without a user survives the LEFT JOIN").isNull();
         assertThat(newerRow.get("submitter_phone")).isNull();
         assertThat(newerRow).containsEntry("longitude", 104.0).containsEntry("latitude", 20.0);
         assertThat(String.valueOf(newerRow.get("status"))).isEqualTo("processed");
         assertThat(rows.get(1)).containsEntry("submitter_name", "Nguyen Reporter").containsEntry("submitter_phone", "0911111111")
-            .containsEntry("longitude", 105.5).containsEntry("latitude", 21.25);
+            .containsEntry("longitude", 105.5).containsEntry("latitude", 21.25)
+            .containsEntry("location_accuracy_m", 2000.0).containsEntry("source", "mobile");
+        assertThat(((java.sql.Timestamp) rows.get(1).get("observed_until")).toInstant()).isEqualTo(t.toInstant());
     }
 
     // ---- updateReportStatus ----
