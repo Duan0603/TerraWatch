@@ -46,8 +46,8 @@ class NotificationServiceTest {
     private final UUID sender = UUID.randomUUID();
     private final UUID broadcastId = UUID.randomUUID();
 
-    private static BroadcastAlertRequest req(String event, String risk, String area, Integer areaId, String runId, String phase) {
-        return new BroadcastAlertRequest(event, risk, null, area, areaId, runId, phase);
+    private static BroadcastAlertRequest req(String event, String risk, Integer areaId, String runId, String phase) {
+        return new BroadcastAlertRequest(event, risk, null, areaId, runId, phase);
     }
 
     private static void assertStatus(Runnable action, int status) {
@@ -74,57 +74,50 @@ class NotificationServiceTest {
 
     @Test
     void rejectsUnknownRiskLevelAndPhaseBeforeTouchingAnything() {
-        assertStatus(() -> service.broadcastAlert(req("e", "catastrophic", "Sa Pa", null, null, null), sender), 400);
-        assertStatus(() -> service.broadcastAlert(req("e", null, "Sa Pa", null, null, null), sender), 400);
-        assertStatus(() -> service.broadcastAlert(req("e", "high", "Sa Pa", null, null, "after_lunch"), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", "catastrophic", 2, null, null), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", null, 2, null, null), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, null, "after_lunch"), sender), 400);
         verify(broadcasts, never()).insert(any(), any(), any(), any(), anyInt(), any(), anyInt(), any(), any(), any());
         verifyNoInteractions(fcm, sms);
     }
 
     @Test
     void malformedRunIdIs400AndUncitableRunIs409() {
-        assertStatus(() -> service.broadcastAlert(req("e", "high", "Sa Pa", null, "not-a-uuid", null), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, "not-a-uuid", null), sender), 400);
         UUID run = UUID.randomUUID();
         when(broadcasts.citableRun(run)).thenReturn(Optional.empty());
-        assertStatus(() -> service.broadcastAlert(req("e", "high", "Sa Pa", null, run.toString(), null), sender), 409);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 2, run.toString(), null), sender), 409);
         verifyNoInteractions(fcm, sms);
     }
 
     @Test
-    void noMatchingAreaOrNoRecipientsStoresAndSendsNothing() {
-        var unknown = service.broadcastAlert(req("e1", "high", "Atlantis", null, null, null), sender);
-        assertThat(unknown).containsEntry("status", "NO_RECIPIENTS").containsEntry("recipients_estimated", 0);
-        var blank = service.broadcastAlert(req("e2", "high", "  ", null, null, null), sender);
-        assertThat(blank).containsEntry("status", "NO_RECIPIENTS");
+    void missingAreaIdIs400UnknownOrInactiveAreaIs404AndNothingIsStoredOrSent() { // Story 4.49
+        assertStatus(() -> service.broadcastAlert(req("e1", "high", null, null, null), sender), 400);
+        assertStatus(() -> service.broadcastAlert(req("e2", "high", 99, null, null), sender), 404); // activeAreas() holds only 1 and 2
+        verify(broadcasts, never()).recipients(any());
+        verify(broadcasts, never()).insert(any(), any(), any(), any(), anyInt(), any(), anyInt(), any(), any(), any());
+        verifyNoInteractions(fcm, sms);
+    }
 
+    @Test
+    void anActiveAreaWithoutRecipientsStoresAndSendsNothing() {
         recipients(2, 0, 0);
-        var empty = service.broadcastAlert(req("e3", "HIGH", "Sa Pa", null, null, null), sender);
+        var empty = service.broadcastAlert(req("e3", "HIGH", 2, null, null), sender);
         assertThat(empty).containsEntry("status", "NO_RECIPIENTS").containsEntry("risk_level", "high");
         verify(broadcasts, never()).insert(any(), any(), any(), any(), anyInt(), any(), anyInt(), any(), any(), any());
         verifyNoInteractions(fcm, sms);
     }
 
     @Test
-    void areaIdWinsOverTargetAreaName() {
+    void onlyTheChosenAreaIsReachedAndStored() { // Story 4.49: no name matching, so "Sa Pa Town" is never pulled in
+        when(broadcasts.activeAreas()).thenReturn(List.of(new Area(1, "Sa"), new Area(2, "Sa Pa"), new Area(3, "Sa Pa Town")));
         recipients(2, 1, 0);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
-        service.broadcastAlert(req("e", "high", "Mu Cang Chai", 2, null, null), sender);
-        verify(broadcasts).recipients(List.of(2));
-        verify(broadcasts, never()).recipients(List.of(1));
-    }
 
-    @Test
-    void exactNameBeatsSubstringAndSubstringMatchesBothDirections() {
-        when(broadcasts.activeAreas()).thenReturn(List.of(new Area(1, "Sa"), new Area(2, "Sa Pa"), new Area(3, "Sa Pa Town")));
-        recipients(2, 0, 0);
-        service.broadcastAlert(req("e1", "high", " sa pa ", null, null, null), sender);
-        verify(broadcasts).recipients(List.of(2));
+        service.broadcastAlert(req("e", "high", 2, null, null), sender);
 
-        when(broadcasts.activeAreas()).thenReturn(List.of(new Area(7, "Mu Cang Chai")));
-        recipients(7, 0, 0);
-        service.broadcastAlert(req("e2", "high", "huyen Mu Cang Chai tinh Yen Bai", null, null, null), sender);
-        service.broadcastAlert(req("e3", "high", "cang", null, null, null), sender);
-        verify(broadcasts, org.mockito.Mockito.times(2)).recipients(List.of(7));
+        verify(broadcasts).recipients(List.of(2));
+        verify(broadcasts).insert(any(), anyString(), anyString(), anyString(), eq(2), any(), anyInt(), any(), any(), anyString());
     }
 
     @Test
@@ -133,7 +126,7 @@ class NotificationServiceTest {
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
         when(sms.send(anyString(), anyString())).thenReturn(SmsSender.Result.sent("SM1"));
 
-        Map<String, Object> out = service.broadcastAlert(req(" evt-1 ", "extreme", "Mu Cang Chai", null, null, "pre_incident"), sender);
+        Map<String, Object> out = service.broadcastAlert(req(" evt-1 ", "extreme", 1, null, "pre_incident"), sender);
 
         assertThat(out).containsEntry("status", "DISPATCHED").containsEntry("sent", 2).containsEntry("failed", 0)
             .containsEntry("sms_sent", 1).containsEntry("sms_failed", 0).containsEntry("incident_phase", "pre_incident")
@@ -159,7 +152,7 @@ class NotificationServiceTest {
         when(fcm.send(eq("tok1"), any())).thenReturn(FcmSender.Result.unregisteredToken("UNREGISTERED"));
         when(fcm.send(eq("tok2"), any())).thenReturn(FcmSender.Result.failed("quota"));
 
-        Map<String, Object> out = service.broadcastAlert(req("e", "high", "Mu Cang Chai", null, null, null), sender);
+        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, null), sender);
 
         assertThat(out).containsEntry("status", "PARTIAL").containsEntry("sent", 1).containsEntry("failed", 2)
             .containsEntry("first_error", "UNREGISTERED");
@@ -169,7 +162,7 @@ class NotificationServiceTest {
         verify(broadcasts).updateDeliveryCounts(broadcastId, 1, 2, 0, 0, 0);
 
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.failed("down"));
-        assertThat(service.broadcastAlert(req("e2", "high", "Mu Cang Chai", null, null, null), sender)).containsEntry("status", "FAILED");
+        assertThat(service.broadcastAlert(req("e2", "high", 1, null, null), sender)).containsEntry("status", "FAILED");
     }
 
     @Test
@@ -179,7 +172,7 @@ class NotificationServiceTest {
         when(sms.send(eq("0900000000"), anyString())).thenReturn(SmsSender.Result.sent("S1"));
         when(sms.send(eq("0900000001"), anyString())).thenReturn(SmsSender.Result.failed("blocked"));
 
-        Map<String, Object> out = service.broadcastAlert(req("e", "high", "Mu Cang Chai", null, null, "during_incident"), sender);
+        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, "during_incident"), sender);
 
         assertThat(out).containsEntry("status", "DISPATCHED").containsEntry("sms_sent", 1).containsEntry("sms_failed", 1)
             .containsEntry("sms_first_error", "blocked");
@@ -190,7 +183,7 @@ class NotificationServiceTest {
     void smsOnlyAudienceStillCreatesBroadcastAndSkipsFcm() {
         recipients(1, 0, 1);
         when(sms.send(anyString(), anyString())).thenReturn(SmsSender.Result.sent("S"));
-        Map<String, Object> out = service.broadcastAlert(req("e", "high", "Mu Cang Chai", null, null, null), sender);
+        Map<String, Object> out = service.broadcastAlert(req("e", "high", 1, null, null), sender);
         verify(fcm, never()).send(anyString(), any());
         assertThat(out).containsEntry("sms_sent", 1).containsEntry("devices", 0);
     }
@@ -200,7 +193,7 @@ class NotificationServiceTest {
         recipients(1, 1, 1);
         when(broadcasts.insert(any(), anyString(), anyString(), anyString(), anyInt(), any(), anyInt(), any(), any(), anyString()))
             .thenThrow(new DuplicateKeyException("dup"));
-        assertStatus(() -> service.broadcastAlert(req("e", "high", "Mu Cang Chai", null, null, null), sender), 409);
+        assertStatus(() -> service.broadcastAlert(req("e", "high", 1, null, null), sender), 409);
         verifyNoInteractions(fcm, sms);
         verify(broadcasts, never()).updateDeliveryCounts(any(), anyInt(), anyInt(), anyInt(), anyInt(), anyInt());
     }
@@ -213,7 +206,7 @@ class NotificationServiceTest {
         when(broadcasts.citableRun(runId)).thenReturn(Optional.of(run));
         recipients(1, 1, 0);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
-        service.broadcastAlert(req(null, "high", "Mu Cang Chai", null, " " + runId + " ", null), sender);
+        service.broadcastAlert(req(null, "high", 1, " " + runId + " ", null), sender);
         verify(broadcasts).insert(eq(sender), anyString(), anyString(), eq("high"), eq(1), eq(until), eq(1), isNull(), eq(run), eq("during_incident"));
     }
 
@@ -221,11 +214,11 @@ class NotificationServiceTest {
     void blankMessageFallsBackToDefaultText() {
         recipients(1, 1, 0);
         when(fcm.send(anyString(), any())).thenReturn(FcmSender.Result.sent());
-        var blank = new BroadcastAlertRequest("e", "high", "  ", "Mu Cang Chai", null, null, null);
+        var blank = new BroadcastAlertRequest("e", "high", "  ", 1, null, null);
         @SuppressWarnings("unchecked")
         Map<String, String> payload = (Map<String, String>) service.broadcastAlert(blank, sender).get("payload");
         assertThat(payload.get("body")).contains("di tản ngay");
-        var custom = new BroadcastAlertRequest("e2", "high", "Rời khỏi khu vực", "Mu Cang Chai", null, null, null);
+        var custom = new BroadcastAlertRequest("e2", "high", "Rời khỏi khu vực", 1, null, null);
         @SuppressWarnings("unchecked")
         Map<String, String> payload2 = (Map<String, String>) service.broadcastAlert(custom, sender).get("payload");
         assertThat(payload2.get("body")).isEqualTo("Rời khỏi khu vực");

@@ -23,6 +23,7 @@ export const toHistoryEntry = (b) => ({
   deliveredCount: b.sent,
   failedCount: b.failed,
   status: deliveryStatus(b),
+  expired: b.status === 'expired',
   message: b.message,
   issuedBy: b.senderName || 'Không rõ',
   urgency: (b.severity || '').toUpperCase()

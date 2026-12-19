@@ -137,8 +137,6 @@ class ForecastJobLifecycleApiTest extends FlowTestBase {
     }
 
     /** ST-FJOB-003/011: the AI said "not ready" -> the run is unavailable, so no "forecast ready" event should go out. */
-    @org.junit.jupiter.api.Disabled("BUG: expected no HAZARD_FORECAST_READY event when the AI reports the unit as unavailable "
-        + "(run ends job_status=unavailable); actual: ForecastJobService.executeJob publishes it with hazard_level \"null\"")
     @org.junit.jupiter.api.Test
     void anUnavailableAiAnswerDoesNotAnnounceAReadyForecast() {
         UUID id = seed(unit(), "pending", 0, 0);

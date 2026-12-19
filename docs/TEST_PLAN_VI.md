@@ -594,7 +594,7 @@ Về NFR-C04: theo QĐ 18/2021/QĐ-TTg, bản tin do cơ quan có thẩm quyền
 | OBS-02 | Gọi endpoint sức khỏe của từng dịch vụ; xem trạng thái container | Mỗi dịch vụ có endpoint; `docker compose ps` hiện trạng thái healthy (NFR-O02) | P2 | Chưa |
 | DATA-01 | Chạy Flyway V1 đến V15 trên DB trống | Sạch, không lỗi | P0 | Có (C: chạy khi khởi tạo test) |
 | DATA-02 | Nâng cấp DB đang có dữ liệu demo lên bản mới nhất | Không mất dữ liệu | P1 | Chưa |
-| DATA-03 | So `database/migrations` với thư mục migration của Core | Giống nhau. Hiện thiếu V15 và V3 khác nội dung | P2 | Chưa |
+| DATA-03 | `scripts/migrate.py` và CI của GIS đọc chung thư mục migration của Core | Chỉ còn một thư mục, không còn `database/migrations` (Story 4.51) | P2 | Tự động (`test_script_migrate.py`) |
 | DATA-04 | Chạy `demo-seed` hai lần liên tiếp | Không lỗi, không trùng dữ liệu | P1 | Chưa |
 | COMPAT-01 | WebGIS trên hai bản mới nhất của Chrome, Edge, Firefox, Safari | Bản đồ và mọi hộp thoại chạy (NFR-C05) | P1 | Chưa |
 | COMPAT-02 | Mobile trên Android 6 (API 23), một bản giữa, bản mới nhất | Cài được; đăng nhập, push, geofence chạy (NFR-C05) | P1 | Chưa |

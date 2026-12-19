@@ -4,18 +4,18 @@ on:
   push:
     paths:
       - 'services/gis-service/**'
-      - 'database/migrations/V1__init_postgis_schema.sql'
-      - 'database/migrations/V2__seed_vietnam_geospatial_data.sql'
-      - 'database/migrations/V3__rainfall_terrain_forecast_schema.sql'
+      - 'services/core-api/src/main/resources/db/migration/V1__init_postgis_schema.sql'
+      - 'services/core-api/src/main/resources/db/migration/V2__seed_vietnam_geospatial_data.sql'
+      - 'services/core-api/src/main/resources/db/migration/V3__rainfall_terrain_forecast_schema.sql'
       - 'database/seed_v3_fixtures.sql'
       - '.github/workflows/ci-gis-service.yml'
     branches: [ main, develop ]
   pull_request:
     paths:
       - 'services/gis-service/**'
-      - 'database/migrations/V1__init_postgis_schema.sql'
-      - 'database/migrations/V2__seed_vietnam_geospatial_data.sql'
-      - 'database/migrations/V3__rainfall_terrain_forecast_schema.sql'
+      - 'services/core-api/src/main/resources/db/migration/V1__init_postgis_schema.sql'
+      - 'services/core-api/src/main/resources/db/migration/V2__seed_vietnam_geospatial_data.sql'
+      - 'services/core-api/src/main/resources/db/migration/V3__rainfall_terrain_forecast_schema.sql'
       - 'database/seed_v3_fixtures.sql'
       - '.github/workflows/ci-gis-service.yml'
     branches: [ main, develop ]
@@ -79,9 +79,9 @@ jobs:
           PGPASSWORD: postgres
           PSQL: psql -h localhost -p 5432 -U postgres -d terrawatch -v ON_ERROR_STOP=1 -q
         run: |
-          $PSQL -f database/migrations/V1__init_postgis_schema.sql
-          $PSQL -f database/migrations/V2__seed_vietnam_geospatial_data.sql
-          $PSQL -f database/migrations/V3__rainfall_terrain_forecast_schema.sql
+          $PSQL -f services/core-api/src/main/resources/db/migration/V1__init_postgis_schema.sql
+          $PSQL -f services/core-api/src/main/resources/db/migration/V2__seed_vietnam_geospatial_data.sql
+          $PSQL -f services/core-api/src/main/resources/db/migration/V3__rainfall_terrain_forecast_schema.sql
           $PSQL -f database/seed_v3_fixtures.sql
 
       - name: Run tests

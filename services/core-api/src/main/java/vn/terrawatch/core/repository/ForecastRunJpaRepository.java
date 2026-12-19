@@ -17,8 +17,8 @@ public interface ForecastRunJpaRepository extends JpaRepository<ForecastRun, UUI
     @Query("SELECT f FROM ForecastRun f WHERE f.jobStatusRaw IN :statuses ORDER BY f.createdAt DESC")
     List<ForecastRun> findByJobStatusRawIn(List<String> statuses);
 
-    /** Recovery: find jobs stuck in PENDING/RUNNING older than a cutoff. */
-    @Query("SELECT f FROM ForecastRun f WHERE f.jobStatusRaw IN :statuses AND f.createdAt < :cutoff")
+    /** Recovery: PENDING/RUNNING jobs that started (or, never started, were created) before the cutoff. */
+    @Query("SELECT f FROM ForecastRun f WHERE f.jobStatusRaw IN :statuses AND COALESCE(f.startedAt, f.createdAt) < :cutoff")
     List<ForecastRun> findStuckJobs(List<String> statuses, OffsetDateTime cutoff);
 
     /** True when the same unit already has a newer available forecast (the given run is superseded). */

@@ -187,6 +187,34 @@ class BroadcastBoundaryApiTest extends FlowTestBase {
         assertThat(count("SELECT count(*) FROM core_schema.alert_deliveries WHERE user_id = ? AND channel = 'sms'", citizen.id())).isZero();
     }
 
+    // ---- Story 4.49: exactly the chosen area ----
+
+    @Test
+    void aLookAlikeAreaIsNotReachedAndTheStoredAreaIsTheChosenOne() throws Exception {
+        Acct admin = account("admin");
+        int sapa = seedArea("Sa Pa", true);
+        int sapaTown = seedArea("Sa Pa Town", true);
+        subscribe(account("citizen"), sapa, "tok-sapa", false);
+        subscribe(account("citizen"), sapaTown, "tok-sapa-town", false);
+
+        String id = sendTo(admin, sapa, null);
+
+        verify(fcm).send(eq("tok-sapa"), org.mockito.ArgumentMatchers.any());
+        verify(fcm, org.mockito.Mockito.never()).send(eq("tok-sapa-town"), org.mockito.ArgumentMatchers.any());
+        assertThat(jdbc.queryForObject("SELECT area_id FROM core_schema.alert_broadcasts WHERE broadcast_id = CAST(? AS uuid)", Integer.class, id))
+            .isEqualTo(sapa);
+    }
+
+    @Test
+    void anInactiveAreaIs404AndNothingIsStoredOrSent() throws Exception {
+        int inactive = seedArea("Closed area", false);
+
+        call(HttpMethod.POST, BROADCAST, account("admin"), Map.of("riskLevel", "high", "areaId", inactive)).andExpect(status().isNotFound());
+
+        assertThat(count("SELECT count(*) FROM core_schema.alert_broadcasts WHERE area_id = ?", inactive)).isZero();
+        verifyNoInteractions(fcm, sms);
+    }
+
     // ---- BL-ALR-001/002: the 7 day resync window ----
 
     @ParameterizedTest(name = "an order sent {0} ago is in the citizen's resync: {1} [{2}]")

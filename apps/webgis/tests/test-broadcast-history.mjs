@@ -34,6 +34,10 @@ export async function testBroadcastHistory() {
   assert.equal(toHistoryEntry({ ...base, sent: 0, failed: 3 }).status, 'GỬI THẤT BẠI');
   assert.equal(toHistoryEntry({ ...base, sent: 2, failed: 1 }).status, 'GỬI MỘT PHẦN');
   assert.equal(toHistoryEntry({ ...base, status: 'revoked' }).status, 'ĐÃ THU HỒI');
+  const expired = toHistoryEntry({ ...base, status: 'expired', sent: 0, failed: 3 });
+  assert.equal(expired.status, 'GỬI THẤT BẠI'); // hết hạn không che kết quả gửi
+  assert.equal(expired.expired, true);
+  assert.equal(ok.expired, false);
   console.log('  ✓ delivery status: sent / failed / partial / revoked');
 
   const noArea = toHistoryEntry({ ...base, areaName: null, areaId: 7, senderName: null });

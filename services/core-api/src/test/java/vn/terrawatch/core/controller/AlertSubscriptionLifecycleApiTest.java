@@ -126,7 +126,7 @@ class AlertSubscriptionLifecycleApiTest extends FlowTestBase {
         assertThat(flags(id)).containsEntry("is_active", true).containsEntry("channel_push", push).containsEntry("channel_sms", smsChannel);
         call(HttpMethod.GET, SUBS, citizen, null).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].subscriptionId").value(id));
         call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
-            .andExpect(jsonPath("$.status").value("NO_RECIPIENTS"));
+            .andExpect(status().isNotFound()); // Story 4.49: an inactive area is rejected, not reported as "nobody to reach"
         verifyNoInteractions(fcm, sms);
         assertThat(count("SELECT count(*) FROM core_schema.alert_broadcasts WHERE area_id = ?", area)).isZero();
 

@@ -95,7 +95,16 @@ public class TwilioSmsSender implements SmsSender {
         String area = stripDiacritics(areaName);
         String risk = riskLevel == null ? "CAO" : riskLevel.toUpperCase();
         String hl = hotline == null || hotline.isBlank() ? "112" : hotline;
-        String text = switch (phase == null ? "" : phase) {
+        String text = template(phase, area, risk, hl);
+        if (text.length() > 160) { // shorten the area, never the hotline (Story 4.45)
+            text = template(phase, area.substring(0, Math.max(0, area.length() - (text.length() - 160))).strip(), risk, hl);
+        }
+        // shortcut: only an absurd SMS_HOTLINE (> ~60 chars) still overflows here; validate it at startup if that ever happens
+        return text.length() <= 160 ? text : text.substring(0, 160);
+    }
+
+    private static String template(String phase, String area, String risk, String hl) {
+        return switch (phase == null ? "" : phase) {
             case "pre_incident" ->
                 "[TERRAWATCH-CANH BAO SOM] Nguy co sat lo dat muc " + risk + " tai " + area + " trong 24h toi. Chu dong so tan. Hotline: " + hl;
             case "post_incident" ->
@@ -103,7 +112,6 @@ public class TwilioSmsSender implements SmsSender {
             default -> // during_incident
                 "[TERRAWATCH-KHAN CAP] SO TAN NGAY! Sat lo CUC KY NGUY HIEM tai " + area + ". Di chuyen den noi cao/diem tap trung. Cuu ho: " + hl + "!";
         };
-        return text.length() <= 160 ? text : text.substring(0, 157) + "...";
     }
 
     private static String enc(String v) {

@@ -11,7 +11,7 @@ import glob
 import subprocess
 from datetime import datetime
 
-MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database", "migrations")
+MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "services", "core-api", "src", "main", "resources", "db", "migration")
 DB_USER = os.getenv("POSTGRES_USER", "postgres")
 DB_PASS = os.getenv("POSTGRES_PASSWORD", "postgrespassword")
 DB_NAME = os.getenv("POSTGRES_DB", "terrawatch")

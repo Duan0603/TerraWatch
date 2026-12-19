@@ -40,7 +40,7 @@ public class ForecastRecoveryPoller {
 
         if (stuck.isEmpty()) return;
 
-        log.info("Recovery poller found {} stuck jobs (older than {} min)", stuck.size(), stuckTimeoutMinutes);
+        log.info("Recovery poller found {} stuck jobs (started more than {} min ago)", stuck.size(), stuckTimeoutMinutes);
         for (ForecastRun run : stuck) {
             try {
                 jobService.executeJob(run.getRunId());
