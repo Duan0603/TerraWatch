@@ -56,7 +56,7 @@ class BroadcastLifecycleApiTest extends FlowTestBase {
     @ParameterizedTest(name = "order {0}: history shows status={1} and deliveries stay readable [{2}]")
     @CsvSource({
         "active,  active,  ST-BRD-002/004",
-        "expired, active,  ST-BRD-008/010",
+        "expired, expired, ST-BRD-008/010",
         "revoked, revoked, ST-BRD-014/016"
     })
     void adminSeesTheOrderAndItsDeliveriesInEveryState(String state, String historyStatus, String ids) throws Exception {
@@ -73,7 +73,7 @@ class BroadcastLifecycleApiTest extends FlowTestBase {
         assertThat(item.get("recipients").asInt()).isEqualTo(1);
         assertThat(item.get("sent").asInt()).isEqualTo(1);
         assertThat(item.get("revokedAt").isNull()).isEqualTo(!state.equals("revoked"));
-        // expiry is not a stored status: an expired order is told apart by validUntil alone
+        // expiry is derived from validUntil when the history is read, never stored
         assertThat(item.get("validUntil").asText().compareTo(java.time.Instant.now().toString()) < 0).isEqualTo(state.equals("expired"));
 
         JsonNode deliveries = read(call(HttpMethod.GET, BROADCAST + "/" + id + "/deliveries", admin, null).andExpect(status().isOk()));

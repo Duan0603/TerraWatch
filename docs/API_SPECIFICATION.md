@@ -40,7 +40,7 @@ All through the gateway at `/api/v1/...`. "Public" needs no token; roles are che
 | Public | POST /auth/login, POST /auth/google | Locked, pending and rejected accounts get 403. |
 | Admin | GET /admin/users, PATCH /admin/users/{id}/status, PATCH /admin/users/{id}/role, POST /admin/users/{id}/approve, POST /admin/users/{id}/reject | User management; an admin cannot lock or re-role themselves; approve/reject only answer a pending request. |
 | Admin | POST /monitoring-areas, PUT /monitoring-areas/{id} | Monitoring areas (AOI); `GET /monitoring-areas` is public. |
-| Admin | GET /notifications/broadcasts, GET /notifications/broadcast/preview?areaId=, GET /notifications/broadcast/{id}/deliveries | Broadcast history, recipient preview, per-recipient results (no FCM tokens). |
+| Admin | GET /notifications/broadcasts, GET /notifications/broadcast/preview?areaId=, GET /notifications/broadcast/{id}/deliveries | Broadcast history (`status`: active/expired/revoked), recipient preview, per-recipient results (no FCM tokens). |
 | Officer/admin | GET /forecasts/review-queue, GET /forecasts/reviews/audit, PATCH /forecasts/{id}/review | Review queue, audit log, decision. |
 | Signed-in | POST /community-reports | Send a field report: `clientReportId` (UUID from the app), `longitude`, `latitude`, `observedAt`, optional `observedUntil`, `accuracyM`, `description`, `photoId`; needs a photo or a description. 201 when new, 200 with the same report when the caller already sent this `clientReportId`. |
 | Signed-in | POST /community-reports/photos | `{imageBase64}`, JPEG or PNG up to 700 KB; returns `{photoId, imageUrl}`. Only the uploader can attach the photo to a report. |

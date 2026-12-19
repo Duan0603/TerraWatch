@@ -35,7 +35,7 @@ export function buildKpis({ events, fieldReports, broadcasts, reviewMetrics = nu
   if (broadcasts) {
     const recent = broadcasts.filter(b => b.status !== 'ĐÃ THU HỒI' && now - new Date(b.sentAt).getTime() <= DAY_MS);
     const devices = recent.reduce((sum, b) => sum + (b.deliveredCount || 0), 0);
-    kpis.push({ key: 'broadcasts', label: 'Cảnh báo đã phát 24h', value: recent.length, sub: `${devices} thiết bị đã nhận`, tone: 'neutral' });
+    kpis.push({ key: 'broadcasts', label: 'Cảnh báo đã phát 24h', value: recent.length, sub: `${devices} thiết bị đã nhận · ${recent.filter(b => !b.expired).length} còn hiệu lực`, tone: 'neutral' });
   }
   return kpis;
 }
