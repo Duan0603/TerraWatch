@@ -119,7 +119,7 @@ class PushAlertsApiTest {
         citizen("sub@push-test.example", "t-sub", 1, List.of("PUSH"));
         String admin = admin();
 
-        JsonNode result = broadcast(admin, Map.of("riskLevel", "high", "areaId", 1));
+        JsonNode result = broadcast(admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1));
 
         assertEquals("DISPATCHED", result.get("status").asText());
         assertEquals(1, result.get("sent").asInt());
@@ -150,7 +150,7 @@ class PushAlertsApiTest {
         citizen("run@push-test.example", "t-run", 1, List.of("PUSH"));
         UUID run = forecastRun("approved", "10 hours");
 
-        broadcast(admin(), Map.of("riskLevel", "high", "areaId", 1, "runId", run.toString()));
+        broadcast(admin(), Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1, "runId", run.toString()));
 
         assertEquals(run, jdbc.queryForObject("SELECT run_id FROM core_schema.alert_broadcasts", UUID.class));
         Integer hours = jdbc.queryForObject("SELECT round(extract(epoch FROM (valid_until - now())) / 3600)::int FROM core_schema.alert_broadcasts", Integer.class);
@@ -162,7 +162,7 @@ class PushAlertsApiTest {
         citizen("run2@push-test.example", "t-run2", 1, List.of("PUSH"));
         String admin = admin();
         for (UUID run : List.of(forecastRun("pending", "10 hours"))) {
-            call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", 1, "runId", run.toString()))
+            call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1, "runId", run.toString()))
                 .andExpect(status().isConflict());
         }
         UUID expired = UUID.randomUUID();
@@ -172,7 +172,7 @@ class PushAlertsApiTest {
             VALUES (?, 'PUSH_U1', now() - interval '30 hours', now() - interval '30 hours', now() - interval '6 hours', 'available', 'high',
                 'm', 't', CAST('approved' AS core_schema.forecast_review_status), TRUE)
             """, expired);
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", 1, "runId", expired.toString()))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1, "runId", expired.toString()))
             .andExpect(status().isConflict());
         verifyNoInteractions(fcm);
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM core_schema.alert_broadcasts", Integer.class));
@@ -181,11 +181,11 @@ class PushAlertsApiTest {
     @Test
     void noRecipientsDoesNotCreateBroadcastRow() throws Exception {
         String admin = admin();
-        JsonNode result = broadcast(admin, Map.of("riskLevel", "high", "areaId", 1));
+        JsonNode result = broadcast(admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1));
         assertEquals("NO_RECIPIENTS", result.get("status").asText());
         assertEquals(0, result.get("recipients_estimated").asInt());
         // Story 4.49: an unknown area is a 404, not "nobody to reach"
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", 99999))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 99999))
             .andExpect(status().isNotFound());
         verifyNoInteractions(fcm);
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM core_schema.alert_broadcasts", Integer.class));
@@ -194,9 +194,9 @@ class PushAlertsApiTest {
     @Test
     void broadcastNeedsAnAdminAndAKnownRiskLevel() throws Exception {
         String citizen = register("plain@push-test.example");
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", citizen, Map.of("riskLevel", "high", "areaId", 1)).andExpect(status().isForbidden());
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", null, Map.of("riskLevel", "high", "areaId", 1)).andExpect(status().isUnauthorized());
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin(), Map.of("riskLevel", "apocalypse", "areaId", 1)).andExpect(status().isBadRequest());
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", citizen, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1)).andExpect(status().isForbidden());
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", null, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1)).andExpect(status().isUnauthorized());
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin(), Map.of("riskLevel", "apocalypse", "incidentPhase", "during_incident", "areaId", 1)).andExpect(status().isBadRequest());
         call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin2(), Map.of("areaId", 1)).andExpect(status().isBadRequest());
     }
 
@@ -205,7 +205,7 @@ class PushAlertsApiTest {
         when(fcm.send(eq("t-dead"), any())).thenReturn(FcmSender.Result.unregisteredToken("FCM 404: UNREGISTERED"));
         String user = citizen("dead@push-test.example", "t-dead", 1, List.of("PUSH"));
 
-        JsonNode result = broadcast(admin(), Map.of("riskLevel", "high", "areaId", 1));
+        JsonNode result = broadcast(admin(), Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1));
 
         assertEquals("FAILED", result.get("status").asText());
         assertEquals(1, result.get("failed").asInt());
@@ -225,7 +225,7 @@ class PushAlertsApiTest {
         String sub = json.readTree(call(HttpMethod.POST, "/api/v1/alerts/subscriptions", webOnly, Map.of("areaId", 1, "alertChannels", List.of("PUSH")))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("subscriptionId").asText();
 
-        JsonNode result = broadcast(admin(), Map.of("riskLevel", "high", "areaId", 1, "message", "Web inbox"));
+        JsonNode result = broadcast(admin(), Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1, "message", "Web inbox"));
 
         assertEquals("DISPATCHED", result.get("status").asText());
         assertEquals(1, result.get("app_subscribers").asInt());
@@ -247,7 +247,7 @@ class PushAlertsApiTest {
         String user = citizen("sync@push-test.example", "t-sync", 1, List.of("PUSH"));
         String stranger = register("stranger@push-test.example");
         String admin = admin();
-        JsonNode first = broadcast(admin, Map.of("riskLevel", "extreme", "areaId", 1, "message", "Evacuate"));
+        JsonNode first = broadcast(admin, Map.of("riskLevel", "extreme", "incidentPhase", "during_incident", "areaId", 1, "message", "Evacuate"));
         String id = first.get("broadcast_id").asText();
 
         call(HttpMethod.GET, "/api/v1/alerts/broadcasts", user, null)
@@ -281,10 +281,10 @@ class PushAlertsApiTest {
         citizen("dedup@push-test.example", "t-dedup", 1, List.of("PUSH"));
         String admin = admin();
 
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("eventId", "EVT-UNIQUE-1", "riskLevel", "high", "areaId", 1))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("eventId", "EVT-UNIQUE-1", "riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1))
             .andExpect(status().isOk());
         // Duplicate eventId -> 409 Conflict
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("eventId", "EVT-UNIQUE-1", "riskLevel", "high", "areaId", 1))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("eventId", "EVT-UNIQUE-1", "riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1))
             .andExpect(status().isConflict());
     }
 

@@ -82,7 +82,7 @@ public class BroadcastRepository {
                 rs.getObject("broadcast_time", OffsetDateTime.class).toInstant()),
             senderId, title, message, severity, areaId, validUntil, recipients, idempotencyKey,
             run == null ? null : run.runId(), run == null ? null : run.unitId(),
-            incidentPhase == null ? "during_incident" : incidentPhase);
+            incidentPhase);
     }
 
     public void insertDelivery(UUID broadcastId, Recipient to, boolean sent, String error) {
@@ -139,6 +139,7 @@ public class BroadcastRepository {
         return jdbc.query("""
             SELECT b.broadcast_id, b.broadcast_time, b.area_id, a.name AS area_name, b.severity::text AS severity, b.message,
                    u.full_name AS sender_name, b.run_id, b.total_recipients, b.successful_deliveries, b.failed_deliveries,
+                   b.total_sms_recipients, b.successful_sms, b.failed_sms,
                    CASE WHEN b.status = 'active' AND b.valid_until <= now() THEN 'expired' ELSE b.status END AS status,
                    b.valid_until, b.revoked_at
             FROM core_schema.alert_broadcasts b
@@ -153,7 +154,8 @@ public class BroadcastRepository {
                     rs.getObject("broadcast_time", OffsetDateTime.class).toInstant(), (Integer) rs.getObject("area_id"),
                     rs.getString("area_name"), rs.getString("severity"), rs.getString("message"), rs.getString("sender_name"),
                     rs.getString("run_id"), rs.getInt("total_recipients"), rs.getInt("successful_deliveries"),
-                    rs.getInt("failed_deliveries"), rs.getString("status"), until == null ? null : until.toInstant(),
+                    rs.getInt("failed_deliveries"), rs.getInt("total_sms_recipients"), rs.getInt("successful_sms"),
+                    rs.getInt("failed_sms"), rs.getString("status"), until == null ? null : until.toInstant(),
                     revoked == null ? null : revoked.toInstant());
             }, limit);
     }

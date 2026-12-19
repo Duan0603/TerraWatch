@@ -112,13 +112,13 @@ class BroadcastAdminApiTest {
         subscriber("reader@history-test.example", "phone-c", 1);
 
         String firstBody = call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin,
-                Map.of("riskLevel", "high", "areaId", 1, "message", "Lenh thu nhat"))
+                Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", 1, "message", "Lenh thu nhat"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         JsonNode first = json.readTree(firstBody);
         assertTrue(first.hasNonNull("broadcast_id"), firstBody);
         jdbc.update("UPDATE core_schema.alert_broadcasts SET broadcast_time = broadcast_time - INTERVAL '1 minute' WHERE broadcast_id = CAST(? AS uuid)",
             first.get("broadcast_id").asText());
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "extreme", "areaId", 1, "message", "Lenh thu hai"))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "extreme", "incidentPhase", "during_incident", "areaId", 1, "message", "Lenh thu hai"))
             .andExpect(status().isOk());
         call(HttpMethod.POST, "/api/v1/notifications/broadcast/" + first.get("broadcast_id").asText() + "/revoke", admin, null)
             .andExpect(status().isNoContent());

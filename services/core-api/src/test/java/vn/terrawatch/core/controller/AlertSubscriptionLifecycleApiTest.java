@@ -103,7 +103,7 @@ class AlertSubscriptionLifecycleApiTest extends FlowTestBase {
 
         assertThat(count("SELECT count(*) FROM core_schema.alert_subscriptions WHERE subscription_id = CAST(? AS uuid)", id)).isZero();
         call(HttpMethod.GET, SUBS, citizen, null).andExpect(jsonPath("$.length()").value(0));
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(jsonPath("$.status").value("NO_RECIPIENTS"));
         verifyNoInteractions(fcm, sms);
         // the phone and the device stay on the account: only the subscription went
@@ -125,14 +125,14 @@ class AlertSubscriptionLifecycleApiTest extends FlowTestBase {
 
         assertThat(flags(id)).containsEntry("is_active", true).containsEntry("channel_push", push).containsEntry("channel_sms", smsChannel);
         call(HttpMethod.GET, SUBS, citizen, null).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].subscriptionId").value(id));
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isNotFound()); // Story 4.49: an inactive area is rejected, not reported as "nobody to reach"
         verifyNoInteractions(fcm, sms);
         assertThat(count("SELECT count(*) FROM core_schema.alert_broadcasts WHERE area_id = ?", area)).isZero();
 
         call(HttpMethod.PUT, "/api/v1/monitoring-areas/" + area, admin, Map.of("isActive", true)).andExpect(status().isOk());
         em.clear();
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.sent").value(push ? 1 : 0))
             .andExpect(jsonPath("$.sms_sent").value(smsChannel ? 1 : 0));
@@ -148,7 +148,7 @@ class AlertSubscriptionLifecycleApiTest extends FlowTestBase {
         int area = seedArea();
         seedSubscription(citizen, area, false, true);
 
-        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "areaId", area))
+        call(HttpMethod.POST, "/api/v1/notifications/broadcast", admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.sms_sent").value(1))
             .andExpect(jsonPath("$.devices").value(0));

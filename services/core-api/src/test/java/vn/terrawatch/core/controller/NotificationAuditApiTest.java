@@ -28,7 +28,7 @@ class NotificationAuditApiTest extends FlowTestBase {
         subscribe(account("citizen"), area, "tok-audit-1", false);
         MvcResult stream = openStream();
 
-        JsonNode result = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area)).andExpect(status().isOk()));
+        JsonNode result = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isOk()));
 
         List<Map<String, Object>> rows = auditRows(admin, "BROADCAST_SEND");
         assertThat(rows).hasSize(1);
@@ -45,7 +45,7 @@ class NotificationAuditApiTest extends FlowTestBase {
         Acct admin = account("admin");
         int emptyArea = seedArea();
 
-        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "extreme", "areaId", emptyArea))
+        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "extreme", "incidentPhase", "during_incident", "areaId", emptyArea))
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("NO_RECIPIENTS"));
 
         List<Map<String, Object>> rows = auditRows(admin, "BROADCAST_SEND");
@@ -61,7 +61,7 @@ class NotificationAuditApiTest extends FlowTestBase {
         int area = seedArea();
         MvcResult stream = openStream();
 
-        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "apocalypse", "areaId", area)).andExpect(status().isBadRequest());
+        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "apocalypse", "incidentPhase", "during_incident", "areaId", area)).andExpect(status().isBadRequest());
 
         assertThat(auditRows(admin, "BROADCAST_SEND")).isEmpty();
         assertThat(updates(stream)).isEmpty();
@@ -74,7 +74,7 @@ class NotificationAuditApiTest extends FlowTestBase {
         int area = seedArea();
         subscribe(account("citizen"), area, "tok-audit-2", false);
         MvcResult stream = openStream();
-        String id = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area))).get("broadcast_id").asText();
+        String id = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))).get("broadcast_id").asText();
 
         call(HttpMethod.POST, BROADCAST + "/" + id + "/revoke", admin, null).andExpect(status().isNoContent());
         call(HttpMethod.POST, BROADCAST + "/" + id + "/revoke", admin, null).andExpect(status().isNotFound());
@@ -92,7 +92,7 @@ class NotificationAuditApiTest extends FlowTestBase {
         Acct admin = account("admin");
         int area = seedArea();
         subscribe(account("citizen"), area, "tok-audit-3", false);
-        String id = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area))).get("broadcast_id").asText();
+        String id = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area))).get("broadcast_id").asText();
         jdbc.update("UPDATE core_schema.admin_audit SET created_at = created_at - interval '1 minute' WHERE actor_id = ?", admin.id());
         call(HttpMethod.POST, BROADCAST + "/" + id + "/revoke", admin, null).andExpect(status().isNoContent());
 
@@ -109,9 +109,9 @@ class NotificationAuditApiTest extends FlowTestBase {
         Acct admin = account("admin");
         int area = seedArea();
         subscribe(account("citizen"), area, "tok-hist", false);
-        String first = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area, "message", "first"))).get("broadcast_id").asText();
+        String first = read(call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area, "message", "first"))).get("broadcast_id").asText();
         jdbc.update("UPDATE core_schema.alert_broadcasts SET broadcast_time = broadcast_time - interval '1 minute' WHERE broadcast_id = CAST(? AS uuid)", first);
-        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "areaId", area, "message", "second")).andExpect(status().isOk());
+        call(HttpMethod.POST, BROADCAST, admin, Map.of("riskLevel", "high", "incidentPhase", "during_incident", "areaId", area, "message", "second")).andExpect(status().isOk());
 
         for (String limit : List.of("0", "-7")) {
             call(HttpMethod.GET, "/api/v1/notifications/broadcasts?limit=" + limit, admin, null)

@@ -151,6 +151,16 @@ class TwilioSmsSenderTest {
     }
 
     @Test
+    void esmsSendsRealSmsOnlyOnAnExplicitZeroOrFalse() { // Story 4.46 AC10
+        for (String value : new String[]{"", " ", "1", "true", "yes", "0", "false", " FALSE "}) {
+            SmsSender esms = new SmsConfig().smsSender("esms", "", "", "", "k", "s", "", value, "", "", json);
+            FakeHttpClient.inject(esms, r -> Reply.of(200, "{\"CodeResult\":\"100\",\"SMSID\":\"1\"}"));
+            boolean live = value.contains("0") || value.trim().equalsIgnoreCase("false");
+            assertThat(esms.send("0912345678", "x").ok()).as("ESMS_SANDBOX <%s>", value).isEqualTo(live);
+        }
+    }
+
+    @Test
     void e164Normalisation() {
         assertThat(TwilioSmsSender.normalizeE164("0912345678")).isEqualTo("+84912345678");
         assertThat(TwilioSmsSender.normalizeE164("84912345678")).isEqualTo("+84912345678");
@@ -164,20 +174,27 @@ class TwilioSmsSenderTest {
     void templatesAreAsciiAtMost160CharsAndPerPhase() {
         assertThat(TwilioSmsSender.stripDiacritics("Đường Nguyễn Văn Cừ, Lũng Phìn")).isEqualTo("Duong Nguyen Van Cu, Lung Phin");
         assertThat(TwilioSmsSender.stripDiacritics(null)).isEmpty();
-        String pre = TwilioSmsSender.smsBody("pre_incident", "Lũng Phìn", "cao", "1900");
+        String pre = TwilioSmsSender.smsBody("pre_incident", "Lũng Phìn", "high", "1900");
         assertThat(pre).contains("CANH BAO SOM").contains("muc CAO").contains("Lung Phin").endsWith("Hotline: 1900");
-        assertThat(TwilioSmsSender.smsBody("post_incident", "X", null, null)).contains("BAO AN").contains("112");
-        assertThat(TwilioSmsSender.smsBody(null, "X", "CAO", " ")).contains("KHAN CAP").contains("Cuu ho: 112!");
+        assertThat(TwilioSmsSender.smsBody("post_incident", "X", "high", null)).contains("THONG BAO").contains("112").doesNotContain("AN TOAN");
+        assertThat(TwilioSmsSender.smsBody("during_incident", "X", "extreme", " ")).contains("KHAN CAP").contains("SO TAN NGAY").contains("muc RAT CAO").contains("Cuu ho: 112!");
         // a long area name is shortened, the hotline never is (Story 4.45 AC3)
         for (String phase : new String[]{"pre_incident", "post_incident", "during_incident"}) {
-            for (String hotline : new String[]{"112", "1900 1234 5678"}) {
-                String longText = TwilioSmsSender.smsBody(phase, "Z".repeat(300), "CAO", hotline);
-                assertThat(longText).as("%s / %s", phase, hotline).hasSize(160).contains(hotline).contains("ZZZ");
+            for (String level : new String[]{"low", "medium", "high", "extreme"}) {
+                for (String hotline : new String[]{"112", "1900 1234 5678"}) {
+                    String longText = TwilioSmsSender.smsBody(phase, "Z".repeat(300), level, hotline);
+                    assertThat(longText).as("%s / %s / %s", phase, level, hotline).hasSize(160).contains(hotline).contains("ZZZ");
+                }
+                String text = TwilioSmsSender.smsBody(phase, "Đà Nẵng", level, "112");
+                assertThat(text).matches("\\A\\p{ASCII}*\\z").doesNotContain("CUC KY NGUY HIEM").doesNotContain(level.toUpperCase());
+                // Story 4.46: an evacuation order only at high/extreme risk, while it is happening
+                boolean order = phase.equals("during_incident") && (level.equals("high") || level.equals("extreme"));
+                assertThat(text.contains("SO TAN NGAY")).as(text).isEqualTo(order);
+                if (level.equals("low") || level.equals("medium")) assertThat(text).doesNotContainIgnoringCase("so tan");
             }
         }
-        for (String phase : new String[]{"pre_incident", "post_incident", "during_incident"}) {
-            assertThat(TwilioSmsSender.smsBody(phase, "Đà Nẵng", "CAO", "112")).matches("\\A\\p{ASCII}*\\z");
-        }
+        assertThat(TwilioSmsSender.smsBody("during_incident", "X", "low", "112")).contains("muc THAP");
+        assertThat(TwilioSmsSender.smsBody("pre_incident", "X", "medium", "112")).contains("muc TRUNG BINH");
     }
 
     @Test
