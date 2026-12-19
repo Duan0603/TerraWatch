@@ -58,6 +58,7 @@ services:
       # Sandbox (no SMS sent, nothing charged) unless ESMS_SANDBOX=0 is set.
       SMS_PROVIDER: ${SMS_PROVIDER:-}
       SMS_HOTLINE: ${SMS_HOTLINE:-112}
+      ALERTS_WORKERS: ${ALERTS_WORKERS:-8}
       ESMS_API_KEY: ${ESMS_API_KEY:-${SMS_API_KEY:-}}
       ESMS_SECRET_KEY: ${ESMS_SECRET_KEY:-${SMS_SECRET_KEY:-}}
       ESMS_BRANDNAME: ${ESMS_BRANDNAME-${SMS_BRANDNAME:-}}  # set but empty = eSMS fixed number
