@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { broadcastReach, sendResultText } from '../utils/broadcastReach';
 import { 
   AlertOctagon, 
@@ -37,6 +37,16 @@ const TEMPLATES = [
   }
 ];
 
+const PHASE_LABELS = {
+  pre_incident: 'Trước sự cố (cảnh báo sớm)',
+  during_incident: 'Đang xảy ra (khẩn cấp)',
+  post_incident: 'Sau sự cố (thông báo)'
+};
+
+// Mã chống trùng theo nội dung lệnh, giữ cả khi đóng form: gửi lại đúng lệnh chưa rõ kết quả thì máy chủ chặn trùng.
+// shortcut: mất khi tải lại trang, chống trùng ở máy chủ làm cùng Story 4.48.
+const orderIds = new Map();
+
 /**
  * @typedef {Object} BroadcastModalProps
  * @property {boolean} isOpen - Trạng thái hiển thị modal phát tán
@@ -71,13 +81,14 @@ export default function BroadcastModal({
   const locationName = activeEvent ? activeEvent.location : 'Vùng Tây Bắc (Yên Bái - Lào Cai)';
 
   // Form states
-  // Khu vực phát lệnh lấy từ backend (người nhận = thuê bao đăng ký khu vực đó). Kênh duy nhất đang chạy: FCM.
+  // Khu vực phát lệnh lấy từ backend (người nhận = thuê bao đăng ký khu vực đó). 
   const [areas, setAreas] = useState([]);
   const [areaId, setAreaId] = useState('');
   const [areasError, setAreasError] = useState(null);
-  const requestIdRef = useRef(null);
   const area = areas.find(a => String(a.id) === String(areaId));
-  const channels = ['fcm'];
+  // Không chọn sẵn giai đoạn; mức nguy cơ chỉ điền sẵn từ dự báo đã duyệt (Story 4.46).
+  const [incidentPhase, setIncidentPhase] = useState('');
+  const [riskLevel, setRiskLevel] = useState(basis?.risk || '');
   const [selectedTemplate, setSelectedTemplate] = useState('evacuation');
   const [message, setMessage] = useState(() => {
     return TEMPLATES[0].text.replace('{location}', locationName);
@@ -97,11 +108,11 @@ export default function BroadcastModal({
     setPreviewError(null);
     if (!areaId) return;
     let stale = false;
-    broadcastApi.getPreview(areaId)
+    broadcastApi.getPreview(areaId, riskLevel, incidentPhase)
       .then((p) => { if (!stale) setPreview(p); })
       .catch((err) => { if (!stale) setPreviewError(err.message); });
     return () => { stale = true; };
-  }, [areaId]);
+  }, [areaId, riskLevel, incidentPhase]);
 
   // Cập nhật nội dung khi thay đổi template hoặc sự cố
   const handleSelectTemplate = (tplId, location = locationName) => {
@@ -117,6 +128,7 @@ export default function BroadcastModal({
     setBasisId(id);
     const next = approved.find(e => e.id === id);
     if (!next) return;
+    setRiskLevel(next.risk);
     if (areas.some(a => a.id === next.unit?.areaId)) setAreaId(String(next.unit.areaId));
     handleSelectTemplate(selectedTemplate, next.location);
   };
@@ -132,29 +144,38 @@ export default function BroadcastModal({
       .catch(() => setAreasError('Không tải được danh sách khu vực. Không thể phát lệnh lúc này.'));
   }, []);
 
-  // Giới hạn 160 ký tự của tin cảnh báo (FR4): một tin SMS không dấu
+  // Giới hạn 160 ký tự của tin cảnh báo (FR4)
   const charCount = message.length;
   const isOverLimit = charCount > 160;
   const reach = broadcastReach(preview);
-  const canConfirm = confirmInput.trim().toUpperCase() === 'XAC NHAN' && !!reach?.canSend;
+  const canConfirm = confirmInput.trim().toUpperCase() === 'XAC NHAN' && !!reach?.canSend && !!preview?.smsText;
+  const smsBox = preview?.smsText && (
+    <div style={{ background: 'rgba(2, 132, 199, 0.12)', border: '1px solid rgba(56, 189, 248, 0.35)', borderRadius: 8, padding: '10px 14px', marginBottom: 18, textAlign: 'left' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#38bdf8', marginBottom: 6 }}>
+        <span>TIN SMS NGƯỜI DÂN SẼ NHẬN (ĐÚNG NGUYÊN VĂN)</span>
+        <span>{preview.smsText.length}/160 ký tự</span>
+      </div>
+      <div data-testid="sms-text" style={{ fontSize: 12, color: '#e2e8f0', fontFamily: 'monospace' }}>{preview.smsText}</div>
+    </div>
+  );
 
   // Thực hiện phát lệnh
   const handleExecuteBroadcast = async () => {
+    const order = { areaId: area.id, runId: basis ? basis.id : null, riskLevel, incidentPhase, message };
+    const orderKey = JSON.stringify(order);
     try {
       setIsSending(true);
       setSendError(null);
       setStep(3);
 
-      requestIdRef.current ??= crypto.randomUUID();
+      if (!orderIds.has(orderKey)) orderIds.set(orderKey, crypto.randomUUID());
       const result = await broadcastApi.sendBroadcast({
-        requestId: requestIdRef.current,
-        areaId: area.id,
+        ...order,
+        requestId: orderIds.get(orderKey),
         areaName: area.name,
-        runId: basis ? basis.id : null,
-        message,
-        issuedBy: currentUser?.fullName || 'Admin',
-        urgency: activeEvent?.risk === 'extreme' ? 'EXTREME' : 'HIGH'
+        issuedBy: currentUser?.fullName || 'Admin'
       });
+      orderIds.delete(orderKey);
       setSendResult(result);
       setStep(4);
 
@@ -162,7 +183,7 @@ export default function BroadcastModal({
         onBroadcastSuccess(result);
       }
     } catch (err) {
-      if (err.retryWithNewKey) requestIdRef.current = null;
+      if (err.retryWithNewKey) orderIds.delete(orderKey);
       setSendError(`Lỗi khi phát lệnh cảnh báo: ${err.message}`);
       setStep(2);
     } finally {
@@ -170,12 +191,14 @@ export default function BroadcastModal({
     }
   };
 
+  // Kết quả không trọn vẹn thì không hiện dấu tích xanh
+  const problem = { PARTIAL: 'CHỈ GỬI ĐƯỢC MỘT PHẦN', FAILED: 'PUSH VÀ SMS ĐỀU LỖI, LỆNH CHỈ HIỆN TRÊN WEB / APP' }[sendResult?.status];
+
   const handleResetModal = () => {
     setStep(1);
     setSendError(null);
     setConfirmInput('');
     setSendResult(null);
-    requestIdRef.current = null;
     onClose();
   };
 
@@ -316,10 +339,30 @@ export default function BroadcastModal({
                 {areasError && <div style={{ fontSize: 11, color: '#f87171', marginTop: 6 }}>{areasError}</div>}
               </div>
 
-              {/* 2. Kênh phát: chỉ FCM đang hoạt động */}
+              {/* 2. Giai đoạn và mức nguy cơ: quyết định câu chữ của tin SMS */}
+              <div style={{ display: 'flex', gap: 12, marginBottom: 18 }}>
+                <label style={{ flex: 1, fontSize: 12, fontWeight: 700, color: '#cbd5e1' }}>
+                  2. GIAI ĐOẠN:
+                  <select aria-label="Giai đoạn" required value={incidentPhase} onChange={(e) => setIncidentPhase(e.target.value)}
+                    style={{ width: '100%', background: 'rgba(6, 9, 17, 0.95)', color: '#fff', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: 8, padding: '10px 12px', fontSize: 13, marginTop: 8 }}>
+                    <option value="">-- Chọn giai đoạn --</option>
+                    {Object.entries(PHASE_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </label>
+                <label style={{ flex: 1, fontSize: 12, fontWeight: 700, color: '#cbd5e1' }}>
+                  MỨC NGUY CƠ:
+                  <select aria-label="Mức nguy cơ" required value={riskLevel} onChange={(e) => setRiskLevel(e.target.value)}
+                    style={{ width: '100%', background: 'rgba(6, 9, 17, 0.95)', color: '#fff', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: 8, padding: '10px 12px', fontSize: 13, marginTop: 8 }}>
+                    <option value="">-- Chọn mức nguy cơ --</option>
+                    {['low', 'medium', 'high', 'extreme'].map(r => <option key={r} value={r}>{RISK_LABELS[r]}</option>)}
+                  </select>
+                </label>
+              </div>
+
+              {/* 3. Kênh phát: FCM và SMS theo đăng ký của người dân */}
               <div style={{ marginBottom: 18 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>
-                  2. Kênh phát sóng:
+                  3. Kênh phát sóng:
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#cbd5e1' }}>
                   <Smartphone size={15} color="#fb923c" />
@@ -331,11 +374,11 @@ export default function BroadcastModal({
                 </div>
               </div>
 
-              {/* 3. Mẫu Tin Nhắn Tình Huống Khẩn Cấp */}
+              {/* 4. Mẫu Tin Nhắn Tình Huống Khẩn Cấp */}
               <div style={{ marginBottom: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <label style={{ fontSize: 12, fontWeight: 700, color: '#cbd5e1' }}>
-                    3. MẪU SOẠN SẴN (TEMPLATES TÌNH HUỐNG):
+                    4. MẪU SOẠN SẴN (TEMPLATES TÌNH HUỐNG):
                   </label>
                   <span style={{ fontSize: 10, color: '#64748b' }}>Bấm để nạp nhanh nội dung</span>
                 </div>
@@ -362,11 +405,11 @@ export default function BroadcastModal({
                 </div>
               </div>
 
-              {/* 4. Soạn Nội Dung Tin Nhắn & Bộ Đếm Ký Tự SMS */}
+              {/* 5. Nội dung thông báo app/web; tin SMS là mẫu riêng do máy chủ soạn, hiện ngay bên dưới */}
               <div style={{ marginBottom: 18 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <label style={{ fontSize: 12, fontWeight: 700, color: '#cbd5e1' }}>
-                    4. NỘI DUNG PHÁT CẢNH BÁO:
+                    5. NỘI DUNG THÔNG BÁO TRÊN APP / WEB:
                   </label>
                   <span style={{
                     fontSize: 11,
@@ -414,6 +457,8 @@ export default function BroadcastModal({
                 )}
               </div>
 
+              {smsBox}
+
               {/* Footer Buttons Step 1 */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 10, borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
                 <button
@@ -434,7 +479,7 @@ export default function BroadcastModal({
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  disabled={!message.trim() || !area || isOverLimit}
+                  disabled={!message.trim() || !area || !incidentPhase || !riskLevel || isOverLimit}
                   style={{
                     background: '#dc2626',
                     color: '#fff',
@@ -505,6 +550,10 @@ export default function BroadcastModal({
                   : 'Căn cứ: không gắn dự báo (lệnh thủ công).'}
               </p>
 
+              <p style={{ fontSize: 13, color: '#cbd5e1', margin: '0 auto 16px' }}>
+                Giai đoạn: <strong>{PHASE_LABELS[incidentPhase]}</strong> · Mức nguy cơ: <strong>{RISK_LABELS[riskLevel]}</strong>
+              </p>
+
               <p role="status" style={{ fontSize: 13, color: reach?.canSend ? '#fbbf24' : '#f87171', margin: '0 auto 16px', fontWeight: 700 }}>
                 {previewError
                   || (!preview
@@ -512,6 +561,9 @@ export default function BroadcastModal({
                     : reach.sendText)}
               </p>
 
+              {smsBox}
+
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textAlign: 'left', marginBottom: 6 }}>THÔNG BÁO TRÊN APP / WEB</div>
               <div style={{
                 background: 'rgba(0, 0, 0, 0.5)',
                 borderRadius: 8,
@@ -603,7 +655,7 @@ export default function BroadcastModal({
                 Đang gửi lệnh cảnh báo...
               </h4>
               <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>
-                Đang gửi qua Firebase Cloud Messaging
+                Đang gửi thông báo app (Firebase) và tin SMS
               </p>
             </div>
           )}
@@ -614,19 +666,19 @@ export default function BroadcastModal({
               <div style={{
                 width: 56,
                 height: 56,
-                background: 'rgba(34, 197, 94, 0.2)',
+                background: problem ? 'rgba(251, 191, 36, 0.2)' : 'rgba(34, 197, 94, 0.2)',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 16px',
-                border: '2px solid #22c55e'
+                border: `2px solid ${problem ? '#fbbf24' : '#22c55e'}`
               }}>
-                <CheckCircle2 size={32} color="#22c55e" />
+                {problem ? <Info size={32} color="#fbbf24" /> : <CheckCircle2 size={32} color="#22c55e" />}
               </div>
 
-              <h4 style={{ fontSize: 18, fontWeight: 800, color: '#4ade80', margin: '0 0 8px 0' }}>
-                ĐÃ GỬI LỆNH CẢNH BÁO
+              <h4 style={{ fontSize: 18, fontWeight: 800, color: problem ? '#fbbf24' : '#4ade80', margin: '0 0 8px 0' }}>
+                {problem || 'ĐÃ GỬI LỆNH CẢNH BÁO'}
               </h4>
 
               <p style={{ fontSize: 13, color: '#cbd5e1', margin: '0 0 16px 0' }}>

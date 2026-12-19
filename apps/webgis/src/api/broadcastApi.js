@@ -24,10 +24,12 @@ export const broadcastApi = {
     }
   },
 
-  // Số thuê bao Push và thiết bị sẽ nhận nếu phát tới khu vực này (cùng quy tắc chọn người nhận của backend).
-  async getPreview(areaId) {
+  // Ai sẽ nhận nếu phát tới khu vực này; khi đã chọn cả mức nguy cơ và giai đoạn thì kèm đúng nội dung SMS sẽ gửi (smsText).
+  async getPreview(areaId, riskLevel, incidentPhase) {
     try {
-      return await axiosClient.get('/notifications/broadcast/preview', { params: { areaId } });
+      return await axiosClient.get('/notifications/broadcast/preview', {
+        params: { areaId, ...(riskLevel && incidentPhase ? { riskLevel, incidentPhase } : {}) }
+      });
     } catch (err) {
       return failWith(err, 'Không xem trước được người nhận');
     }
@@ -39,20 +41,25 @@ export const broadcastApi = {
     return list.filter(a => a.is_active).map(a => ({ id: a.area_id, name: a.name }));
   },
 
-  // POST /notifications/broadcast (admin-only). Backend chỉ gửi FCM; SMS chưa có nhà cung cấp.
+  // POST /notifications/broadcast (admin-only). Backend gửi FCM và SMS.
   // requestId là idempotency key: gửi lại cùng mã sẽ bị backend chặn trùng (409), không phát hai lần.
-  async sendBroadcast({ requestId, areaId, areaName, runId, message, urgency, issuedBy }) {
+  async sendBroadcast({ requestId, areaId, areaName, runId, message, riskLevel, incidentPhase, issuedBy }) {
     let res;
     try {
       res = await axiosClient.post('/core/notifications/broadcast', {
         eventId: requestId,
-        riskLevel: urgency.toLowerCase(),
+        riskLevel,
+        incidentPhase,
         message,
         areaId,
         runId
       });
     } catch (err) {
       const status = err.response?.status;
+      if (!status || status >= 500) {
+        // Máy chủ có thể vẫn đang gửi: không được nói là chưa phát (Story 4.46).
+        throw new Error(`Chưa rõ lệnh đã được phát hay chưa (${err.message}). Hãy xem "Lịch sử lệnh" trước khi gửi lại.`);
+      }
       throw new Error(ERROR_BY_STATUS[status] || `Không gửi được lệnh (${err.message}). Chưa có tin nào được phát.`);
     }
 
@@ -69,17 +76,19 @@ export const broadcastApi = {
       recipients: res.recipients_estimated,
       sent: res.sent,
       failed: res.failed,
+      smsRecipients: res.sms_recipients,
+      smsSent: res.sms_sent,
       status: 'active',
       message,
       senderName: issuedBy,
-      severity: urgency
+      severity: riskLevel
     });
 
     // push all failed, no SMS went out and nobody follows the area in the web/app inbox either
     if (res.status === 'FAILED' && !(res.sms_sent > 0) && !(res.app_subscribers > 0)) {
       // Không thiết bị nào nhận được: backend đã dùng mã chống trùng này, nên gửi lại phải dùng mã mới.
       throw Object.assign(
-        new Error(`Gửi thất bại tới toàn bộ ${res.recipients_estimated} thiết bị${res.first_error ? ` (${res.first_error})` : ''}.`),
+        new Error(`Gửi thất bại toàn bộ: ${res.recipients_estimated} thiết bị, ${res.sms_recipients || 0} SMS (${res.first_error || res.sms_first_error || 'không rõ lý do'}).`),
         { retryWithNewKey: true });
     }
     return { broadcastId: entry.id, data: entry, sent: res.sent, failed: res.failed, total: res.recipients_estimated, status: res.status,
