@@ -42,6 +42,7 @@ services:
       SERVER_PORT: 3000
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (see .env.example) - refusing to start with an empty JWT signing key}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8080}
       # Gmail account that sends the password reset code (Story 4.21); put both in the git-ignored .env
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
@@ -148,6 +149,8 @@ services:
       dockerfile: Dockerfile
     container_name: terrawatch-gateway
     restart: always
+    environment:
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8080}
     ports:
       - "8080:80"
     depends_on:
