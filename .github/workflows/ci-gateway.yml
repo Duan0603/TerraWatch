@@ -29,12 +29,13 @@ jobs:
       # "host not found" unless they resolve. Point them at loopback: this checks
       # syntax only. gateway/check-routes.sh is NOT run here; it needs the full
       # docker compose stack (core-api answers the 401 / open-route checks).
+      # Built from gateway/Dockerfile so 40-cors-origins.sh writes the map file nginx.conf includes (Story 4.50).
       - name: nginx -t
         run: |
+          docker build -t terrawatch-gateway gateway
           docker run --rm \
             --add-host core-api:127.0.0.1 \
             --add-host ai-service:127.0.0.1 \
             --add-host gis-service:127.0.0.1 \
             --add-host webgis:127.0.0.1 \
-            -v "$PWD/gateway/nginx.conf:/etc/nginx/nginx.conf:ro" \
-            nginx:1.25-alpine nginx -t
+            terrawatch-gateway nginx -t
