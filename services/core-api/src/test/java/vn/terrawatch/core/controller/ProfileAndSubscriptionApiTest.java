@@ -61,7 +61,7 @@ class ProfileAndSubscriptionApiTest {
         call(HttpMethod.PUT, "/api/v1/auth/password", token, Map.of("currentPassword", "nope", "newPassword", "newpass123"))
             .andExpect(status().isBadRequest());
         call(HttpMethod.PUT, "/api/v1/auth/password", token, Map.of("currentPassword", "secret123", "newPassword", "newpass123"))
-            .andExpect(status().isNoContent());
+            .andExpect(status().isOk());
         call(HttpMethod.POST, "/api/v1/auth/login", null, Map.of("email", "profile@api-test.example", "password", "newpass123"))
             .andExpect(status().isOk());
     }

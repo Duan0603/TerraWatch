@@ -30,6 +30,8 @@ Auth and FCM push are implemented (section 1b); SMS is not connected to a provid
 
 All through the gateway at `/api/v1/...`. "Public" needs no token; roles are checked from the user stored in the database on every request.
 
+**Deny by default (Story 4.50):** only the routes marked Public here are open: the auth entry points, `GET /monitoring-areas`, `GET /landslides/active`, `GET /landslides/geofence`, `GET /landslides/offline-sync`, and the API docs. Every other path, including one that does not exist, is 401 without a valid token. A token issued before the account's last password change or reset is refused (401).
+
 | Access | Route | Meaning |
 | --- | --- | --- |
 | Public | POST /auth/register | Citizen sign-up; a phone number needs a Firebase phone token (`phoneToken`); a `role` in the body is ignored. |
@@ -38,6 +40,7 @@ All through the gateway at `/api/v1/...`. "Public" needs no token; roles are che
 | Public | POST /auth/password-reset/check, POST /auth/password-reset | Forgot password with the phone registered on the account (Firebase OTP token). |
 | Public | POST /auth/password-reset/email/request, /verify, /complete | Forgot password with a 6-digit code e-mailed through Gmail SMTP (`MAIL_USERNAME` / `MAIL_PASSWORD`). |
 | Public | POST /auth/login, POST /auth/google | Locked, pending and rejected accounts get 403. |
+| Signed-in | PUT /auth/password | `{currentPassword, newPassword}`; 200 with a fresh `AuthResponse` (`token`, `role`, `user`): every older token of the account stops working, so the caller must keep the new one. Wrong current password is 400. |
 | Admin | GET /admin/users, PATCH /admin/users/{id}/status, PATCH /admin/users/{id}/role, POST /admin/users/{id}/approve, POST /admin/users/{id}/reject | User management; an admin cannot lock or re-role themselves; approve/reject only answer a pending request. |
 | Admin | POST /monitoring-areas, PUT /monitoring-areas/{id} | Monitoring areas (AOI); `GET /monitoring-areas` is public. |
 | Admin | GET /notifications/broadcasts, GET /notifications/broadcast/preview?areaId=, GET /notifications/broadcast/{id}/deliveries | Broadcast history (`status`: active/expired/revoked), recipient preview, per-recipient results (no FCM tokens). |
@@ -138,6 +141,8 @@ Availability, review state and expiry are separate: an available historical resu
 | Condition | Contract |
 | --- | --- |
 | Missing/invalid auth or role | 401 / 403 as applicable. |
+| Too many sign-in or reset tries (gateway) | 429 `{message}` in Vietnamese. `POST /auth/login` and every `/auth/password-reset*` path share 10 requests a minute per IP, burst 10 (Story 4.50). |
+| Browser origin not listed in `CORS_ALLOWED_ORIGINS` | No `Access-Control-Allow-Origin`; the browser blocks the call. Credentials (cookies) are never allowed; send the token in `Authorization`. |
 | Malformed values, unsupported horizon/schema, reversed time range | 422 with field details. |
 | Unknown snapshot/unit | 404. |
 | Conflicting duplicate key, expired review | 409. |

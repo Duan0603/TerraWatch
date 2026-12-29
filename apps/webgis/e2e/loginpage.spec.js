@@ -42,6 +42,15 @@ test('403 shows the server message (locked or pending account)', async ({ page }
   await expect(page).toHaveURL(/\/login/);
 });
 
+// Story 4.50: the gateway limits sign-in and answers 429 with a message of its own.
+test('429 shows the gateway\'s wait message', async ({ page }) => {
+  await openLogin(page, ({ path }) => (path === '/auth/login' ? [429, { message: 'Bạn thử quá nhiều lần. Vui lòng đợi một phút rồi thử lại.' }] : undefined));
+  await page.locator('#lg-email').fill('a@e2e.test');
+  await page.locator('#lg-password').fill('mat-khau-dai-123');
+  await submit(page).click();
+  await expect(page.getByRole('alert')).toHaveText('Bạn thử quá nhiều lần. Vui lòng đợi một phút rồi thử lại.');
+});
+
 test('403 without a message falls back to the generic text', async ({ page }) => {
   await openLogin(page, ({ path }) => (path === '/auth/login' ? [403, {}] : undefined));
   await page.locator('#lg-email').fill('cho@e2e.test');

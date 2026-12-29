@@ -1,9 +1,11 @@
 package vn.terrawatch.core.config;
 
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -34,7 +36,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtTokenProvider tokens, UserRepository users) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(Customizer.withDefaults()) // uses the corsConfigurationSource bean below
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(errors -> errors
@@ -88,11 +90,6 @@ public class SecurityConfig {
                         // Errors thrown inside a controller are re-dispatched to /error; without this they
                         // came back as a misleading 401 whenever a controller had no JSON error handler.
                         .requestMatchers("/error").permitAll()
-                        // Only the admin-authored broadcast is currently role-gated; other pre-existing
-                        // routes stay permitAll below to avoid regressing Stories 4.2/4.3/4.4 (see
-                        // story
-                        // 1.1's Dev Notes -> Architecture Compliance for why the blanket rule is
-                        // untouched).
                         .requestMatchers(HttpMethod.POST, "/api/v1/notifications/broadcast").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/notifications/broadcast/*/revoke").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/notifications/broadcasts",
@@ -105,19 +102,21 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/monitoring-areas/**").hasRole("ADMIN")
                         // Admin user management: duyệt cán bộ, khóa/mở tài khoản, phân quyền
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/**").permitAll()
+                        // Story 4.50: deny by default; only the public map reads stay open.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/monitoring-areas", "/api/v1/landslides/active",
+                                "/api/v1/landslides/geofence", "/api/v1/landslides/offline-sync").permitAll()
                         .anyRequest().authenticated());
 
         return http.build();
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(@Value("${cors.allowed-origins}") List<String> origins) {
+        // Story 4.50: listed origins only, no credentials (the token travels in the Authorization header).
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

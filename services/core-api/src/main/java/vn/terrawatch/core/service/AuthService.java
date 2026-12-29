@@ -125,7 +125,7 @@ public class AuthService {
     /**
      * Story 4.20: forgot password without e-mail. The user proves they hold the phone registered on the
      * account (Firebase phone OTP); every failure gives the same message so the endpoint does not reveal
-     * which part was wrong. Existing tokens stay valid until they expire (24 h).
+     * which part was wrong. Tokens issued before the reset stop working (Story 4.50).
      */
     public void resetPassword(PasswordResetRequest request) {
         validatePasswordLength(request.newPassword());
@@ -135,6 +135,7 @@ public class AuthService {
         if (!resettable(user, request.phoneNumber())) throw mismatch;
         if (!phonesMatch(tokenPhone(request.phoneToken()), request.phoneNumber())) throw mismatch;
         user.setPasswordHash(passwords.encode(request.newPassword()));
+        user.setPasswordChangedAt(OffsetDateTime.now());
         user.setUpdatedAt(OffsetDateTime.now());
         users.save(user);
     }
@@ -215,7 +216,7 @@ public class AuthService {
      * expired session and sign the user out. Google-only accounts have no password
      * to change.
      */
-    public void changePassword(UUID userId, ChangePasswordRequest request) {
+    public AuthResponse changePassword(UUID userId, ChangePasswordRequest request) {
         validatePasswordLength(request.newPassword());
         User user = users.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
@@ -233,8 +234,10 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
         }
         user.setPasswordHash(passwords.encode(request.newPassword()));
+        user.setPasswordChangedAt(OffsetDateTime.now());
         user.setUpdatedAt(OffsetDateTime.now());
-        users.save(user);
+        // Story 4.50: older tokens are now refused, so this device gets a fresh one
+        return response(users.save(user));
     }
 
     private void validatePasswordLength(String password) {

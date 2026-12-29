@@ -5,7 +5,7 @@ export function resetErrorMessage(err) {
   const status = err?.response?.status;
   const message = err?.response?.data?.message;
   if (!err?.response) return 'Không kết nối được máy chủ. Thử lại sau.';
-  if ((status === 400 || status === 503) && message) return message;
+  if ((status === 400 || status === 429 || status === 503) && message) return message; // 429: gateway limit (Story 4.50)
   if (status === 400) return 'Thông tin chưa hợp lệ.';
   return `Không thực hiện được (mã lỗi ${status}).`;
 }

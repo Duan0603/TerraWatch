@@ -126,6 +126,7 @@ export const authApi = {
       const status = err.response?.status;
       const message = err.response?.data?.message || '';
       if (!err.response) throw new Error('Không kết nối được máy chủ. Thử lại sau.');
+      if (status === 429 && message) throw new Error(message); // gateway limit (Story 4.50)
       if (/token/i.test(message)) throw new Error('Mã OTP không hợp lệ hoặc đã hết hạn. Hãy gửi lại mã.');
       if (status === 400) throw new Error(message || 'Thông tin chưa hợp lệ.');
       throw new Error(`Không đặt lại được mật khẩu (mã lỗi ${status}).`);

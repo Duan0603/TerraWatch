@@ -24,6 +24,8 @@ export async function testRegisterErrors() {
   assert.equal(resetErrorMessage(http(400, 'Mã xác nhận không đúng hoặc đã hết hạn')), 'Mã xác nhận không đúng hoặc đã hết hạn');
   assert.match(resetErrorMessage(http(503, 'Máy chủ chưa cấu hình gửi email.')), /chưa cấu hình gửi email/);
   assert.match(resetErrorMessage(http(400)), /chưa hợp lệ/);
+  // Story 4.50: the gateway answers 429 with its own Vietnamese message
+  assert.match(resetErrorMessage(http(429, 'Bạn thử quá nhiều lần. Vui lòng đợi một phút rồi thử lại.')), /đợi một phút/);
   assert.match(resetErrorMessage(new Error('Network Error')), /Không kết nối được máy chủ/);
   console.log('  ✓ lỗi quên mật khẩu bằng email');
   console.log('✅ testRegisterErrors PASSED!');

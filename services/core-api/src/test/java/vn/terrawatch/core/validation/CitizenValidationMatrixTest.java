@@ -34,7 +34,7 @@ class CitizenValidationMatrixTest extends ValidationTestBase {
             "emergencyContactName", "Lê Văn C", "emergencyContactPhone", "+84912345679", "emergencyContactRelation", "Anh"),
             () -> t.column(PROFILE_ROW, u.id()));
     });
-    static final Route PASSWORD = route("PUT /api/v1/auth/password", 204, t -> {
+    static final Route PASSWORD = route("PUT /api/v1/auth/password", 200, t -> {
         Acct u = t.account("citizen", t.uniq("pwd"));
         return t.probing("/api/v1/auth/password", u, map("currentPassword", "secret123", "newPassword", "newsecret1"),
             () -> t.column("SELECT password_hash FROM core_schema.users WHERE user_id = ?", u.id()));

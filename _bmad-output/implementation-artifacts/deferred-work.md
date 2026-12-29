@@ -33,3 +33,8 @@
 ## Deferred from: code review of 4-49-broadcast-exact-area-targeting (2026-12-18)
 
 - `docs/test-cases/test-conditions.csv` rows IV-BRD-015/016/017 test input on `BroadcastAlertRequest.targetArea`, removed by Story 4.49; the QA catalogue should mark them obsolete or retarget them at `areaId`.
+## Deferred from: dev of 4-50-deny-by-default-and-session-revocation (2026-12-29)
+
+- gis-service and ai-service still use FastAPI `CORSMiddleware(allow_origins=["*"], allow_credentials=True)`. The gateway hides those headers and ai has no public route, so no browser sees them; the service owners can switch to `CORS_ALLOWED_ORIGINS` too.
+- `authApi.canResetPassword` in the web swallows every error and returns `false`, so a 429 from the gateway shows "not eligible" instead of "wait a minute".
+- Mobile `changePassword` ignores the 200 body of `PUT /auth/password`; until it saves the returned token, the phone is signed out on its next call after a password change.
