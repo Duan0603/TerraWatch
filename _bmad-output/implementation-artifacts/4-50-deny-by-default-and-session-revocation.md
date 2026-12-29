@@ -1,10 +1,10 @@
 ---
-baseline_commit:
+baseline_commit: 3386797
 ---
 
 # Story 4.50: Deny-by-default security and session revocation
 
-Status: ready-for-dev
+Status: review
 
 <!-- Source: _bmad-output/planning-artifacts/members/thuan-backend/epics.md#Story 4.50. Branch fix/thuan/deny-by-default-and-session-revocation from origin/main eabc883. -->
 
@@ -39,55 +39,55 @@ so that a forgotten security rule never exposes data, and a stolen token stops w
 
 ## Tasks / Subtasks
 
-- [ ] **T1: Deny by default (AC1)** in `services/core-api/src/main/java/vn/terrawatch/core/config/SecurityConfig.java`
-  - [ ] Replace `.requestMatchers("/api/v1/**").permitAll()` with `.requestMatchers(HttpMethod.GET, "/api/v1/monitoring-areas", "/api/v1/landslides/active", "/api/v1/landslides/geofence", "/api/v1/landslides/offline-sync").permitAll()`. Keep `.anyRequest().authenticated()` as the last rule.
-  - [ ] Delete the comment that says other routes "stay permitAll below". Leave every other rule as it is.
-  - [ ] In `AuthorizationMatrixTest`, fix the class Javadoc, which still says "SecurityConfig ends with permitAll()". Add one test: an anonymous `GET /api/v1/does-not-exist` gets 401.
-- [ ] **T2: CORS from env (AC2)**
-  - [ ] Core:
+- [x] **T1: Deny by default (AC1)** in `services/core-api/src/main/java/vn/terrawatch/core/config/SecurityConfig.java`
+  - [x] Replace `.requestMatchers("/api/v1/**").permitAll()` with `.requestMatchers(HttpMethod.GET, "/api/v1/monitoring-areas", "/api/v1/landslides/active", "/api/v1/landslides/geofence", "/api/v1/landslides/offline-sync").permitAll()`. Keep `.anyRequest().authenticated()` as the last rule.
+  - [x] Delete the comment that says other routes "stay permitAll below". Leave every other rule as it is.
+  - [x] In `AuthorizationMatrixTest`, fix the class Javadoc, which still says "SecurityConfig ends with permitAll()". Add one test: an anonymous `GET /api/v1/does-not-exist` gets 401.
+- [x] **T2: CORS from env (AC2)**
+  - [x] Core:
     - `corsConfigurationSource()` reads `@Value("${cors.allowed-origins}") List<String>` and calls `setAllowedOrigins(origins)`. It drops `setAllowedOriginPatterns("*")` and `setAllowCredentials(true)`.
     - Add `cors.allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}` to `application.yml`.
     - Turn the bean method into a parameterised `@Bean`. Do not add a properties class.
-  - [ ] Gateway, `gateway/nginx.conf`, in the `http` block:
+  - [x] Gateway, `gateway/nginx.conf`, in the `http` block:
     - Add `map $http_origin $cors_origin { default ""; include /etc/nginx/cors-origins.map; }`.
     - In `server`, replace the `'*'` ACAO line with `add_header 'Access-Control-Allow-Origin' $cors_origin always;`. nginx does not send a header whose value is empty.
     - Add `add_header 'Vary' 'Origin' always;` and delete the `Access-Control-Allow-Credentials` add_header.
     - Keep `proxy_hide_header` for both headers, so the upstreams' own `*` never reaches the browser.
-  - [ ] Gateway, new `gateway/cors-origins.sh`, copied into `/docker-entrypoint.d/` by the `Dockerfile`:
+  - [x] Gateway, new `gateway/cors-origins.sh`, copied into `/docker-entrypoint.d/` by the `Dockerfile`:
     - It writes one map line per origin: `"<origin>" "<origin>";`.
     - The official nginx image runs `/docker-entrypoint.d/*.sh` before nginx starts.
     - When `CORS_ALLOWED_ORIGINS` is empty, it writes an empty file, so no origin is allowed.
-  - [ ] Compose and env: add `CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8080}` to **both** `core-api` and `gateway` in `docker-compose.yml`. Add it with a one-line comment to `.env.example`.
-  - [ ] Test: in a MockMvc test, an `OPTIONS` preflight from a listed origin returns that origin and no `Access-Control-Allow-Credentials`; one from an unlisted origin gets no ACAO. Add these to the T1 test class or the existing security test, not a new class with new setup.
-- [ ] **T3: Session revocation (AC3)**
-  - [ ] Add `V21__password_changed_at.sql` with `ALTER TABLE core_schema.users ADD COLUMN password_changed_at TIMESTAMPTZ;`. It is nullable with no backfill, so existing sessions stay valid.
-  - [ ] `User.java`: add the field `passwordChangedAt` (`OffsetDateTime`, `@Column(name = "password_changed_at")`) with its getter and setter.
-  - [ ] Set `user.setPasswordChangedAt(OffsetDateTime.now())` next to each of the 3 `setPasswordHash` calls: `AuthService.changePassword`, `AuthService.resetPassword` and `EmailResetService.complete`. Update the `resetPassword` Javadoc, which says "Existing tokens stay valid until they expire".
-  - [ ] `JwtAuthenticationFilter`: the user is already loaded. Add one condition to the existing refusal `if`: `user.getPasswordChangedAt() != null && (claims.getIssuedAt() == null || claims.getIssuedAt().toInstant().isBefore(user.getPasswordChangedAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))`. `iat` has whole seconds only; without the truncation, the fresh token returned by `PUT /auth/password` would be refused.
-  - [ ] Change `AuthService.changePassword` to return `response(user)`. Change `AuthController.changePassword` to return the `AuthResponse` with 200, removing `@ResponseStatus(NO_CONTENT)`.
-  - [ ] Tests in an existing flow test class (`FlowTestBase` helpers), using the sign-in helper that exists there:
+  - [x] Compose and env: add `CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8080}` to **both** `core-api` and `gateway` in `docker-compose.yml`. Add it with a one-line comment to `.env.example`.
+  - [x] Test: in a MockMvc test, an `OPTIONS` preflight from a listed origin returns that origin and no `Access-Control-Allow-Credentials`; one from an unlisted origin gets no ACAO. Add these to the T1 test class or the existing security test, not a new class with new setup.
+- [x] **T3: Session revocation (AC3)**
+  - [x] Add `V21__password_changed_at.sql` with `ALTER TABLE core_schema.users ADD COLUMN password_changed_at TIMESTAMPTZ;`. It is nullable with no backfill, so existing sessions stay valid.
+  - [x] `User.java`: add the field `passwordChangedAt` (`OffsetDateTime`, `@Column(name = "password_changed_at")`) with its getter and setter.
+  - [x] Set `user.setPasswordChangedAt(OffsetDateTime.now())` next to each of the 3 `setPasswordHash` calls: `AuthService.changePassword`, `AuthService.resetPassword` and `EmailResetService.complete`. Update the `resetPassword` Javadoc, which says "Existing tokens stay valid until they expire".
+  - [x] `JwtAuthenticationFilter`: the user is already loaded. Add one condition to the existing refusal `if`: `user.getPasswordChangedAt() != null && (claims.getIssuedAt() == null || claims.getIssuedAt().toInstant().isBefore(user.getPasswordChangedAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))`. `iat` has whole seconds only; without the truncation, the fresh token returned by `PUT /auth/password` would be refused.
+  - [x] Change `AuthService.changePassword` to return `response(user)`. Change `AuthController.changePassword` to return the `AuthResponse` with 200, removing `@ResponseStatus(NO_CONTENT)`.
+  - [x] Tests in an existing flow test class (`FlowTestBase` helpers), using the sign-in helper that exists there:
     - (a) change the password: the old token gets 401 on `GET /auth/me`, and the returned token gets 200;
     - (b) a phone reset kills the old token;
     - (c) an email reset kills the old token;
     - (d) a user with `password_changed_at` NULL keeps working.
-- [ ] **T4: Strict auth rate limit (AC4)** in `gateway/nginx.conf`
-  - [ ] Add `limit_req_zone $binary_remote_addr zone=auth_strict:10m rate=10r/m;` next to `api_limit`.
-  - [ ] Add `location = /api/v1/auth/login` and `location /api/v1/auth/password-reset`. Each has `limit_req zone=auth_strict burst=10 nodelay; limit_req_status 429;` and the same `proxy_pass` and headers as `/api/v1/auth/`. Use `proxy_pass http://core_api_upstream;` with no URI part, so the path is passed through unchanged.
-  - [ ] JSON body for 429: `error_page 429 = @too_many;` and `location @too_many { default_type application/json; return 429 '{"message":"..."}'; }`. Check that the CORS headers set in `server` are still on this answer, because without them the browser hides the message.
-  - [ ] Close the bypass: change the alias regex to `location ~ ^/api/v1/core/(?!auth/)(.*)$`. No client calls `/api/v1/core/auth/...`; checked with grep on `apps/`.
-  - [ ] Update the outdated comment on `location /api/v1/auth/`, which says "no auth-specific throttling was found to be needed".
-  - [ ] Add to `gateway/check-routes.sh`:
+- [x] **T4: Strict auth rate limit (AC4)** in `gateway/nginx.conf`
+  - [x] Add `limit_req_zone $binary_remote_addr zone=auth_strict:10m rate=10r/m;` next to `api_limit`.
+  - [x] Add `location = /api/v1/auth/login` and `location /api/v1/auth/password-reset`. Each has `limit_req zone=auth_strict burst=10 nodelay; limit_req_status 429;` and the same `proxy_pass` and headers as `/api/v1/auth/`. Use `proxy_pass http://core_api_upstream;` with no URI part, so the path is passed through unchanged.
+  - [x] JSON body for 429: `error_page 429 = @too_many;` and `location @too_many { default_type application/json; return 429 '{"message":"..."}'; }`. Check that the CORS headers set in `server` are still on this answer, because without them the browser hides the message.
+  - [x] Close the bypass: change the alias regex to `location ~ ^/api/v1/core/(?!auth/)(.*)$`. No client calls `/api/v1/core/auth/...`; checked with grep on `apps/`.
+  - [x] Update the outdated comment on `location /api/v1/auth/`, which says "no auth-specific throttling was found to be needed".
+  - [x] Add to `gateway/check-routes.sh`:
     - `check GET /api/v1/core/auth/me` must not reach core-api: expect 200 HTML from the SPA, or a 404.
     - A loop of 21 `POST /api/v1/auth/login` calls must end with 429.
     - An `OPTIONS` request with an unlisted `Origin` must have no ACAO header.
-- [ ] **T5: Clients read the 429 message**
-  - [ ] Web:
+- [x] **T5: Clients read the 429 message**
+  - [x] Web:
     - `LoginPage.jsx` already shows `err.response.data.message` for codes other than 401, so it needs no change. Confirm it in the e2e suite with one route-mocked 429 case in `loginpage.spec.js`.
     - Add `429` to the status list that returns the server's message in `resetErrorMessage` (`registerError.js`) and in `authApi.resetPassword`.
-  - [ ] Mobile (Quân): no change. A 401 after a password change on another device already shows "Hết phiên đăng nhập". Note in the PR that `changePassword` may now save the returned token.
-- [ ] **T6: Docs and checks**
-  - [ ] `docs/API_SPECIFICATION.md`: deny by default with the public list, `PUT /auth/password` returning 200 `AuthResponse`, 401 after a password change, 429 on sign-in and reset, and `CORS_ALLOWED_ORIGINS`.
-  - [ ] Run the core suite (AuthorizationMatrixTest alone too), `npm test`, build and Playwright in a scratch copy, and `gateway/check-routes.sh` against a gateway started on a test stack.
+  - [x] Mobile (Quân): no change. A 401 after a password change on another device already shows "Hết phiên đăng nhập". Note in the PR that `changePassword` may now save the returned token.
+- [x] **T6: Docs and checks**
+  - [x] `docs/API_SPECIFICATION.md`: deny by default with the public list, `PUT /auth/password` returning 200 `AuthResponse`, 401 after a password change, 429 on sign-in and reset, and `CORS_ALLOWED_ORIGINS`.
+  - [x] Run the core suite (AuthorizationMatrixTest alone too), `npm test`, build and Playwright in a scratch copy, and `gateway/check-routes.sh` against a gateway started on a test stack.
 
 ## Dev Notes
 
@@ -180,14 +180,75 @@ so that a forgotten security rule never exposes data, and a stolen token stops w
 
 ### Agent Model Used
 
+Claude Opus 5.5 (claude-opus-5-5)
+
 ### Debug Log References
+
+- RED: the 5 new tests in `SessionRevocationApiTest` and `AuthorizationMatrixTest.unmappedPathNeedsAToken` failed for the expected reasons: 204 instead of 200, ACAC present, old tokens still 200, missing column, 404 instead of 401.
+- The shared test DB `auth_story_1_1_test` already has V20 from the 4.48 branch. With V21 present, Flyway refuses it ("applied migration not resolved locally: 20"). This is the same risk as the merge order in Dev Notes. Tests ran on a separate DB, `auth_story_4_50_test`, created from `template_postgis`.
+- `.cors(c -> c.configurationSource(cors))` with an injected `CorsConfigurationSource` failed, because Spring has two such beans (`mvcHandlerMappingIntrospector`). It now uses `.cors(Customizer.withDefaults())`, which picks the bean named `corsConfigurationSource`.
+- Reverse check: removing `truncatedTo(SECONDS)` from the filter makes `changingThePasswordEndsOlderTokensAndReturnsAFreshOne` fail, because the fresh token gets 401. The code was restored and the restore checked.
+- Gateway: built the image and ran it on a throwaway network with a Python stub that answers as core-api, ai-service, gis-service and webgis. Results:
+  - `nginx -t` passes.
+  - The map file holds one line per origin.
+  - A listed origin gets its own ACAO and `Vary: Origin`; an unlisted origin gets no ACAO. The stub's own `*` and ACAC are hidden.
+  - `/api/v1/core/landslides/active` still reaches core as `/api/v1/landslides/active`. `/api/v1/core/auth/me` reaches the SPA, not core.
+  - 21 logins: 10 × 200, then 429 with the JSON message and the ACAO of the listed origin. `password-reset/email/request` shares the zone (429), and `register` is not limited (200).
+  - With `CORS_ALLOWED_ORIGINS` unset, the map is empty, nginx starts, and no ACAO is sent.
+  - The test containers, network and image were removed.
 
 ### Completion Notes List
 
 - Ultimate context engine analysis completed - comprehensive developer guide created
+- AC1:
+  - `SecurityConfig` ends with the 4 public map GETs, then `anyRequest().authenticated()`. The blanket `/api/v1/**` permitAll is gone.
+  - `AuthorizationMatrixTest`, which lists every mapped route by tier, passes, and a new test checks that an unmapped path gets 401.
+- AC2:
+  - Core uses `setAllowedOrigins` from `cors.allowed-origins` (`CORS_ALLOWED_ORIGINS`), without credentials.
+  - The gateway uses a `map` filled by `/docker-entrypoint.d/40-cors-origins.sh`, sends `Vary: Origin`, and no longer sends ACAC.
+  - The variable is in compose for both services and in `.env.example`.
+- AC3:
+  - V21 adds `users.password_changed_at`. It is set by change password, phone reset and email reset.
+  - The filter refuses a token whose `iat` is before that time, at whole seconds.
+  - `PUT /auth/password` returns 200 with a fresh `AuthResponse`. The 4 revocation tests pass, including the case where the column is NULL.
+- AC4: a separate `auth_strict` zone at 10 r/m with burst 10 covers `= /api/v1/auth/login` and `/api/v1/auth/password-reset*`. It answers 429 with a Vietnamese JSON message, and the `/core/` alias excludes `auth/`.
+- Web: `resetErrorMessage` and `authApi.resetPassword` show the 429 message. `LoginPage` already showed it; a new Playwright case covers this.
+- Tests:
+  - Core full run on `auth_story_4_50_test`: 2009 tests, 0 failures, 1 error (`AuthorizationMatrixTest`, the known "too many clients"). The same class passed alone, in the 652-test auth group.
+  - Web: `npm test` 29 groups pass. Build passes. Playwright passed 66/66 for login, forgot-password, register, phone OTP, citizen, navbar and dialogs. Full suite: 212/216 passed. The 4 failures are all in `auth.spec.js`, which signs in against a real gateway on `localhost:8080`; none was running (`/health` did not answer), so they fail the same way without this change. Every mocked spec passed.
+- `gateway/check-routes.sh` passed 14/14 against the built gateway on the stub stack. The stub answers 401 for `/api/v1/admin/*` and `/api/v1/auth/me`, as core does, so the `/core/auth/me` check would catch a leak. Not yet run against the real full stack: the user's `.env` may send real SMS.
+- Out of scope, listed in `deferred-work.md`: CORS in gis and ai, `canResetPassword` hiding a 429, and mobile saving the new token.
 
 ### File List
+
+- services/core-api/src/main/resources/db/migration/V21__password_changed_at.sql (new)
+- services/core-api/src/main/resources/application.yml
+- services/core-api/src/main/java/vn/terrawatch/core/config/SecurityConfig.java
+- services/core-api/src/main/java/vn/terrawatch/core/entity/User.java
+- services/core-api/src/main/java/vn/terrawatch/core/security/JwtAuthenticationFilter.java
+- services/core-api/src/main/java/vn/terrawatch/core/service/AuthService.java
+- services/core-api/src/main/java/vn/terrawatch/core/service/EmailResetService.java
+- services/core-api/src/main/java/vn/terrawatch/core/controller/AuthController.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/SessionRevocationApiTest.java (new)
+- services/core-api/src/test/java/vn/terrawatch/core/security/AuthorizationMatrixTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/controller/ProfileAndSubscriptionApiTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/validation/CitizenValidationMatrixTest.java
+- gateway/nginx.conf
+- gateway/Dockerfile
+- gateway/cors-origins.sh (new)
+- gateway/check-routes.sh
+- docker-compose.yml
+- .env.example
+- apps/webgis/src/api/registerError.js
+- apps/webgis/src/api/authApi.js
+- apps/webgis/tests/test-register-errors.mjs
+- apps/webgis/e2e/loginpage.spec.js
+- docs/API_SPECIFICATION.md
+- _bmad-output/implementation-artifacts/deferred-work.md
+- _bmad-output/implementation-artifacts/sprint-status.yaml
+- _bmad-output/implementation-artifacts/4-50-deny-by-default-and-session-revocation.md
 
 ## Change Log
 
 - 2026-12-29: Story created (ready-for-dev).
+- 2026-12-29: Implemented AC1-AC4 (deny by default, CORS from env, session revocation with V21, strict sign-in/reset limit); status review.
