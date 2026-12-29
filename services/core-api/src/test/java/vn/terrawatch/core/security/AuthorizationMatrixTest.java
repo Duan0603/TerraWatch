@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * Authorization matrix: every mapped /api/v1 route x {anonymous, citizen, officer, admin}.
  * The ROUTES table below IS the specification; it is deliberately not derived from SecurityConfig.
- * SecurityConfig ends with permitAll() on /api/v1/**, so a forgotten route is silently public;
+ * Story 4.50: SecurityConfig denies by default, so a forgotten route is closed, not public;
  * routeTableMatchesMappedRoutes() fails when a route is mapped but absent here (or the reverse).
  *
  * Only authorization is asserted (401 / 403 / neither). Allowed callers get a malformed body or a
@@ -350,5 +350,11 @@ class AuthorizationMatrixTest {
                 .header("Authorization", "Bearer garbage.token.value"))
             .andReturn().getResponse().getStatus();
         assertTrue(status != 401 && status != 403, "public route returned " + status);
+    }
+
+    // Story 4.50: a path with no mapping is closed too (401), not a public 404.
+    @Test
+    void unmappedPathNeedsAToken() throws Exception {
+        assertEquals(401, mvc.perform(request(HttpMethod.GET, "/api/v1/does-not-exist")).andReturn().getResponse().getStatus());
     }
 }
