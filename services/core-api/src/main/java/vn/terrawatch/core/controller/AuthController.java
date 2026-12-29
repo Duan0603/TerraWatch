@@ -123,9 +123,8 @@ public class AuthController {
     }
 
     @PutMapping("/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Change the password of an email/password account")
-    public void changePassword(Authentication authentication, @Valid @RequestBody ChangePasswordRequest request) {
-        auth.changePassword((UUID) authentication.getPrincipal(), request);
+    @Operation(summary = "Change the password; older tokens stop working and a fresh one is returned")
+    public AuthResponse changePassword(Authentication authentication, @Valid @RequestBody ChangePasswordRequest request) {
+        return auth.changePassword((UUID) authentication.getPrincipal(), request);
     }
 }

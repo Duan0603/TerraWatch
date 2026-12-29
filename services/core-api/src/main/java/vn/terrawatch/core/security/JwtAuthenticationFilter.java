@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -43,8 +44,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UUID userId = UUID.fromString(claims.getSubject());
                 var user = users.findById(userId).orElse(null);
                 Role currentRole = user == null ? null : Role.fromDbValue(user.getRole()).orElse(null);
+                // Story 4.50: a password change or reset ends every token issued before it (iat has whole seconds).
                 if (user == null || currentRole == null || !user.isActive()
-                    || !"approved".equalsIgnoreCase(user.getApprovalStatus())) {
+                    || !"approved".equalsIgnoreCase(user.getApprovalStatus())
+                    || user.getPasswordChangedAt() != null && (claims.getIssuedAt() == null || claims.getIssuedAt().toInstant()
+                        .isBefore(user.getPasswordChangedAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))) {
                     throw new JwtException("Account is not allowed to sign in");
                 }
                 var authentication = UsernamePasswordAuthenticationToken.authenticated(

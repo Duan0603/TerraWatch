@@ -97,6 +97,7 @@ public class EmailResetService {
             || row.expiresAt().isBefore(OffsetDateTime.now()) || !row.tokenHash().equals(sha256(token == null ? "" : token))
             || !user.isActive()) throw fail();
         user.setPasswordHash(passwords.encode(newPassword));
+        user.setPasswordChangedAt(OffsetDateTime.now());
         user.setUpdatedAt(OffsetDateTime.now());
         users.save(user);
         resets.markUsed(row.resetId());
