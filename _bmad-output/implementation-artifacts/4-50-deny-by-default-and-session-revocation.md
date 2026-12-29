@@ -4,7 +4,7 @@ baseline_commit: 3386797
 
 # Story 4.50: Deny-by-default security and session revocation
 
-Status: review
+Status: done
 
 <!-- Source: _bmad-output/planning-artifacts/members/thuan-backend/epics.md#Story 4.50. Branch fix/thuan/deny-by-default-and-session-revocation from origin/main eabc883. -->
 
@@ -88,6 +88,12 @@ so that a forgotten security rule never exposes data, and a stolen token stops w
 - [x] **T6: Docs and checks**
   - [x] `docs/API_SPECIFICATION.md`: deny by default with the public list, `PUT /auth/password` returning 200 `AuthResponse`, 401 after a password change, 429 on sign-in and reset, and `CORS_ALLOWED_ORIGINS`.
   - [x] Run the core suite (AuthorizationMatrixTest alone too), `npm test`, build and Playwright in a scratch copy, and `gateway/check-routes.sh` against a gateway started on a test stack.
+
+### Review Findings
+
+- [x] [Review][Patch] The site's own public origin must be in `CORS_ALLOWED_ORIGINS`, or core-api answers 403 "Invalid CORS request" to every same-site POST: the browser sends `Origin` on POST, and core sees `Host` without the public port or scheme, so it treats the request as cross-origin. Say so in the `.env.example` comment and the PR [.env.example:24]
+- [x] [Review][Patch] `CORS_ALLOWED_ORIGINS=*` would be expanded by the shell to file names; add `set -f` [gateway/cors-origins.sh:4]
+- [x] [Review][Patch] Lean: the two identical `auth_strict` blocks can be one `location ~ ^/api/v1/auth/(login$|password-reset)` (-9 lines) [gateway/nginx.conf:141-159]
 
 ## Dev Notes
 
@@ -252,3 +258,4 @@ Claude Opus 5.5 (claude-opus-5-5)
 
 - 2026-12-29: Story created (ready-for-dev).
 - 2026-12-29: Implemented AC1-AC4 (deny by default, CORS from env, session revocation with V21, strict sign-in/reset limit); status review.
+- 2026-12-29: Code review: 3 patches applied (CORS deploy note, `set -f`, one `auth_strict` location); gateway re-checked on the stub stack; status done.
