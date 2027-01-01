@@ -61,7 +61,7 @@ public class LandslideEventService {
         eventPublisher.publishEvent("LANDSLIDE_VERIFIED", Map.of(
             "eventId", eventIdStr,
             "status", request.status(),
-            "riskLevel", request.riskLevel() != null ? request.riskLevel() : "medium",
+            "riskLevel", java.util.Objects.toString(result.get("risk_level"), "medium"), // the stored level: no level in the request keeps the old one
             "officerId", officerId.toString()
         ));
 
