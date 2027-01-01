@@ -33,3 +33,6 @@
 ## Deferred from: code review of 4-49-broadcast-exact-area-targeting (2026-12-18)
 
 - `docs/test-cases/test-conditions.csv` rows IV-BRD-015/016/017 test input on `BroadcastAlertRequest.targetArea`, removed by Story 4.49; the QA catalogue should mark them obsolete or retarget them at `areaId`.
+## Deferred from: code review of 4-23-security-review-round-2 (2027-01-02)
+
+- GIS database tests need the fixtures in `database/seed_v3_fixtures.sql` and fail on a database without them (gis-service owner).

@@ -3,7 +3,7 @@ baseline_commit: d7603c6
 ---
 # Story 4.23: Second review of main + our branch: legacy endpoints, error status, exposed ports, docs
 
-Status: review
+Status: done
 
 ## Story
 
@@ -38,6 +38,14 @@ CORS `*` with credentials (the API uses bearer tokens, not cookies); stateless J
 - [x] Task 3: compose ports, AI path check, docs
 - [x] Task 4: full Core API suite 113 tests green (second run after the fixes), AI 14/14, web tests and build, flutter 102/102; live check through the gateway: anonymous verify 401, citizen 403, officer queue 200, citizen event-bus 403, unknown id 404, bad status 400
 - [x] Task 5: CI runs the web unit tests (it only compiled before)
+
+### Review Findings (code review 2027-01-02, against main and the Story 4.50 branch)
+
+- [x] [Review][Patch] `VerifyEventRequest.officerId` is never read (the reviewer comes from the token), yet Swagger still shows it as a field a client can set; delete it [services/core-api/src/main/java/vn/terrawatch/core/dto/VerifyEventRequest.java:9]
+- [x] [Review][Patch] `LANDSLIDE_VERIFIED` event says `riskLevel: "medium"` when the request has no level, although the row keeps its old level; publish the stored `risk_level` from the UPDATE result [services/core-api/src/main/java/vn/terrawatch/core/service/LandslideEventService.java:64]
+- [x] [Review][Defer] GIS database tests need the fixtures in `database/seed_v3_fixtures.sql` and fail on a database without them [services/gis-service/tests] — deferred, pre-existing
+- Note: the three "Not changed" recommendations (CORS `*` with credentials, no JWT revocation, default-open `/api/v1/**`) are closed by Story 4.50 (PR #155) once it is merged.
+- Fixed on `fix/thuan/security-review-round-2-followups`: both patches, with the lifecycle test now checking the published level; core suite 2004 tests, 0 failures, 1 known "too many clients" error in `AuthorizationMatrixTest`, which passes alone (266).
 
 ## Applying the compose change on this machine
 
