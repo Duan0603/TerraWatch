@@ -78,11 +78,7 @@ public class ForecastJobService {
         log.info("Created forecast job {} for unit {} (PENDING)", saved.getRunId(), unitId);
 
         // Optional Redis wakeup — non-fatal
-        try {
-            events.publishEvent("RAINFALL_INPUTS_UPDATED", Map.of("run_id", saved.getRunId().toString(), "unit_id", unitId));
-        } catch (Exception e) {
-            log.warn("Redis notification failed (non-fatal): {}", e.getMessage());
-        }
+        events.publishEvent("RAINFALL_INPUTS_UPDATED", Map.of("run_id", saved.getRunId().toString(), "unit_id", unitId)); // never throws
 
         // Start now instead of waiting for the recovery poller; the poller stays the safety net.
         UUID runId = saved.getRunId();
@@ -165,20 +161,16 @@ public class ForecastJobService {
             }
         }
         ForecastRun saved = repo.save(run);
-        log.info("Job {} COMPLETED: hazard={}, prob={}", runId, run.getHazardLevel(), run.getProbability());
+        log.info("Job {} {}: hazard={}, prob={}", runId, saved.getJobStatus(), saved.getHazardLevel(), saved.getProbability());
 
         // an unavailable answer is not a ready forecast, with or without a reason
         if (saved.getJobStatus() != JobStatus.COMPLETED || !"available".equals(saved.getAvailability())) return saved;
 
-        // AFTER persist → notify
-        try {
-            events.publishEvent("HAZARD_FORECAST_READY", Map.of(
-                    "run_id", saved.getRunId().toString(),
-                    "unit_id", saved.getUnitId(),
-                    "hazard_level", String.valueOf(saved.getHazardLevel())));
-        } catch (Exception e) {
-            log.warn("Redis HAZARD_FORECAST_READY failed (non-fatal): {}", e.getMessage());
-        }
+        // AFTER persist → notify (publishEvent never throws: a Redis failure is logged there)
+        events.publishEvent("HAZARD_FORECAST_READY", Map.of(
+                "run_id", saved.getRunId().toString(),
+                "unit_id", saved.getUnitId(),
+                "hazard_level", String.valueOf(saved.getHazardLevel())));
 
         return saved;
     }

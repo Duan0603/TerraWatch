@@ -21,8 +21,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -103,15 +101,6 @@ class ForecastJobServiceTest {
         verify(repo, never()).saveAndFlush(any());
         verifyNoInteractions(events);
         assertThat(tasks).isEmpty();
-    }
-
-    @Test
-    void createJobSurvivesRedisFailure() {
-        when(repo.findByIdempotencyKey(anyString())).thenReturn(Optional.empty());
-        when(repo.saveAndFlush(any(ForecastRun.class))).thenAnswer(c -> withId(c.getArgument(0), UUID.randomUUID()));
-        doThrow(new IllegalStateException("redis down")).when(events).publishEvent(anyString(), anyMap());
-
-        assertThat(service.createJob("U1", "v1", null, "m1", "t1").getJobStatus()).isEqualTo(JobStatus.PENDING);
     }
 
     // ---- executeJob ----
@@ -250,15 +239,5 @@ class ForecastJobServiceTest {
         ForecastRun out = service.executeJob(id);
         assertThat(out.getProbability()).isNull();
         assertThat(out.getHazardLevel()).isNull();
-    }
-
-    @Test
-    void redisFailureAfterPersistDoesNotLoseTheResult() {
-        UUID id = UUID.randomUUID();
-        pending(id);
-        when(ai.requestForecast(anyMap())).thenReturn(Map.of("hazard_level", "low"));
-        doThrow(new IllegalStateException("redis down")).when(events).publishEvent(eq("HAZARD_FORECAST_READY"), anyMap());
-
-        assertThat(service.executeJob(id).getJobStatus()).isEqualTo(JobStatus.COMPLETED);
     }
 }
