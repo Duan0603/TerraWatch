@@ -104,7 +104,7 @@ esms:
   api-key: ${ESMS_API_KEY:}
   secret-key: ${ESMS_SECRET_KEY:}
   brandname: ${ESMS_BRANDNAME:}
-  sandbox: ${ESMS_SANDBOX:0}
+  sandbox: ${ESMS_SANDBOX:1} # sandbox unless ESMS_SANDBOX=0 is set (Story 4.52): a plain jar run never sends paid SMS by accident
 smsgate:
   username: ${SMSGATE_USERNAME:}
   password: ${SMSGATE_PASSWORD:}

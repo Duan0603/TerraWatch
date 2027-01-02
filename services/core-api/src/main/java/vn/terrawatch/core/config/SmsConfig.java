@@ -23,7 +23,7 @@ public class SmsConfig {
                                @Value("${esms.api-key:}") String esmsApiKey,
                                @Value("${esms.secret-key:}") String esmsSecretKey,
                                @Value("${esms.brandname:}") String esmsBrandname,
-                               @Value("${esms.sandbox:0}") String esmsSandbox,
+                               @Value("${esms.sandbox:1}") String esmsSandbox,
                                @Value("${smsgate.username:}") String smsgateUser,
                                @Value("${smsgate.password:}") String smsgatePassword,
                                ObjectMapper json) {
