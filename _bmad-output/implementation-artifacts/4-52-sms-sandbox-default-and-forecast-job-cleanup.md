@@ -4,7 +4,7 @@ baseline_commit: eabc883
 
 # Story 4.52: SMS sandbox by default and forecast job cleanup
 
-Status: review
+Status: done
 
 <!-- Source: deferred-work.md (reviews of 4.45 and 4.47). Branch chore/thuan/sms-sandbox-and-forecast-job-cleanup from origin/main eabc883. No migration. -->
 
@@ -26,6 +26,10 @@ so that running the jar outside Docker never costs money by accident, and the jo
 - [x] **T2 (AC2):** delete the two try/catch blocks in `ForecastJobService` (`RAINFALL_INPUTS_UPDATED`, `HAZARD_FORECAST_READY`) and the two unit tests that mock a throwing publisher (`createJobSurvivesRedisFailure`, `redisFailureAfterPersistDoesNotLoseTheResult`).
 - [x] **T3 (AC3):** the log line after the save prints `saved.getJobStatus()`. No new test: the stored `UNAVAILABLE` status is already tested, and log text is not asserted.
 - [x] **T4:** run the forecast and SMS tests, then the core suite.
+
+### Review Findings
+
+- [x] [Review][Patch] Any value other than `1`/`true` still means live: an empty `ESMS_SANDBOX=` (Spring uses `""`, not the default) or a typo such as `yes` sends paid SMS. Go live only on an explicit `0`/`false`, and pin it with one assert per case in `TwilioSmsSenderTest` (AssertJ `extracting("sandbox")`) [services/core-api/src/main/java/vn/terrawatch/core/config/SmsConfig.java:41]
 
 ## Dev Notes
 
@@ -55,6 +59,7 @@ Claude Opus 5.5 (claude-opus-5-5)
 - services/core-api/src/main/java/vn/terrawatch/core/config/SmsConfig.java
 - services/core-api/src/main/java/vn/terrawatch/core/service/ForecastJobService.java
 - services/core-api/src/test/java/vn/terrawatch/core/service/ForecastJobServiceTest.java
+- services/core-api/src/test/java/vn/terrawatch/core/client/TwilioSmsSenderTest.java
 - _bmad-output/implementation-artifacts/4-52-sms-sandbox-default-and-forecast-job-cleanup.md (new)
 - _bmad-output/implementation-artifacts/sprint-status.yaml
 - _bmad-output/implementation-artifacts/deferred-work.md
@@ -63,3 +68,4 @@ Claude Opus 5.5 (claude-opus-5-5)
 ## Change Log
 
 - 2027-01-02: Story created and implemented; status review.
+- 2027-01-02: Code review: 1 patch fixed (only an explicit 0/false sends live SMS); status done.
