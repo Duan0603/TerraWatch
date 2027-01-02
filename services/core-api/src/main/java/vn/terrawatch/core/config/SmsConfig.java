@@ -38,7 +38,8 @@ public class SmsConfig {
         // 1. eSMS.vn Gateway (Domestic VN SMS)
         if ("esms".equals(prov) || (prov.isBlank() && !esmsApiKey.isBlank())) {
             if (!esmsApiKey.isBlank() && !esmsSecretKey.isBlank()) {
-                boolean sandbox = "1".equals(esmsSandbox.trim()) || "true".equalsIgnoreCase(esmsSandbox.trim());
+                String s = esmsSandbox.trim(); // live only on an explicit 0/false: empty or a typo stays sandbox
+                boolean sandbox = !("0".equals(s) || "false".equalsIgnoreCase(s));
                 log.info("SMS enabled via eSMS (brandname: {}, sandbox: {})", esmsBrandname.isBlank() ? "none, fixed number" : esmsBrandname, sandbox);
                 return new EsmsSender(esmsApiKey, esmsSecretKey, esmsBrandname, sandbox, json);
             }

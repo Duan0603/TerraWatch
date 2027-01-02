@@ -142,6 +142,10 @@ class TwilioSmsSenderTest {
         // incomplete eSMS settings (key but no secret) must not build a real sender
         assertThat(new SmsConfig().smsSender("esms", "", "", "", "key", "", "B", "0", "", "", json)).isNotInstanceOf(EsmsSender.class);
         assertThat(new SmsConfig().smsSender("esms", "", "", "", "key", "sec", "B", "true", "", "", json)).isInstanceOf(EsmsSender.class);
+        for (String v : new String[]{"", " ", "yes", "1", "true"}) // Story 4.52: anything but 0/false stays sandbox
+            assertThat(new SmsConfig().smsSender("esms", "", "", "", "key", "sec", "B", v, "", "", json)).extracting("sandbox").isEqualTo(true);
+        for (String v : new String[]{"0", " false ", "FALSE"})
+            assertThat(new SmsConfig().smsSender("esms", "", "", "", "key", "sec", "B", v, "", "", json)).extracting("sandbox").isEqualTo(false);
         assertThat(new SmsConfig().smsSender("", "AC1", "t", "+1", "", "", "B", "0", "", "", json)).isInstanceOf(TwilioSmsSender.class);
         assertThat(new SmsConfig().smsSender("  TWILIO ", "AC1", "t", "+1", "k", "s", "B", "0", "", "", json)).isInstanceOf(TwilioSmsSender.class);
         // phone gateway needs both credentials, and only when chosen explicitly
