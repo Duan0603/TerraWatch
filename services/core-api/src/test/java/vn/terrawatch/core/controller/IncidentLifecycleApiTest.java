@@ -105,7 +105,8 @@ class IncidentLifecycleApiTest extends FlowTestBase {
         assertThat(history(id)).hasSize(auditRows);
         if (auditRows == 1) assertThat(history(id)).containsExactly(from + ">" + storedStatus);
         verify(events).publishEvent(eq("LANDSLIDE_VERIFIED"), org.mockito.ArgumentMatchers.<Map<String, Object>>argThat(m ->
-            m.get("eventId").equals(id.toString()) && m.get("status").equals(decision) && m.get("officerId").equals(officer.id().toString())));
+            m.get("eventId").equals(id.toString()) && m.get("status").equals(decision) && m.get("officerId").equals(officer.id().toString())
+            && m.get("riskLevel").equals(storedRisk)));
         // what the lists show follows the new state at once: only a verified incident is on the map and none is left in the queue
         assertThat(inActive(officer, id)).isEqualTo(storedStatus.equals("verified"));
         assertThat(inQueue(officer, id)).isFalse();

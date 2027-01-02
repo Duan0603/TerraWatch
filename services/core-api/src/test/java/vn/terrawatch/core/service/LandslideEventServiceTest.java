@@ -34,7 +34,7 @@ class LandslideEventServiceTest {
     private final UUID event = UUID.randomUUID();
 
     private static VerifyEventRequest body(String status, String risk, String note) {
-        return new VerifyEventRequest(status, risk, note, null);
+        return new VerifyEventRequest(status, risk, note);
     }
 
     private static void assertStatus(Runnable action, int status) {
@@ -72,7 +72,7 @@ class LandslideEventServiceTest {
 
     @Test
     void verifiedEventIsStoredThenPublishedWithOfficerAndRisk() {
-        Map<String, Object> row = Map.of("status", "verified");
+        Map<String, Object> row = Map.of("status", "verified", "risk_level", "high");
         when(spatial.verifyEvent(event, officer, "verified", "high", "checked on site")).thenReturn(row);
 
         assertThat(service.verifyEvent(event.toString(), body("verified", "high", "checked on site"), officer)).isSameAs(row);
@@ -82,11 +82,11 @@ class LandslideEventServiceTest {
     }
 
     @Test
-    void publishedRiskLevelDefaultsToMediumWhenNotGiven() {
-        when(spatial.verifyEvent(event, officer, "rejected", null, null)).thenReturn(Map.of());
+    void publishedRiskLevelIsTheStoredOneWhenNotGiven() {
+        when(spatial.verifyEvent(event, officer, "rejected", null, null)).thenReturn(Map.of("risk_level", "low"));
         service.verifyEvent(event.toString(), body("rejected", null, null), officer);
         verify(events).publishEvent("LANDSLIDE_VERIFIED", Map.of(
-            "eventId", event.toString(), "status", "rejected", "riskLevel", "medium", "officerId", officer.toString()));
+            "eventId", event.toString(), "status", "rejected", "riskLevel", "low", "officerId", officer.toString()));
     }
 
     @Test
