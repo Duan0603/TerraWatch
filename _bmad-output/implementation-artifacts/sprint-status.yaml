@@ -1,5 +1,5 @@
 # generated: 2026-10-02
-# last_updated: 2026-12-18
+# last_updated: 2027-01-02
 # last_updated: 2026-12-17
 # project: SECapstone
 # project_key: TERRA
@@ -83,6 +83,7 @@ development_status:
   4-47-forecast-job-execution-correctness: done
   4-49-broadcast-exact-area-targeting: done
   4-51-gateway-and-migration-hygiene: done
+  4-52-sms-sandbox-default-and-forecast-job-cleanup: review
   epic-4-retrospective: optional
 
   epic-5: backlog

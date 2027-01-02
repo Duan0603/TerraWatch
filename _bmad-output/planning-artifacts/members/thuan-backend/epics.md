@@ -135,6 +135,18 @@ Small infrastructure gaps found in review are closed.
 - Broadcasts past `valid_until` read as expired wherever status is counted (history, KPI), not `active`.
 - The README notes how to run the stack when a local PostgreSQL already holds port 5432 (override file mapping 5433).
 
+### Story 4.52: SMS sandbox by default and forecast job cleanup
+
+**Owner:** Thuận
+**Sprint key:** 4-52-sms-sandbox-default-and-forecast-job-cleanup
+
+Deferred items from the reviews of 4.45 and 4.47 are closed.
+
+**Acceptance criteria:**
+- With `ESMS_SANDBOX` unset, core-api runs eSMS in sandbox mode, in Docker and as a plain jar; `ESMS_SANDBOX=0` still sends live SMS.
+- `ForecastJobService` has no dead try/catch around `events.publishEvent`, which never throws.
+- A job that ends `UNAVAILABLE` is logged as `UNAVAILABLE`, not `COMPLETED`.
+
 ### Review stories to close
 
 Run code review and move to done once their follow-ups above are merged: 2.4 (ready now), 4.4, 4.39 (after 4.45), 4.15, 4.23.

@@ -23,13 +23,13 @@
 
 - `smsBody`, `stripDiacritics` and `normalizeE164` live in `TwilioSmsSender` but are used for every provider (`NotificationService`, `SmsGateSender`). Move them when Story 4.46 reworks the SMS wording.
 - `TwilioSmsSender.smsBody` upper-cases the risk level without `Locale.ROOT`. Story 4.46 replaces the risk wording anyway.
-- `ESMS_SANDBOX` defaults to `0` (live) in `application.yml` but `1` in `docker-compose.yml`, so running the jar outside Docker with eSMS keys sends real, charged SMS.
+- ~~`ESMS_SANDBOX` defaults to `0` (live) in `application.yml` but `1` in `docker-compose.yml`, so running the jar outside Docker with eSMS keys sends real, charged SMS.~~ Fixed in Story 4.52.
 - The demo citizen's former personal number is still in `V15__multi_phase_sms_broadcast.sql` (an applied migration, immutable) and in git history. Removing it needs a history rewrite, which is a team decision.
 ## Deferred from: code review of 4-47-forecast-job-execution-correctness (2026-12-18)
 
-- The try/catch around both `events.publishEvent` calls in `ForecastJobService` is dead code: `EventPublisher.publishEvent` already catches every exception. Removing it also means dropping the unit tests that mock a throwing publisher.
-- `ForecastJobService.executeJob` saves the result by merging the whole detached entity; a change made to the row during the AI call (e.g. deactivation) is overwritten. There is no `@Version` on `ForecastRun`.
-- `ForecastJobService.executeJob` logs `Job … COMPLETED` even when the run ended `UNAVAILABLE`.
+- ~~The try/catch around both `events.publishEvent` calls in `ForecastJobService` is dead code: `EventPublisher.publishEvent` already catches every exception. Removing it also means dropping the unit tests that mock a throwing publisher.~~ Fixed in Story 4.52.
+- `ForecastJobService.executeJob` saves the result by merging the whole detached entity; a change made to the row during the AI call (e.g. deactivation) is overwritten. There is no `@Version` on `ForecastRun`. Still open: it needs migration V22, so it waits until 4.46, 4.48 and 4.50 are merged.
+- ~~`ForecastJobService.executeJob` logs `Job … COMPLETED` even when the run ended `UNAVAILABLE`.~~ Fixed in Story 4.52.
 ## Deferred from: code review of 4-49-broadcast-exact-area-targeting (2026-12-18)
 
 - `docs/test-cases/test-conditions.csv` rows IV-BRD-015/016/017 test input on `BroadcastAlertRequest.targetArea`, removed by Story 4.49; the QA catalogue should mark them obsolete or retarget them at `areaId`.
